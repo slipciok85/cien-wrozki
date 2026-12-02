@@ -61,8 +61,19 @@ function drawNpc(e,set,hp){const k=dirKey(e.face),fr=e.moving?[1,0,3,0][Math.flo
  if(e.flash>0){e.flash-=1/60;s.globalAlpha=0.6;DI(set.white?set.white[k][fr]:img,e.x-img.width,e.y+6-48);s.globalAlpha=1}
  if(hp){for(let i=0;i<e.maxHp;i++)FR(i<e.hp?'#f83800':'#381830',e.x-e.maxHp*3+i*6,e.y-56,4,2)}}
 function charFrame(e,moving,step){return moving?[1,0,3,0][Math.floor(e.anim/(step||9))%4]:0}
+function drawHound(g){const set=houndSet(g.breed),lying=g.ko>0||g.sleep>0||g.trip>0;let img,pose='idle',fr=0;const k=dirKey(g.dir),side=k==='r'||k==='l',t=N.time+g.ph;
+ if(lying){pose='sleep'}else if(g.idleA){pose=g.idleA.k==='sniffg'?'sniff':g.idleA.k;fr=Math.floor(t*(pose==='scratch'?10:pose==='curl'?8:pose==='bark'?8:4))}
+ else if(g.mv){pose=g.state==='alert'?'run':g.track?'sniff':'walk';fr=Math.floor((g.anim||0)/(pose==='run'?5:7))}else fr=Math.floor(t*2.5);
+ let sideKey=k==='l'?'l':'r';if(pose==='curl')sideKey=Math.floor(t*6)%2?'l':'r';
+ if(side||(pose!=='walk'&&pose!=='run'&&pose!=='idle')||lying){const arr=set[sideKey][pose];img=arr[fr%arr.length]}else{img=(k==='d'?set.d:set.u)[(g.mv?Math.floor((g.anim||0)/7):Math.floor(t*2))%2]}
+ const hop=pose==='curl'?Math.round(Math.abs(Math.sin(t*12)))*2:0;
+ castShadow(set.shadow(img),g.x,g.y,img.height*2-4);shadowAt(g.x,g.y+3,g.r*1.6);
+ DI(g.flash>0?set.shadow(img):img,g.x-img.width,g.y+4-img.height*2-hop);
+ if(g.ko>0&&!g.down)for(let i=0;i<3;i++){const a=N.time*4+i*2.1;FR('#f8d878',g.x+Math.cos(a)*10,g.y-14+Math.sin(a)*4,2,2)}
+ if(lying&&g.sleep>0&&Math.floor(N.time*1.5)%2)FR('#fcfcfc',g.x+14,g.y-24,4,2)}
 function drawGuard(g){
  if(g.type==='eye'){shadowAt(g.x,g.y+2,22);DI(SPR.eyeBase,g.x-13,g.y-26);const c=g.state==='alert'?'#f83800':g.sus>0.3?'#f8b800':'#0078f8';FR(c,g.x-2+Math.cos(g.dir)*2,g.y-20+Math.sin(g.dir)*2,4,4);return}
+ if(g.type==='dog'&&g.breed){drawHound(g);return}
  const set=SPR[g.skin]||SPR[g.type],lying=g.ko>0||g.sleep>0||g.trip>0;
  if(lying){shadowAt(g.x,g.y+2,g.r*2.4);const img=set.ko;DI(img,g.x-img.width,g.y-img.height-2);
   if(g.ko>0&&!g.down)for(let i=0;i<3;i++){const a=N.time*4+i*2.1;FR('#f8d878',g.x+Math.cos(a)*10,g.y-14+Math.sin(a)*4,2,2)}
@@ -112,6 +123,7 @@ function drawWorld(){
  // kępki trawy kołysane wiatrem
  {const x0=cam.x-20,x1=cam.x+VWW*2+20,y0=cam.y-20,y1=cam.y+VHH*2+20;const tc2=N.ti===0?['#5aa838','#2f7a1e']:N.ti===1?['#6aa840','#3c6c24']:['#4a9a4a','#2e5a26'];
   for(const t of N.tufts){if(t.x<x0||t.x>x1||t.y<y0||t.y>y1)continue;const w=wind(t.x)+Math.sin(N.time*2+t.ph)*0.08,lean=Math.round(w*2.2);for(let b=0;b<3;b++){const bx=t.x+(b-1)*4;for(let k=0;k<t.h;k++){const off=Math.round(lean*k/t.h);FR(k===t.h-1?tc2[0]:tc2[1],bx+off*2,t.y-k*2,2,2)}}}}
+ if(N.scent&&N.scent.length)for(const p of N.scent){const age=N.time-p.t,k=1-age/(11*p.s);if(k<=0)continue;s.globalAlpha=0.22*k;FR('#d8f878',p.x-1+Math.round(Math.sin(N.time*2+p.t)*2),p.y-2-Math.round(age*1.5)%6,2,2)}s.globalAlpha=1;
  for(const gr of N.grain||[])if(gr.a>0)FR('#f8d878',gr.x,gr.y,2,2);
  for(const sh of N.shrooms||[]){const img=CRIT.shroom[sh.k],sq=sh.sp>2.6?2:0;DI(img,sh.x-img.width,sh.y-img.height*2+sq+2)}
  for(const f2 of N.fruits||[]){const z=Math.round(f2.z);s.fillStyle='rgba(0,0,0,.35)';s.beginPath();s.ellipse(f2.x,f2.y+1,4,2,0,0,TAU);s.fill();FR('#000000',f2.x-3,f2.y-6-z,6,6);FR('#a81000',f2.x-2,f2.y-5-z,4,4);FR('#f83800',f2.x-2,f2.y-5-z,2,2);FR('#fcb8a0',f2.x-2,f2.y-5-z,2,0+2-2+2);FR('#503000',f2.x,f2.y-7-z,2,2)}
@@ -326,8 +338,8 @@ function drawHUD(){
 const PROF={on:false,t:{},n:0};function PT(k,f){if(!PROF.on){f();return}const a=performance.now();f();PROF.t[k]=(PROF.t[k]||0)+performance.now()-a}
 function render(){
  if(!N){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);return}
- let tx2,ty2;if(mode==='menu'){tx2=W/2+Math.cos(N.time*0.05)*420;ty2=H/2+Math.sin(N.time*0.07)*260}else{tx2=P.x+(P.moving?Math.cos(P.face)*30:0);ty2=P.y+(P.moving?Math.sin(P.face)*20:0)}
- const k=mode==='menu'?1:0.12;cam.fx=lerp(cam.fx,tx2,k);cam.fy=lerp(cam.fy,ty2,k);
+ let tx2,ty2;if(mode==='menu'){tx2=W/2+Math.cos(N.time*0.05)*420;ty2=H/2+Math.sin(N.time*0.07)*260}else{tx2=P.x+(P.moving?Math.cos(P.face)*10:0);ty2=P.y+(P.moving?Math.sin(P.face)*6:0)}
+ const k=mode==='menu'?1:0.2;cam.fx=lerp(cam.fx,tx2,k);cam.fy=lerp(cam.fy,ty2,k);
  const vw=VWW*2,vh=VHH*2;
  let cx=vw>=W?E2((W-vw)/2):clamp(E2(cam.fx-vw/2),0,W-vw),cy=vh>=H?E2((H-vh)/2):clamp(E2(cam.fy-vh/2),mode==='menu'?0:-116,H-vh+(mode==='menu'?0:(touchMode?130:56)));
  if(N.shake>0){cx+=E2(rnd(-N.shake,N.shake));cy+=E2(rnd(-N.shake,N.shake))}

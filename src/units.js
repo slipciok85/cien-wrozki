@@ -162,3 +162,57 @@ const UNITX={ // extra unit kinds per land
  1:{guard:[{k:'orc',f:(ti)=>orcSpec(ti,0)},{k:'orc2',f:(ti)=>orcSpec(ti,1)},{k:'gob',gob:1,f:(ti)=>({team:FACTION[ti].team,trim:'#d0d0e0',cloth:'#4a3a2a',weapon:'crossbow',cap:1,goggles:1})}],
     lamp:[{k:'goblamp',gob:1,f:(ti)=>({team:FACTION[ti].team,trim:'#d0d0e0',cloth:'#5a4a30',weapon:'lantern',goggles:1})}]}
 };
+// ---------- hounds: side-view poses + front/back, 4 tones per coat, rich idle animations
+const BREEDS={
+ shepherd:{coat:'#c0782c',saddle:'#3c2c24',belly:'#e8b070',ears:'up',collar:'#c81e1e',tail:'bushy'},
+ hound:{coat:'#f0e6d4',saddle:'#8c4c1c',belly:'#fcf8f0',ears:'flop',collar:'#2e8b3a',tail:'thin',spots:1},
+ mastiff:{coat:'#7c4c2c',saddle:'#4a2c1a',belly:'#a87048',ears:'flop',collar:'#7a3aa8',tail:'thin',spiked:1,big:1},
+ wolf:{coat:'#8c8c98',saddle:'#4c4c58',belly:'#d8d8e0',ears:'up',collar:'#f0b020',tail:'bushy'}};
+function paintHound(B,pose,fr){
+ const W2=24,H2=17,c=mkC(W2,H2),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);
+ const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',by=B.big?1:0;
+ const leg=(X,ph,front)=>{// ph: -1 back, 0 down, 1 forward
+  const top=10-by,len=5+by;if(ph===0){P(C[1],X,top,2,len);P(C[2],X,top,1,len-1);P(K,X,top+len-1,2,1)}
+  else{const dx=ph;P(C[1],X,top,2,2);P(C[1],X+dx,top+2,2,len-3);P(C[2],X+dx,top+2,1,len-4);P(K,X+dx*2,top+len-1,2,1)}};
+ const tail=(ang)=>{const pts=B.tail==='bushy'?4:4;for(let i=0;i<pts;i++){const tx=4-Math.round(Math.cos(ang)*i*1.2),ty=8-by-Math.round(Math.sin(ang)*i*1.2);P(i===pts-1&&B.tail==='bushy'?S[2]:C[1],tx-1,ty,B.tail==='bushy'?2:1,B.tail==='bushy'?2:1)}};
+ const body=(dy)=>{P(C[0],4,6+dy-by,13,6+by);P(C[1],4,6+dy-by,12,5+by);P(C[2],5,6+dy-by,9,3);P(C[3],6,6+dy-by,4,1);P(S[1],6,6+dy-by,8,2);P(S[2],7,6+dy-by,4,1);P(L[1],7,10+dy,8,1);P(L[2],8,10+dy,5,1);
+  if(B.spots){P(S[1],12,8+dy,2,2);P(S[1],6,9+dy,2,1)}};
+ const head=(hx,hy,open,down,closed)=>{// faces right
+  P(C[0],hx,hy,6,5);P(C[1],hx,hy,5,4);P(C[2],hx+1,hy,3,2);P(C[3],hx+1,hy,1,1);
+  P(C[1],hx+5,hy+2,3,2);P(L[2],hx+5,hy+3,3,1);P(K,hx+7,hy+2,1,1);
+  if(open){P(K,hx+5,hy+4,3,1);P('#f87878',hx+5,hy+4,2,1);P(L[1],hx+5,hy+5,3,1)}
+  P(closed?K:'#000',hx+3,hy+1,1,1);if(!closed)P('#fcfcfc',hx+3,hy+1,0,0);
+  if(B.ears==='up'){P(S[1],hx+1,hy-2,2,2);P(S[2],hx+1,hy-2,1,1);P(S[0],hx+2,hy-3,1,1)}else{P(S[1],hx,hy+1,2,4);P(S[2],hx,hy+1,1,2)}
+  P(B.collar,hx-1,hy+4,3,2);if(B.spiked){P('#d8d8e0',hx-1,hy+6,1,1);P('#d8d8e0',hx+1,hy+6,1,1)}};
+ if(pose==='walk'||pose==='run'||pose==='sniff'){
+  const run=pose==='run',k=fr%4,a=[1,0,-1,0][k],b=-a,bob=run?(k%2?-1:0):0;
+  tail(run?0.15:0.6+Math.sin(fr*1.6)*0.4);
+  leg(5,run?b*1:b,0);leg(13,run?a:a,1);body(bob);leg(7,run?a:a,0);leg(15,run?b:b,1);
+  if(pose==='sniff')head(15,7+bob+(fr%2),false,true);else head(15,2+bob-by,run&&k===1,false)}
+ else if(pose==='idle'||pose==='bark'){tail(0.9+(fr%2?0.5:-0.2));leg(5,0);leg(13,0);body(0);leg(7,0);leg(15,0);head(15,2-by,pose==='bark'&&fr%2===0,false)}
+ else if(pose==='sit'||pose==='scratch'){
+  // haunches down, front legs straight, head high
+  P(C[0],4,9,8,6);P(C[1],4,9,7,5);P(C[2],5,9,4,3);P(S[1],5,8,6,2);P(C[1],11,5,5,8);P(C[2],11,5,3,6);P(L[2],13,8,3,5);
+  P(C[1],13,12,2,4);P(K,13,15,2,1);P(C[1],15,12,2,4);P(K,15,15,2,1);P(C[0],3,14,7,2);P(K,3,15,3,1);
+  P(C[1],1,14,3,1);P(S[2],0,14,1,1);
+  if(pose==='scratch'){const up=fr%2;P(C[1],9-up,8-up*2,2,4);P(C[2],9-up,8-up*2,1,3);P(K,10-up,7-up*2,2,1);head(13,1+up,false,false,true)}else head(14,0,fr===1,false)}
+ else if(pose==='curl'){// chasing its own tail: body bent into a C
+  P(C[0],6,6,10,7);P(C[1],6,6,9,6);P(C[2],7,6,6,3);P(S[1],8,6,5,2);head(13,8,true,false);P(S[2],5,4,2,2);P(C[1],6,5,2,2);P(S[2],4,3,2,2);
+  leg(7,fr%2?1:-1,0);leg(11,fr%2?-1:1,1)}
+ else if(pose==='sleep'){P(C[0],3,10,15,5);P(C[1],3,10,14,4);P(C[2],4,10,10,2);P(S[1],5,10,9,2);P(C[1],16,11,5,4);P(C[2],16,11,3,2);P(K,20,12,1,1);P(K,18,12,1,1);P(C[1],1,13,3,1);P(L[1],14,14,4,1)}
+ return outline(c)}
+function paintHoundFB(B,dir,fr){// front (dir 0) and back (dir 1) views, 14x16
+ const c=mkC(14,17),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',a=fr%2;
+ if(dir===0){P(C[0],3,6,8,7);P(C[1],3,6,7,6);P(L[2],5,7,4,5);P(C[1],4,12+a,2,4-a);P(K,4,15,2,1);P(C[1],8,12+(1-a),2,4-(1-a));P(K,8,15,2,1);
+  P(C[0],3,0,8,7);P(C[1],3,0,7,6);P(C[2],4,0,4,3);P(C[3],4,0,1,1);P('#000',4,2,1,1);P('#000',8,2,1,1);P(L[2],5,4,4,3);P(K,6,4,2,1);
+  if(B.ears==='up'){P(S[1],2,-1+1,2,3);P(S[1],10,0,2,3);P(S[2],2,0,1,1)}else{P(S[1],1,1,2,5);P(S[1],11,1,2,5)}P(B.collar,4,6,6,1)}
+ else{P(C[0],3,3,8,9);P(C[1],3,3,7,8);P(S[1],4,3,6,5);P(S[2],5,3,3,2);P(C[1],4,12+a,2,4-a);P(K,4,15,2,1);P(C[1],8,12+(1-a),2,4-(1-a));P(K,8,15,2,1);
+  P(C[1],4,0,6,4);P(C[2],5,0,3,2);if(B.ears==='up'){P(S[1],3,-1+1,2,2);P(S[1],9,0,2,2)}const t=a?1:-1;P(S[2],6+t,10,2,4);P(S[1],6+t*2,13,2,2)}
+ return outline(c)}
+function houndSet(breed){const key='hound_'+breed;if(SPR[key])return SPR[key];const B=BREEDS[breed],set={};
+ const side=(pose,n)=>{const r=[];for(let f=0;f<n;f++)r.push(paintHound(B,pose,f));return r};
+ set.r={walk:side('walk',4),run:side('run',4),sniff:side('sniff',4),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
+ set.l={};for(const k in set.r)set.l[k]=set.r[k].map(flipC);
+ set.d=[paintHoundFB(B,0,0),paintHoundFB(B,0,1)];set.u=[paintHoundFB(B,1,0),paintHoundFB(B,1,1)];
+ set.shd=new Map();set.shadow=img=>{let s2=set.shd.get(img);if(!s2){s2=silC(img,'#000000');set.shd.set(img,s2)}return s2};
+ SPR[key]=set;return set}

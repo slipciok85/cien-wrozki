@@ -102,6 +102,7 @@ function sfxT(){return AU.ctx?AU.ctx.currentTime:0}
 const S=(f)=>(...a)=>{if(!AU.ctx||!AU.sfxOn)return;try{f(sfxT(),...a)}catch(e){}};
 let lastCoin=0,lastStep=0;
 Object.assign(SFX,{
+ bark:S(t=>{noiseHit(AU.sfx,t,0.07,0.35,{fq:600});tone(AU.sfx,'p25',260,t,0.08,0.2,{slide:0.6});noiseHit(AU.sfx,t+0.16,0.07,0.3,{fq:600});tone(AU.sfx,'p25',240,t+0.16,0.08,0.18,{slide:0.6})}),
  coin:S(t=>{const n=performance.now();if(n-lastCoin<55)return;lastCoin=n;tone(AU.sfx,'p50',988,t,0.05,0.18);tone(AU.sfx,'p50',1319,t+0.05,0.12,0.18,{sus:0.8})}),
  gem:S(t=>{[1047,1319,1568,2093].forEach((f,i)=>tone(AU.sfx,'p25',f,t+i*0.04,0.07,0.16))}),
  pick:S(t=>{[784,988,1175,1568].forEach((f,i)=>tone(AU.sfx,'p12',f,t+i*0.05,0.09,0.18))}),

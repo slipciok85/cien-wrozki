@@ -72,7 +72,7 @@ function findPath(sx,sy,tx,ty){
 function randomFreePoint(near,maxD){for(let i=0;i<40;i++){const c=pick(N.free);const x=(c%GW)*CELL+CELL/2+rnd(-8,8),y=((c/GW)|0)*CELL+CELL/2+rnd(-8,8);if(!near||D(x,y,near.x,near.y)<maxD)return{x,y}}return near?{x:near.x,y:near.y}:{x:W/2,y:H/2}}
 
 // ================= night generation
-function mkGuard(type,x,y){const g0=mkGuard0(type,x,y);if(g0.skin.includes('_orc')){g0.maxHp+=2;g0.hp+=2;g0.sp*=0.9;g0.orc=1}if(g0.skin.includes('_gob')){g0.maxHp=Math.max(1,g0.maxHp-1);g0.hp=g0.maxHp;g0.sp*=1.12;g0.gob=1}return g0}
+function mkGuard(type,x,y){const g0=mkGuard0(type,x,y);if(type==='dog'){const ti=N?N.ti:0;g0.breed=pick(ti===0?['hound','shepherd']:ti===1?['mastiff','shepherd']:['wolf','shepherd']);if(g0.breed==='mastiff'){g0.maxHp+=1;g0.hp+=1}g0.smell*=1.3;g0.idleA=null}if(g0.skin.includes('_orc')){g0.maxHp+=2;g0.hp+=2;g0.sp*=0.9;g0.orc=1}if(g0.skin.includes('_gob')){g0.maxHp=Math.max(1,g0.maxHp-1);g0.hp=g0.maxHp;g0.sp*=1.12;g0.gob=1}return g0}
 function mkGuard0(type,x,y){const t=GT[type];return{skin:guardSkin(type),type,x,y,r:t.r,fov:t.fov,range:t.range,sp:t.sp||0,sc:t.sc||0,smell:t.smell||0,lantern:t.lantern||0,shout:t.shout||220,purse:t.purse?Math.round(t.purse*(6+G.wave*1.6)):0,dir:R()*TAU,wantDir:0,state:'patrol',sus:0,path:null,wait:rnd(0,1.5),ko:0,sleep:0,hitCd:0,seenT:9,lastSeen:{x,y},pick:0,pickCd:0,repT:0,iconT:0,icon:'',stun:0,baseDir:R()*TAU,lookBase:0,ph:R()*10,boss:type==='boss',stuck:0,searchT:0,susT:0,inv:{x,y},lure:null,found:false,coolT:0,anim:0,mv:false,px:x,py:y,maxHp:{guard:3,dog:2,lamp:3,eye:0,captain:5,boss:10}[type],hp:{guard:3,dog:2,lamp:3,eye:0,captain:5,boss:10}[type],doze:0,trip:0,spin:0,flash:0,sayT:rnd(4,14),down:false,chat:null}}
 function waveGuards(w){const L=[];const n=Math.min(13,3+Math.floor(w*0.85))+(G.f.extraGuard||0);const dogP=curse('dogs')?0.5:0.2;for(let i=0;i<n;i++){let t='guard';const r=R();if((w>=2||curse('dogs'))&&r<dogP)t='dog';else if(w>=3&&r<dogP+0.25)t='lamp';L.push(t)}if(w>=5)L.push('eye');if(w>=8)L.push('eye');if(w>=6)L.push('captain');if(w>=10)L.push('captain');if(w===12)L.push('boss');return L}
 function genNight(){
@@ -118,7 +118,7 @@ function genNight(){
  for(let i=0;i<ri(3,5);i++){const p=randomFreePoint(null);N.crit.push({k:'rat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,3),vx:0,anim:0,r:3,sayT:rnd(5,20)})}
  for(let i=0;i<ri(4,6);i++){const p=randomFreePoint(null);N.crit.push({k:'mouse',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,3),vx:0,anim:0,r:2,sayT:rnd(5,20)})}
  N.grain=[];N.shrooms=[];N.flockT=0;
- if(ti>0)for(let i=0;i<ri(2,4);i++){const p=randomFreePoint(null);N.crit.push({k:'kobold',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,2),vx:1,anim:0,r:4,sayT:rnd(6,18),sack:0,run:0,tgt:null})}
+
  if(ti===0)for(let i=0;i<ri(3,5);i++){const p=randomFreePoint(null);N.crit.push({k:'wisp',x:p.x,y:p.y,hx:p.x,hy:p.y,ph:R()*6,r:2,sayT:rnd(8,20),fol:0,trail:[]})}
  for(let f=0;f<(ti===0?1:2);f++)spawnFlock(ti===0?'sparrow':'pigeon');
  for(let i=0;i<34;i++){const o=R()<0.7&&N.obs.length?pick(N.obs):null;let x,y;if(o){x=o.x+rnd(-4,o.w+4);y=o.y+o.h+rnd(2,8)}else{x=rnd(BW+14,W-BW-14);y=R()<0.5?BW+rnd(14,22):rnd(BW+30,H-BW-20)}if(ptBlocked(x,y,6))continue;const n=ri(1,3),kind=ti===1?'brown':ti===2?'fae':(R()<0.55?'red':'fae');for(let j=0;j<n;j++)N.shrooms.push({x:Math.round(x+rnd(-8,8)),y:Math.round(y+rnd(-3,3)),k:kind,ph:R()*6,sp:0})}
@@ -258,8 +258,9 @@ function tip(id,s){if(G.wave>2||tipsSeen[id]||mode!=='play')return;tipsSeen[id]=
 function setIcon(g,s){if(g.icon!==s)g.iconT=1.4;g.icon=s}
 function parts(x,y,n,c,sp,life,o){o=o||{};for(let i=0;i<n;i++){const a=R()*TAU,s=rnd(sp*0.3,sp);N.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s+(o.up||0),t:0,T:rnd(life*0.6,life),c,s:o.s||ri(1,2),g:o.g||0})}}
 function proj(k,x0,y0,x1,y1,T,cb){N.proj.push({k,x0,y0,x1,y1,t:0,T,cb})}
-function makeNoise(x,y,r,kind){N.noises.push({x,y,r,t:0,kind});for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye')continue;if(D(x,y,g.x,g.y)<r)hear(g,x,y,kind)}}
+function makeNoise(x,y,r,kind){N.noises.push({x,y,r,t:0,kind});for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye')continue;if(D(x,y,g.x,g.y)<r*(g.type==='dog'?1.6:1))hear(g,x,y,kind)}}
 function hear(g,x,y,kind){
+ if(g.type==='dog'&&g.ko<=0&&g.sleep<=0&&(g.barkCd||0)<=N.time&&kind!=='bark'){g.barkCd=N.time+4;g.idleA={k:'bark',t:1};say(g,pick(['WOOF! WOOF!','GRRR… WOOF!','ARF ARF!']),1.4);if(D(g.x,g.y,P.x,P.y)<500)SFX.bark();for(const o of N.guards)if(o!==g&&o.type!=='eye'&&o.type!=='dog'&&o.ko<=0&&o.sleep<=0&&o.state!=='alert'&&D(o.x,o.y,g.x,g.y)<240)hear(o,x,y,'bark')}
  if(g.doze>0){g.doze=0;g.wait=0.3;say(g,pick(['Huh?! I was not asleep!','What?! Who?!','I was just… blinking.']),2)}
  if(g.state==='alert')return;
  if(kind==='distract')g.sus=Math.max(0,g.sus-0.25);
@@ -397,6 +398,7 @@ function updEye(g,dt,seen){
 function updateGuards(dt){
  const boost=1+0.08*N.alv,dawnB=1+N.dawn*0.3,spdA=1+0.05*N.alv,play=mode==='play';
  for(const g of N.guards){
+  if(g.idleA){g.idleA.t-=dt;if(g.idleA.t<=0||(g.idleA.k!=='bark'&&(g.state!=='patrol'||g.mv)))g.idleA=null}
   if(((N.fr|0)+(g.ph*10|0))%6===0){let li=lightAt(g.x,g.y-10,false),best=null,bd=1e9;for(const t of N.torches){if(t.out!==0)continue;const d=D(g.x,g.y,t.x,t.y);if(d<bd&&d<t.rad){bd=d;best=t}}for(const o of N.guards)if(o!==g&&o.lantern&&o.ko<=0&&o.sleep<=0){const d=D(g.x,g.y,o.x,o.y);if(d<o.lantern*0.7){li+=0.5*(1-d/(o.lantern*0.7));if(d<bd){bd=d;best=o}}}if(g.lantern&&g.ko<=0)li=Math.max(li,0.45);g.lit=Math.min(1.2,li);g.litDir=best?Math.atan2(best.y-g.y,best.x-g.x):-2.3}
   g.hitCd-=dt;g.iconT-=dt;if(g.pickCd>0)g.pickCd-=dt;g.mv=false;g.flash-=dt;if(g.chat){g.chat.t-=dt;if(g.chat.t<=0){say(g,g.chat.s,2.4);g.chat=null}}
   if(g.trip>0){g.trip-=dt;continue}
@@ -418,6 +420,7 @@ function updateGuards(dt){
    if(g.state==='sus'&&seen>0.015&&!g.body)g.inv={x:g.lastSeen.x,y:g.lastSeen.y};
   }
   if(g.state==='patrol'){
+   if(g.type==='dog'&&g.wait>0&&!g.idleA&&R()<dt*0.5){const k=pick(['scratch','scratch','curl','sit','sniffg','idle']);g.idleA={k,t:k==='curl'?2.4:k==='sit'?rnd(2,4):rnd(1.2,2.2)};if(k==='curl'&&R()<0.6)say(g,pick(['*chases tail*','Arf?','*spins*']),1.4);if(k==='scratch'&&R()<0.4)say(g,'*scritch scritch*',1.2);g.wait=Math.max(g.wait,g.idleA.t)}
    if(g.hold&&N.envoy&&!N.envoy.gone){g.lookBase=Math.atan2(N.envoy.y-g.y,N.envoy.x-g.x);g.dir=g.lookBase;g.path=null;if(g.wait<0.5)g.wait=0.5}
    if(g.wait>0){g.wait-=dt;if(g.doze<=0)g.wantDir=g.lookBase+Math.sin(N.time*1.4+g.ph)*0.9;if(g.wait<=0){const p=randomFreePoint(g,520);g.path=findPath(g.x,g.y,p.x,p.y)}}
    else if(!g.path||!g.path.length){const p=randomFreePoint(g,520);g.path=findPath(g.x,g.y,p.x,p.y);if(!g.path.length){g.wait=1;g.lookBase=g.dir}}
@@ -546,7 +549,7 @@ function updFx(dt){
  for(const g of N.ghosts)g.t+=dt;N.ghosts=N.ghosts.filter(g=>g.t<0.25);
  for(const b of N.bubbles)b.t+=dt;N.bubbles=N.bubbles.filter(b=>b.t<b.T);
  for(const w of N.swings)w.t+=dt;N.swings=N.swings.filter(w=>w.t<0.2);
- N.fr=(N.fr|0)+1;N.markT-=dt;updCritters(dt);storyUpdate(dt);updTrees(dt);
+ N.fr=(N.fr|0)+1;updScent(dt);N.markT-=dt;updCritters(dt);storyUpdate(dt);updTrees(dt);
  if(P&&P.moving&&!P.sneak&&mode==='play'){P.stepT=(P.stepT||0)-dt;if(P.stepT<=0){P.stepT=0.22;const c3=N.ti===0?pick(['#58a838','#7c5c3c']):N.ti===1?'#9c8c7c':'#8888a0';for(let i=0;i<2;i++)N.parts.push({x:P.x+rnd(-4,4),y:P.y+3,vx:rnd(-18,18)-Math.cos(P.face)*14,vy:rnd(-20,-6),t:0,T:rnd(0.35,0.6),c:c3,s:1,g:40})}}updWind(dt);updPets(dt);
  if(N.ti!==1&&N.amb.filter(a=>a.k==='mote').length<18&&R()<dt*4){const x=rnd(cam.x,cam.x+VWW*2),y=rnd(cam.y,cam.y+VHH*2);N.amb.push({k:'mote',x,y,vx:0,vy:rnd(-8,-3),t:0,T:rnd(4,8),ph:R()*6,c:pick(['127,245,210','248,216,120','248,184,248'])})}
  for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye'||g.state==='alert')continue;g.sayT-=dt;if(g.sayT<=0){g.sayT=rnd(9,22);if(D(g.x,g.y,cam.x+VWW,cam.y+VHH)<VWW*2.2)say(g,pick(g.boss?LN.boss:g.type==='dog'?LN.dog:LN.idle),2.6)}}
@@ -696,6 +699,13 @@ function updTrees(dt){if(!N.fruits)N.fruits=[];const x0=cam.x-60,x1=cam.x+VWW*2+
   if(P&&mode==='play'&&f2.z<4&&D(f2.x,f2.y,P.x,P.y)<14){N.fruits.splice(i,1);if(G.hp<maxHp()){G.hp=Math.min(maxHp(),G.hp+1);txt(P.x,P.y-34,'+1 health','#8ff0a8')}else txt(P.x,P.y-34,'Crunch!','#f87858');parts(P.x,P.y-10,6,'#f8f0c0',40,0.4);SFX.coin();continue}
   const cat=N.guards.find(g=>g.state==='patrol'&&g.ko<=0&&g.sleep<=0&&g.type!=='eye'&&g.type!=='dog'&&D(g.x,g.y,f2.x,f2.y)<20);if(cat&&f2.rest>1&&R()<dt*2){N.fruits.splice(i,1);say(cat,pick(['Ooh, an apple.','*crunch*','Free lunch!']),1.8);continue}
   if(f2.rest>40)N.fruits.splice(i,1)}}
+function updScent(dt){if(!N.scent)N.scent=[];if(!N.guards.some(g=>g.type==='dog'))return;
+ if(P&&mode==='play'&&P.moving&&!P.inHide&&!P.inBush&&!(P.invis>0)){N.scentT=(N.scentT||0)-dt;if(N.scentT<=0){N.scentT=0.3;N.scent.push({x:P.x,y:P.y,t:N.time,s:P.sneak?0.5:1})}}
+ while(N.scent.length&&(N.time-N.scent[0].t>13*N.scent[0].s||N.scent.length>140))N.scent.shift();
+ if(N.scent.length>6)tip('scent','Hounds follow your scent trail. Sneaking leaves a fainter trail; bushes and the hideout break it.');
+ for(const g of N.guards){if(g.type!=='dog'||g.ko>0||g.sleep>0||g.state==='alert')continue;g.sniffT=(g.sniffT||0)-dt;if(g.sniffT>0)continue;g.sniffT=0.4;
+  let best=null;for(const p of N.scent){const age=N.time-p.t;if(age>11*p.s)continue;const d=D(p.x,p.y,g.x,g.y);if(d<(g.track?110:60)&&(!best||p.t>best.t))best=p}
+  if(best){if(!g.track){say(g,'*sniff sniff*',1.4);setIcon(g,'?')}g.track=best;g.sus=Math.max(g.sus,0.36);if(g.state!=='sus'){g.state='sus';g.susT=0.4}g.inv={x:best.x,y:best.y};g.path=null}else g.track=null}}
 function hitPet(){for(const c of N.crit){if(c.k==='kobold'&&D(c.x,c.y,P.x,P.y)<28){const amt=c.sack+2+G.wave;c.sack=0;const n=Math.max(2,Math.min(8,Math.ceil(amt/3)));for(let i=0;i<n;i++){const b=R()*TAU,s2=rnd(80,180);N.loot.push({k:'coin',raw:1,v:amt/n,x:c.x,y:c.y,vx:Math.cos(b)*s2,vy:Math.sin(b)*s2,t:0,r:4,ph:R()*4})}say(c,'You no take… CANDLE!',1.6);c.run=3;const p=randomFreePoint(c,300);if(p){c.tx=p.x;c.ty=p.y}makeNoise(c.x,c.y,90,'step');return true}}
  for(const c of N.crit){if((c.k!=='sheep'&&c.k!=='pig')||D(c.x,c.y,P.x,P.y)>30)continue;
  if(c.k==='sheep'){if(c.shorn<=0){c.shorn=30;for(let i=0;i<22;i++)N.parts.push({x:c.x+rnd(-8,8),y:c.y-rnd(4,14),vx:rnd(-120,120),vy:rnd(-160,-40),t:0,T:rnd(0.8,1.4),c:'#fcfcfc',s:2,g:300});say(c,'BAA?!',1.6);SFX.puff()}else say(c,'Baa…',1.2)}
