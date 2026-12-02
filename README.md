@@ -28,7 +28,9 @@ The harvests failed, the rivers froze, and the **Order of Dawn** rode into the c
 
 In twelve nights comes the **Feast of Last Light**, when the Inquisitor will bind the Heart to the cathedral spire and the sun will rise for the Order alone.
 
-You are the **Hollow Hand**, the last thieves' guild in the Sumpways beneath the city. The dark is yours.
+None of that is your problem. You are a thief of the **Hollow Hand**, the last guild in the Sumpways beneath the city, and all you want is to steal enough to survive the winter. It is never that easy.
+
+<p align="center"><img src=".github/assets/story.png" alt="Chapter card: The Fae Gardens" width="720"></p>
 
 | Chapter I · nights 1–4 | Chapter II · nights 5–8 | Chapter III · nights 9–12 |
 |---|---|---|
@@ -40,6 +42,8 @@ You are the **Hollow Hand**, the last thieves' guild in the Sumpways beneath the
 Slip through the dark, pick the guards' pockets, douse the torches, build your **loot chain** and make it back to the hideout before dawn. Between nights, build up your thief with gadgets, items, charms and constellations.
 
 ## Features
+
+<p align="center"><img src=".github/assets/units.png" alt="The three factions, the thieves and the Inquisitor" width="100%"></p>
 
 - **Stealth that reads at a glance** — a visibility gem, torchlight and real cast shadows, noisy gravel and silent moss, vision cones, suspicion and chases.
 - **Thievery** — lift purses from behind, pick chest locks, grab gems from the torchlight.
@@ -96,9 +100,9 @@ Add `--fullscreen` to the launch options to force fullscreen outside Game Mode.
 
 On touch screens the left half of the screen is a joystick, with buttons on the right.
 
-## Building
+## Building (for the author)
 
-Python 3 is required. After changing anything in `src/`:
+These notes are for the copyright holder. Python 3 is required. After changing anything in `src/`:
 
 ```
 python build.py
@@ -121,10 +125,13 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 | Path | Contents |
 |---|---|
 | `src/data.js` | balance and content: thieves, gadgets, items, charms, constellations, curses |
-| `src/gfx_*.js` | procedural pixel art: characters, critters, tiles, obstacles, icons |
+| `src/gfx_*.js` | procedural pixel art: critters, trees, rocks, tiles, loot, icons |
+| `src/units.js` | the unit painter: factions, guard variants, thieves |
+| `src/parallax.js` | the skylines of Ashvale beyond the walls, chapter-card art |
+| `src/story.js` | intrigue: whispers, the Journal, choices, rival thieves, secret meetings, letters |
 | `src/audio.js` | NES-style chiptune: sequencer, songs, sound effects |
 | `src/render.js` | console-resolution renderer, NES palette, colored lighting, HUD |
-| `src/game.js` | game logic: level generation, guard AI, gadgets, wind, critters |
+| `src/game.js` | game logic: level generation, guard AI, gadgets, wind, critters, falling apples |
 | `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |
