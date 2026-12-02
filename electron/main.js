@@ -7,6 +7,10 @@ const env = process.env;
 const steamGameMode = env.SteamDeck === '1' || env.SteamGamepadUI === '1' || env.SteamTenfoot === '1' || env.SteamOS === '1' || (env.XDG_CURRENT_DESKTOP || '').toLowerCase() === 'gamescope';
 const startFullscreen = steamGameMode || process.argv.includes('--fullscreen');
 
+// Keep saves in one place no matter how the package is named ("Heist Fever" folder)
+app.setName('Heist Fever');
+app.setPath('userData', path.join(app.getPath('appData'), 'Heist Fever'));
+
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 // Wayland (default on Bazzite/KDE): native window when available
 if (process.platform === 'linux') app.commandLine.appendSwitch('ozone-platform-hint', 'auto');

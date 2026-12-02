@@ -11,7 +11,7 @@
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win portable",
-    "dist:linux": "electron-builder --linux AppImage deb rpm"
+    "dist:linux": "electron-builder --linux AppImage deb rpm --x64 -c.productName=heist-fever"
   },
   "devDependencies": {
     "electron": "^33.0.0",
