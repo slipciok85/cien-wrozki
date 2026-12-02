@@ -118,6 +118,6 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 
 ## Releasing
 
-Push a tag such as `v3.0.1`. GitHub Actions builds the .exe, AppImage, .deb and .rpm and publishes them, with `install.sh` and checksums, as a GitHub Release.
+Bump `version` in `electron/package.json` and push to `main` (or push a `v*` tag). GitHub Actions builds the .exe, AppImage, .deb and .rpm and publishes them, with `install.sh` and checksums, as a GitHub Release.
 
 <p align="center"><img src=".github/assets/icon.png" alt="" width="96"></p>
