@@ -10,6 +10,7 @@
 <p align="center">
   <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20Browser-2f7a1e?style=flat-square">
   <img alt="Bazzite ready" src="https://img.shields.io/badge/Bazzite%20%2F%20Steam%20Deck-ready-6844fc?style=flat-square">
+  <a href="https://github.com/slipciok85/cien-wrozki/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/slipciok85/cien-wrozki?style=flat-square&label=download&color=e45c10"></a>
   <img alt="Offline" src="https://img.shields.io/badge/runs-offline-ac7c00?style=flat-square">
   <img alt="Gamepad" src="https://img.shields.io/badge/gamepad-supported-0058f8?style=flat-square">
 </p>
@@ -39,19 +40,32 @@ Between nights you build up your thief with gadgets, items, charms and constella
 
 <p align="center"><img src=".github/assets/shop.png" alt="The Back-Alley Fence shop" width="720"></p>
 
-## Play
+## Download & play
 
-- **Browser:** open `docs/index.html` — a single offline file.
-- **Desktop app:** *Actions* → *Build game (Windows .exe + Linux AppImage)* → *Run workflow*, then download `heist-fever-windows` (.exe) or `heist-fever-linux` (.AppImage) from the run's artifacts. Pushing a `v*` tag builds them too.
+Grab the latest build from **[Releases](https://github.com/slipciok85/cien-wrozki/releases/latest)**:
+
+| System | File | How |
+|---|---|---|
+| **Windows 10/11** | `Heist-Fever-…-Windows.exe` | portable — download and double-click. If SmartScreen warns, click *More info → Run anyway* (the exe is not code-signed). |
+| **Any Linux** (Bazzite, SteamOS, Fedora, Ubuntu, Arch…) | `install.sh` | one-line installer, below |
+| Debian / Ubuntu / Mint | `heist-fever_…_amd64.deb` | `sudo apt install ./heist-fever_*_amd64.deb` |
+| Fedora / openSUSE | `heist-fever-….x86_64.rpm` | `sudo dnf install ./heist-fever-*.x86_64.rpm` |
+| Linux, no install | `Heist-Fever-…-x86_64.AppImage` | `chmod +x` and run |
+| Browser | — | open `docs/index.html`, a single offline file |
+
+### Linux installer
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/slipciok85/cien-wrozki/main/install.sh | bash
+```
+
+It downloads the latest AppImage, puts it in `~/.local/share/heist-fever`, adds the game to your app menu and a `heist-fever` command.
+It installs for your user only — no root, no system changes. Run it again to update; `install.sh --uninstall` removes it; `install.sh --steam` also adds it to Steam on SteamOS/Bazzite.
 
 ### Bazzite, SteamOS and Steam Deck
 
-The game ships as an AppImage, so nothing is installed into the system — a good fit for atomic distros.
-
-1. Download `Heist-Fever-…-x86_64.AppImage` from the `heist-fever-linux` artifact.
-2. Make it executable: right-click → *Properties* → *Permissions* → *Executable*, or `chmod +x Heist-Fever-*.AppImage`.
-3. Run it. To add it to your app menu, use **Gear Lever** (Bazaar / Flathub).
-4. For **Game Mode**: in Steam on the desktop choose *Games* → *Add a Non-Steam Game* → pick the AppImage. In Game Mode it starts fullscreen and the gamepad works out of the box.
+Use the installer above (in Desktop Mode, from Konsole). The system image is read-only, so the installer is a better fit than layering the .rpm.
+For **Game Mode**: in Steam on the desktop choose *Games* → *Add a Non-Steam Game* → *Heist Fever* (or run the installer with `--steam`). In Game Mode it starts fullscreen and the gamepad works out of the box.
 
 Add `--fullscreen` to the launch options to force fullscreen outside Game Mode.
 
@@ -85,7 +99,7 @@ cd electron
 npm install
 npm start            # play in a window
 npm run dist         # portable .exe in electron/release/
-npm run dist:linux   # AppImage in electron/release/ (build on Linux)
+npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Linux)
 ```
 
 ## Project layout
@@ -100,5 +114,10 @@ npm run dist:linux   # AppImage in electron/release/ (build on Linux)
 | `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |
+| `install.sh` | per-user Linux installer (works on Bazzite/SteamOS) |
+
+## Releasing
+
+Push a tag such as `v3.0.1`. GitHub Actions builds the .exe, AppImage, .deb and .rpm and publishes them, with `install.sh` and checksums, as a GitHub Release.
 
 <p align="center"><img src=".github/assets/icon.png" alt="" width="96"></p>

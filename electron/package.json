@@ -2,13 +2,16 @@
   "name": "heist-fever",
   "productName": "Heist Fever",
   "version": "3.0.0",
-  "description": "A stealth roguelite in NES-style pixel art",
-  "author": "slipciok85",
+  "description": "A stealth roguelite in 90s RTS pixel art",
+  "author": {
+    "name": "slipciok85",
+    "email": "slipciok85@users.noreply.github.com"
+  },
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win portable",
-    "dist:linux": "electron-builder --linux AppImage"
+    "dist:linux": "electron-builder --linux AppImage deb rpm"
   },
   "devDependencies": {
     "electron": "^33.0.0",
@@ -17,14 +20,47 @@
   "build": {
     "appId": "io.github.slipciok85.heistfever",
     "productName": "Heist Fever",
-    "files": ["index.html", "main.js", "icon.png"],
-    "win": { "target": "portable", "icon": "icon.png" },
+    "files": [
+      "index.html",
+      "main.js",
+      "icon.png"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
     "linux": {
-      "target": "AppImage",
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
       "icon": "icon.png",
       "category": "Game",
-      "artifactName": "Heist-Fever-${version}-${arch}.AppImage"
+      "executableName": "heist-fever",
+      "synopsis": "Stealth roguelite: steal, sneak, stash it all before dawn",
+      "desktop": {
+        "entry": {
+          "Name": "Heist Fever",
+          "Comment": "Steal. Sneak. Stash it all before dawn.",
+          "Keywords": "stealth;roguelite;pixel;heist;"
+        }
+      },
+      "artifactName": "Heist-Fever-${version}-${arch}.${ext}"
     },
-    "directories": { "output": "release" }
-  }
+    "directories": {
+      "output": "release"
+    },
+    "deb": {
+      "packageCategory": "games",
+      "artifactName": "heist-fever_${version}_${arch}.${ext}"
+    },
+    "rpm": {
+      "artifactName": "heist-fever-${version}.${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Heist-Fever-${version}-Windows.exe"
+    }
+  },
+  "homepage": "https://github.com/slipciok85/cien-wrozki"
 }
