@@ -356,7 +356,7 @@ function steal(g){takeKey(g);
  if(g.ko<=0&&g.sleep<=0)g.sus=Math.min(0.9,g.sus+0.12);
 }
 function openChest(c){if(c.vault)vaultLoot(c);lockOpened(c);if(R()<0.7)dropMat(c.x,c.y);c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
-function give(v,x,y,c){const a=v*greedMul()*riskMul()*lootMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');return a}
+function give(v,x,y,c){const a=v*greedMul()*riskMul()*lootMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');fxGive(x,y,a);return a}
 function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;G.stats.maxHp+=1;G.hp+=1;SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
 function hurt(g){
  g.hitCd=1.3;g.stun=0.45;

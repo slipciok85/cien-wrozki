@@ -162,6 +162,7 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 | `src/heist.js` | heist planning, districts, contracts, scouting, hot goods, bosses, stakes, hideout, arrows, market day |
 | `src/extras.js` | seasons, reflections, cutscenes, codex, settings, tension music, positional sound |
 | `src/city.js` | rhythm locks, vaults, cellars and upper floors, manhunts and rooftop chases, city events, companions, endings, endless nights, records |
+| `src/fx.js` | detail sprites and effects: flying coins, light beams, smoke, moths, cloud shadows |
 | `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |

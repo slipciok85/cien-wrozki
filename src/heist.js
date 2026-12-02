@@ -87,7 +87,7 @@ function updArrows(dt){
  if(N.arrows)N.arrows=N.arrows.filter(a=>!a.done);
  for(const n of N.noisy||[]){n.t-=dt;if(n.t>0&&(N.fr|0)%40===0)makeNoise(n.x,n.y,240,'decoy')}if(N.noisy)N.noisy=N.noisy.filter(n=>n.t>0);
  for(const ps of N.passages)if(ps.rope){ps.life-=dt;if(ps.life<=0)ps.gone=1}N.passages=N.passages.filter(p=>!p.gone)}
-function drawArrows(){for(const a of N.arrows||[]){const c=ARROWS[a.k].c,dx=Math.cos(a.a),dy=Math.sin(a.a);for(let i=0;i<6;i++)FR(i<2?c:'#8c6034',a.x-dx*i*3,a.y-dy*i*3,2,2);FR('#fcfcfc',a.x-dx*18,a.y-dy*18-2,2,2)}
+function drawArrows(){for(const a of N.arrows||[])fxArrow(a);
  for(const n of N.noisy||[]){const r=(4-n.t)%1;s.strokeStyle=`rgba(248,184,0,${(1-r)*0.6})`;s.lineWidth=2;s.beginPath();s.arc(E2(n.x),E2(n.y),8+r*40,0,TAU);s.stroke();FR('#000000',n.x-3,n.y-3,6,6);FR('#f8b800',n.x-2,n.y-2,4,4)}
  for(const ps of N.passages)if(ps.rope){const A=ps.a;s.strokeStyle='#c8a060';s.lineWidth=2;s.beginPath();s.moveTo(E2(A.x),E2(A.y));s.lineTo(E2(A.x)+4,E2(A.y)-60);s.stroke();FR('#8c6034',A.x-3,A.y-4,6,6)}}
 // ---------- the planning screen (between the shop and the night)

@@ -143,3 +143,27 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .cdx p{font-size:.88em}
 .recipes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
 @media (prefers-reduced-motion:reduce){.pin.on i{animation:none}}
+/* motion: panels, cards, buttons, cutscenes */
+@keyframes pnin{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes cardin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes blinkc{50%{opacity:0}}
+@keyframes bobp{50%{transform:translateY(-2px)}}
+@keyframes panscene{from{transform:scale(1.1) translateX(-3%)}to{transform:scale(1.1) translateX(3%)}}
+@keyframes shine{0%,70%{background-position:-120% 0}100%{background-position:220% 0}}
+.pn.fresh{animation:pnin .26s steps(6) both}
+.pn.fresh .card,.pn.fresh .recipe,.pn.fresh .ally,.pn.fresh .box{animation:cardin .28s steps(5) both}
+.pn.fresh .card:nth-child(2),.pn.fresh .recipe:nth-child(2),.pn.fresh .box:nth-child(2){animation-delay:50ms}
+.pn.fresh .card:nth-child(3),.pn.fresh .recipe:nth-child(3),.pn.fresh .box:nth-child(3){animation-delay:100ms}
+.pn.fresh .card:nth-child(4),.pn.fresh .recipe:nth-child(4){animation-delay:150ms}
+.pn.fresh .card:nth-child(n+5),.pn.fresh .recipe:nth-child(n+5){animation-delay:200ms}
+.btn{transition:transform .06s steps(2)}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.btn.pri:not(:disabled),.btn.gold:not(:disabled){background-image:linear-gradient(100deg,transparent 40%,rgba(255,255,255,.16) 50%,transparent 60%);background-size:60% 100%;background-repeat:no-repeat;animation:shine 3.2s steps(16) infinite}
+.card{transition:transform .08s steps(2)}
+.card:hover{transform:translateY(-2px)}
+.typer::after{content:'▮';margin-left:2px;color:var(--gold);animation:blinkc .8s steps(1) infinite}
+.speaker img{animation:bobp 1.6s steps(2) infinite}
+.cut .scene{overflow:hidden}
+.cut .scene img{animation:panscene 14s linear infinite alternate}
+@media (prefers-reduced-motion:reduce){.pn.fresh,.pn.fresh *,.btn,.btn.pri,.btn.gold,.card,.typer::after,.speaker img,.cut .scene img{animation:none!important;transition:none!important}}

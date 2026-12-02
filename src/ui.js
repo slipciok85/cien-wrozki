@@ -9,8 +9,8 @@ const fmtMod=(k,v)=>`<span class="${v>0?'pos':'neg'}">${v>0?'+':'-'}${Math.abs(v
 const modsHtml=m=>`<div class="mods">${Object.keys(m).map(k=>fmtMod(k,m[k])).join('')}</div>`;
 let last=performance.now(),lastDraw=0;
 function frame(t){let dt=(t-last)/1000;if(!(dt>0))dt=0;dt=Math.min(0.05,dt);last=Math.max(last,t);try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}const calm=(mode==='between'||mode==='over'||mode==='pause')&&!TR;if(!calm||t-lastDraw>66){lastDraw=t;render()}document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
-function hideOv(){ov.className='hid';ov.innerHTML=''}
-function show(html,cls){ov.className=cls||'';ov.innerHTML=html;trDom(ov);ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
+function hideOv(){show.k=null;ov.className='hid';ov.innerHTML=''}
+function show(html,cls){ov.className=cls||'';ov.innerHTML=html;{const h=ov.querySelector('h2'),k=h?h.textContent:'',pn=ov.querySelector('.pn');if(pn&&k!==show.k)pn.classList.add('fresh');show.k=k}trDom(ov);ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
 function loadBest(){try{return JSON.parse(localStorage.getItem('hf-best')||'{}')}catch(e){return{}}}
 function saveBest(win){try{const b=loadBest();b.wave=Math.max(b.wave||0,G.wave);b.gold=Math.max(b.gold||0,Math.round(G.tot.gold));b.cash=Math.max(b.cash||0,G.tot.best||0);if(win)b.wins=(b.wins||0)+1;localStorage.setItem('hf-best',JSON.stringify(b))}catch(e){}}
