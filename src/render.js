@@ -285,10 +285,10 @@ function drawOverlays(){heistDrawWorld();
    const bx=BX(g.x),top=BY(g.y-(g.boss?72:g.type==='eye'?30:g.type==='dog'?22:50));
    if(g.ko>0||g.sleep>0){if(g.sleep>0||g.down){const z=(N.time*1.2)%1;T('z',bx+4,top+4-z*6,'#f878f8');T('Z',bx+7,top-1-((z+0.5)%1)*6,'#f878f8')}continue}
    if(g.doze>0){const z=(N.time*1.2)%1;T('z',bx+5,top+2-z*6,'#b8b8f8')}
-   if(g.sus>0.02&&g.state!=='alert')bar(bx-6,top-3,12,1,g.sus,'#f8b800','#503000');
+   const al2=g.state==='alert',shown=g.sus>0.02||al2;if(shown){const k2=al2?1:clamp(g.sus,0,1);s.fillStyle='#000000';s.fillRect(bx-8,top-5,16,4);s.fillStyle='#2c2c38';s.fillRect(bx-7,top-4,14,2);s.fillStyle=al2?(PREF.cb?'#d55e00':'#f83800'):k2>0.6?'#f8b800':'#f8d878';s.fillRect(bx-7,top-4,Math.max(1,Math.round(14*k2)),2)}
    const ic2=g.state==='alert'?'!':(g.state==='sus'||g.state==='search')?'?':'';
-   if(ic2&&!g.say){const pop=g.iconT>1.1?Math.round((g.iconT-1.1)*12):0;T(ic2,bx,top-5-pop,ic2==='!'?'#f83800':'#f8b800',{al:'center',big:true})}
-   if(g.maxHp&&g.type!=='eye'&&(g.hp<g.maxHp||D(g.x,g.y,P.x,P.y)<150)){const n=g.maxHp,w=n*3;for(let i=0;i<n;i++){s.fillStyle='#000000';s.fillRect(bx-(w>>1)+i*3-1,top+1,4,4);s.fillStyle=i<g.hp?'#f83800':'#545454';s.fillRect(bx-(w>>1)+i*3,top+2,2,2)}}
+   if(ic2&&!g.say){const pop=g.iconT>1.1?Math.round((g.iconT-1.1)*12):0;T(ic2,bx,top-7-pop,ic2==='!'?'#f83800':'#f8b800',{al:'center',big:true})}
+   if(g.maxHp&&g.type!=='eye'&&(g.hp<g.maxHp||g.boss||g.boss2)){const n=g.maxHp,w=n*3;for(let i=0;i<n;i++){s.fillStyle='#000000';s.fillRect(bx-(w>>1)+i*3-1,top+1,4,4);s.fillStyle=i<g.hp?'#f83800':'#545454';s.fillRect(bx-(w>>1)+i*3,top+2,2,2)}}
    if(g.pick>0)bar(bx-8,BY(g.y)+6,16,2,g.pick,'#58f898','#004058');
    if(g.boss)T(N.heart>=3?'Heart stolen':`Heart ${N.heart}/3`,bx,BY(g.y)+16,'#f87858',{al:'center'});
   }
@@ -326,7 +326,7 @@ function drawHUD(){
  T(at,rx+5,50,'#bcbcbc');
  s.globalAlpha=1;
  if(G.tut){tutDraw()}
- else if(N.obj&&!N.tip){const o=N.obj,v=o.o.end?(N.st.spotted===0?'on track':'failed'):`${Math.min(o.n,Math.floor(o.o.v()*10)/10)}/${o.n}`;let t=`${o.o.t(o.n)}: ${N.objDone?'done':v}`;while(tw(t)>VWW*0.5&&t.length>8)t=t.slice(0,-2);s.globalAlpha=hudA(VWW-5-tw(t),58,tw(t),12);T(t,VWW-5,68,N.objDone?'#58f898':'#fce0a8',{al:'right'});s.globalAlpha=1}
+ else if(N.obj&&!N.tip){const o=N.obj,v=o.o.end?(N.st.spotted===0?'on track':'failed'):`${Math.min(o.n,Math.floor(o.o.v()*10)/10)}/${o.n}`;let t=`${o.o.t(o.n)}: ${N.objDone?'done':v}`;while(tw(t)>(VWW<300?VWW-10:VWW*0.5)&&t.length>8)t=t.slice(0,-2);s.globalAlpha=hudA(VWW-5-tw(t),58,tw(t),12);T(t,VWW-5,68,N.objDone?'#58f898':'#fce0a8',{al:'right'});s.globalAlpha=1}
  s.globalAlpha=hudA(VWW-4-G.tal.length*14,VHH-23,G.tal.length*14,18);G.tal.forEach((id,i)=>{const x=VWW-4-(G.tal.length-i)*14,y=VHH-22;s.fillStyle='#000000';s.fillRect(x-1,y-1,14,18);s.fillStyle=RARC[TL[id].r];s.fillRect(x,y,12,16);s.fillStyle='#000000';s.fillRect(x+1,y+1,10,14);s.drawImage(icon(TL[id].ic[0],TL[id].ic[1]),0,0,12,12,x+1,y+3,10,10)});
  const gy=VHH-(touchMode?62:26);s.globalAlpha=hudA(cx-40,gy-10,80,30);gem(cx,gy,P.vis);
  if(P.disg){T('disguised '+Math.ceil(P.disg.t)+' s',cx,gy-14,'#7ff5d2',{al:'center'})}

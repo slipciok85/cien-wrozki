@@ -18,7 +18,7 @@ function drawLock(c){if(PREF.noRhythm||c.open||D(P.x,P.y,c.x,c.y)>=30||(c.vault&
  for(let i=0;i<n;i++){FR('#000000',c.x-n*7+i*14-1,c.y-118,12,12);FR(i<(c.pd||0)?'#f8d878':'#3c3c48',c.x-n*7+i*14+1,c.y-116,8,8)}}
 // ---------- keys and vaults
 function vaultLocked(c){if(N.vaultTipT>0)return;N.vaultTipT=3;txt(c.x,c.y-40,L2('Iron-bound vault: the key is on a guard','Okuty skarbiec: klucz ma jeden ze strażników'),'#f8d878');SFX.deny()}
-function vaultLoot(c){const w=G.wave;give(70+w*22,c.x,c.y,'#f8d878');spawnGemAt(c.x+10,c.y);dropGood(c.x,c.y);banner(L2('The vault is open!','Skarbiec otwarty!'),'#f8d878',2.5);REC.add('vaults');achv('vault')}
+function vaultLoot(c){const w=G.wave;give(70+w*22,c.x,c.y,'#f8d878');spawnGemAt(c.x+10,c.y);dropGood(c.x,c.y);banner(L2('The vault is open!','Skarbiec otwarty!'),'#f8d878',2.5);SFX.vault();REC.add('vaults');achv('vault')}
 function spawnGemAt(x,y){N.loot.push({k:'gem',v:6+G.wave*2,x,y,t:0,vx:0,vy:0,r:4,hue:pick([NC.mint,NC.pink,NC.cyan,NC.gold]),ph:R()*4})}
 function takeKey(g){if(!g.key)return;g.key=0;N.hasKey=1;SFX.lvl();banner(L2('You have the vault key!','Masz klucz do skarbca!'),'#f8d878',2.5)}
 // ---------- cellars and upper floors
@@ -34,8 +34,8 @@ function layerUpdate(dt){if(!N.layers)return;const L=P.layer;
   for(const c of L.lv.chests){if(c.open)continue;if(D(P.x,P.y,c.x,c.y)<30){c.prog+=dt*finMul()/2.4;c.nT-=dt;if(c.nT<=0){c.nT=0.55;SFX.lock()}if(c.prog>=1){c.open=true;lockOpened(c);give(30+G.wave*9,c.x,c.y,'#f8d878');if(R()<0.5)dropGood(c.x,c.y);N.st.chests++;SFX.chest&&SFX.chest()}}}
   for(const k of L.lv.coins)if(!k.got&&D(P.x,P.y,k.x,k.y)<22){k.got=1;give(k.v,k.x,k.y,'#ffd36b');SFX.coin&&SFX.coin()}
   for(const r of L.lv.rats){r.t+=dt;r.x+=r.vx*dt;r.y+=r.vy*dt;if(r.x<B.x+20||r.x>B.x+B.w-20)r.vx*=-1;if(r.y<B.y+30||r.y>B.y+B.h-16)r.vy*=-1;if(R()<dt*0.5){r.vx=rnd(-40,40);r.vy=rnd(-25,25)}}
-  const st=L.lv.stairs;if(D(P.x,P.y,st.x,st.y)>26)L.armed=true;else if(L.armed){L.t=(L.t||0)+dt;if(L.t>0.45){P.layer=null;banner(L2('Back on the street','Z powrotem na ulicy'),'#ece6d8',1.4);SFX.dash()}}else L.t=0;return}
- for(const lv of N.layers){const st=lv.stairs;if(D(P.x,P.y,st.x,st.y)<16&&!P.inHide){lv.t=(lv.t||0)+dt;if(lv.t>0.5){lv.t=0;if(!lv.made)layerMake(lv);P.layer={lv,armed:false};banner(lv.kind==='cellar'?L2('The cellar','Piwnica'):L2('The upper floor','Piętro'),'#f8d878',1.6);SFX.dash();seeCodex('x_'+lv.kind)}}else lv.t=0}}
+  const st=L.lv.stairs;if(D(P.x,P.y,st.x,st.y)>26)L.armed=true;else if(L.armed){L.t=(L.t||0)+dt;if(L.t>0.45){P.layer=null;banner(L2('Back on the street','Z powrotem na ulicy'),'#ece6d8',1.4);SFX.stairs()}}else L.t=0;return}
+ for(const lv of N.layers){const st=lv.stairs;if(D(P.x,P.y,st.x,st.y)<16&&!P.inHide){lv.t=(lv.t||0)+dt;if(lv.t>0.5){lv.t=0;if(!lv.made)layerMake(lv);P.layer={lv,armed:false};banner(lv.kind==='cellar'?L2('The cellar','Piwnica'):L2('The upper floor','Piętro'),'#f8d878',1.6);SFX.stairs();seeCodex('x_'+lv.kind)}}else lv.t=0}}
 function layerHit(){const L=P.layer.lv;if(L.sleeper&&!L.sleeper.picked&&D(P.x,P.y,L.sleeper.x,L.sleeper.y)<34){L.sleeper.picked=true;give(L.sleeper.purse,L.sleeper.x,L.sleeper.y,'#ffd36b');N.st.picks++;G.tot.picks++;SFX.pick();if(R()<0.25){say(L.sleeper,L2('Mmh… who\'s there?','Mmm… kto tam?'),1.6);makeNoise(L.stairs.x,L.stairs.y,240,'shout')}return true}
  for(const r of L.rats)if(!r.dead&&D(P.x,P.y,r.x,r.y)<28){r.dead=1;parts(r.x,r.y,6,'#7c6c5c',40,0.4);return true}return lockTap()}
 function T2(t,x,y,c){s.save();s.setTransform(1,0,0,1,0,0);T(t,(x-cam.x)/2|0,(y-cam.y)/2|0,c,{al:'center'});s.restore()}
@@ -44,7 +44,7 @@ function huntCheck(){if(N.hunt||N.hasHeart||N.huntDone||N.alv<3||N.day)return;N.
 function huntUpdate(dt){const h=N.hunt;if(!h)return;if(P.inHide||P.layer){huntEnd(true);return}h.t-=dt;h.ping-=dt;
  if(h.ping<=0){h.ping=h.t>0?3:1;const gs=N.guards.filter(g=>g.ko<=0&&g.sleep<=0&&g.type!=='eye').sort((a,b)=>D(a.x,a.y,P.x,P.y)-D(b.x,b.y,P.x,P.y)).slice(0,h.t>0?4:8);for(const g of gs)hear(g,P.x+rnd(-50,50),P.y+rnd(-50,50),'hunt')}
  if(h.t<=0&&!h.over){h.over=1;banner(L2('The gates are shut. The whole watch is on you!','Bramy zamknięte. Cała straż ma cię na oku!'),'#ff5a4e',2.5);reinforce(1)}}
-function huntEnd(ok){if(!N.hunt)return;N.hunt=null;if(ok){N.alarm=Math.min(N.alarm,60);checkAlarm&&0;for(const g of N.guards)if(g.state==='alert'){g.state='search';g.searchT=6;g.lastSeen={x:g.x+rnd(-80,80),y:g.y+rnd(-80,80)}}banner(L2('You slipped away!','Udało się zgubić pościg!'),'#7ff5d2',2.2);REC.add('escapes');achv('escape')}}
+function huntEnd(ok){if(!N.hunt)return;N.hunt=null;if(ok){N.alarm=Math.min(N.alarm,60);checkAlarm&&0;for(const g of N.guards)if(g.state==='alert'){g.state='search';g.searchT=6;g.lastSeen={x:g.x+rnd(-80,80),y:g.y+rnd(-80,80)}}banner(L2('You slipped away!','Udało się zgubić pościg!'),'#7ff5d2',2.2);REC.add('escapes');achv('escape');SFX.fanfare()}}
 function cityPassed(ps){if(N.hunt)huntEnd(true)}
 function roofChaseStart(ps,o){if(ps.rope||N.rc||N.day)return false;const chased=N.hunt||N.guards.some(g=>g.state==='alert'&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<380);if(!chased)return false;
  const segs=[];let x=0;for(let i=0;i<9;i++){const w=rnd(150,260),h=rnd(34,60);segs.push({x0:x,x1:x+w,h,ch:R()<0.6?rnd(20,w-30):-1,c:pick(['#7a2c1c','#5a3a2a','#4a4a5a','#6a3a1c'])});x+=w+(i<8?rnd(40,70):0)}
@@ -62,7 +62,7 @@ function rcUpdate(dt){const r=N.rc;if(!r)return;r.t+=dt;const sp=r.done?0:165;r.
 function rcFinish(ok){const r=N.rc,o=r.o;N.rc=null;P.x=o.x;P.y=o.y+14;cam.fx=P.x;cam.fy=P.y;r.ps.prog=-1.2;
  if(ok){huntEnd(true);if(!N.hunt){N.alarm=Math.min(N.alarm,50)}REC.add('roofs');achv('roofs');banner(L2('You lost them across the rooftops!','Zgubiłeś ich na dachach!'),'#7ff5d2',2.2)}
  else{G.hp-=1;N.shake=6;SFX.hurt&&SFX.hurt();banner(L2('You fell into an alley!','Spadłeś w zaułek!'),'#ff5a4e',2);makeNoise(P.x,P.y,320,'shout');if(G.hp<=0)gameOver(false,L2('You fell from the rooftops.','Spadłeś z dachów.'))}
- musPlay&&musPlay('night')}
+ musPlay&&musPlay(nightSong())}
 // ---------- wet footprints
 function tracksUpdate(dt){if(!P||P.inHide||P.layer)return;const pd=typeof puddleAt==='function'&&puddleAt(P.x,P.y);if(pd&&!pd.ice)P.wet=5;if(N.season===0&&N.weather==='rain'&&N.ti===0)P.wet=Math.max(P.wet||0,1);
  if(P.wet>0){P.wet-=dt;if(P.moving&&N.weather!=='snow'){N.printT=(N.printT||0)-dt;if(N.printT<=0){N.printT=P.sneak?0.5:0.3;N.prints.push({x:P.x+Math.round(Math.sin(N.time*20))*3,y:P.y+4,t:N.time,a:P.face,wet:1});if(N.prints.length>80)N.prints.shift()}}}}
@@ -86,10 +86,10 @@ function cityEvUpdate(dt){if(N.event==='festival'){if(N.crowd)updMarket(dt);N.fi
 const PETS={raven:{n:['Raven','Kruk'],d:['Circles above you and marks guards hidden behind walls every 10 seconds.','Krąży nad tobą i co 10 sekund oznacza strażników ukrytych za ścianami.'],c:w=>40+w*6},
  cat:{n:['Alley cat','Kot zaułkowy'],d:['Walks at your heel. When a hound comes for you, the cat bolts and the hound chases it instead.','Chodzi przy nodze. Gdy pies rusza na ciebie, kot ucieka, a pies goni jego.'],c:w=>36+w*6}};
 function petUpdate(dt){const k=G.pet;if(!k||!P)return;let p=N.pet;if(!p){p=N.pet={x:P.x-20,y:P.y,t:0,cd:4,mark:0,run:0}}p.t+=dt;p.cd-=dt;
- if(k==='raven'){const a=p.t*1.4;p.x=lerp(p.x,P.x+Math.cos(a)*40,dt*3);p.y=lerp(p.y,P.y-30+Math.sin(a)*16,dt*3);if(p.cd<=0){p.cd=10;let n=0;for(const g of N.guards){if(g.ko>0||D(g.x,g.y,P.x,P.y)>420)continue;if(!los(P.x,P.y,g.x,g.y)){g.marked=4;n++}}if(n){SFX.blink();say(p,L2('Kraa!','Kraa!'),1)}}for(const g of N.guards)if(g.marked>0)g.marked-=dt}
+ if(k==='raven'){const a=p.t*1.4;p.x=lerp(p.x,P.x+Math.cos(a)*40,dt*3);p.y=lerp(p.y,P.y-30+Math.sin(a)*16,dt*3);if(p.cd<=0){p.cd=10;let n=0;for(const g of N.guards){if(g.ko>0||D(g.x,g.y,P.x,P.y)>420)continue;if(!los(P.x,P.y,g.x,g.y)){g.marked=4;n++}}if(n){SFX.caw();say(p,L2('Kraa!','Kraa!'),1)}}for(const g of N.guards)if(g.marked>0)g.marked-=dt}
  else{if(p.run>0){p.run-=dt;const d=p.dog;if(d&&p.tgt){const dd=D(p.x,p.y,p.tgt.x,p.tgt.y);if(dd>6){p.x+=(p.tgt.x-p.x)/dd*150*dt;p.y+=(p.tgt.y-p.y)/dd*150*dt}}if(p.run<=0){p.dog=null}}
   else{const dd=D(p.x,p.y,P.x,P.y);if(dd>34){p.x+=(P.x-p.x)/dd*Math.min(dd-28,P.moving?150:80)*dt*1.8;p.y+=(P.y-p.y)/dd*Math.min(dd-28,P.moving?150:80)*dt*1.8}
-   if(p.cd<=0){const dog=N.guards.find(g=>g.type==='dog'&&g.ko<=0&&g.sleep<=0&&!g.chase&&D(g.x,g.y,P.x,P.y)<170&&g.state!=='patrol');if(dog){p.cd=25;p.run=6;p.dog=dog;const t=randomFreePoint(p,320);p.tgt=t;const fake={k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:9,vx:0,anim:0,r:5,sit:0,follow:0,sayT:99,hide:1};N.crit.push(fake);p.fake=fake;dog.chase={c:fake,t:6};dog.state='patrol';say(dog,L2('WOOF! A cat!','HAU! Kot!'),1.5);say(p,L2('Mrrrau!','Mrrrau!'),1);REC.add('catSaves')}}}
+   if(p.cd<=0){const dog=N.guards.find(g=>g.type==='dog'&&g.ko<=0&&g.sleep<=0&&!g.chase&&D(g.x,g.y,P.x,P.y)<170&&g.state!=='patrol');if(dog){p.cd=25;p.run=6;p.dog=dog;const t=randomFreePoint(p,320);p.tgt=t;const fake={k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:9,vx:0,anim:0,r:5,sit:0,follow:0,sayT:99,hide:1};N.crit.push(fake);p.fake=fake;dog.chase={c:fake,t:6};dog.state='patrol';say(dog,L2('WOOF! A cat!','HAU! Kot!'),1.5);say(p,L2('Mrrrau!','Mrrrau!'),1);SFX.meow();REC.add('catSaves')}}}
   if(p.fake){p.fake.x=p.x;p.fake.y=p.y;if(p.run<=0){N.crit=N.crit.filter(c=>c!==p.fake);p.fake=null}}}}
 function drawMarks(){for(const g of N.guards){if(!(g.marked>0))continue;const a=Math.min(1,g.marked);s.globalAlpha=a*0.8;s.strokeStyle='#f83800';s.lineWidth=2;s.strokeRect(E2(g.x)-12,E2(g.y)-56,24,58);FR('#f83800',g.x-2,g.y-66,4,4);s.globalAlpha=1}}
 // ---------- endless nights
@@ -156,7 +156,7 @@ function cityUpdate(dt){if(!N||!P)return;if(N.vaultTipT>0)N.vaultTipT-=dt;G.rt=(
  if(N.rc){rcUpdate(dt);P.vis=0;return}if(P.layer)P.vis=Math.min(P.vis,0.08);huntCheck();huntUpdate(dt);layerUpdate(dt);tracksUpdate(dt);cityEvUpdate(dt);petUpdate(dt);capeUpdate(dt);fxUpdate(dt);
  for(const g of N.guards)if(g.key&&g.ko>0&&D(g.x,g.y,P.x,P.y)<26)takeKey(g)}
 function cityDrawWorld(){if(N.rc)return;fxDrawWorld();drawWindows();drawGallows();drawMarks();for(const c of N.chests){drawLock(c)}
- for(const g of N.guards)if(g.key&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<340){const y=g.y-(g.boss?84:66)+Math.sin(N.time*3)*2;DI(keySpr(),g.x+2,y-4)}
+ for(const g of N.guards)if(g.key&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<340){const y=g.y-(g.boss?84:66)+Math.sin(N.time*3)*2;DI(keySpr(),g.x+14,y+26)}
  drawStairs()}
 function cityHud(){if(N.rc){drawRoofChase();return}fxHud();if(N.hunt){const t=Math.max(0,N.hunt.t),txt2=N.hunt.t>0?L2('Escape','Ucieczka')+` ${t.toFixed(0)}s`:L2('Manhunt!','Obława!');T(txt2,VWW/2,58,Math.floor(N.time*4)%2?'#ff5a4e':'#f8d878',{al:'center'})}
  if(N.hasKey&&N.chests.some(c=>c.vault&&!c.open))T(L2('vault key','klucz do skarbca'),VWW-5,94,'#f8d878',{al:'right'});if(N.event&&N.time<12)T(LL(CITYEV[N.event].n),VWW/2,46,'#f8d878',{al:'center'})}
@@ -164,6 +164,11 @@ function cityAct(a,b){const v2=b.dataset.v2;
  if(a==='petbuy'){const c=PETS[v2].c(G.wave);if(G.bank>=c){G.bank-=c;G.pet=v2;SFX.buy();seeCodex('p_'+v2)}showShop();return true}
  if(a==='endless'){startEndless();return true}
  if(a==='records'){showRecords();return true}
+ if(a==='more'){showMore();return true}
+ if(a==='smusic'){auToggleMusic();if(AU.musicOn&&!AU.songName)musPlay(mode==='menu'?'title':'shop');showSettings();return true}
+ if(a==='slang'){setLang(LANG==='pl'?'en':'pl');showSettings();return true}
+ if(a==='stab'){G.shopTab=+b.dataset.v;showShop();return true}
+ if(a==='prim'){PREF.rim=((PREF.rim|0)+1)%3;LS.set('hf-pref',PREF);showSettings();return true}
  if(a==='prhy'){PREF.noRhythm=!PREF.noRhythm;LS.set('hf-pref',PREF);showSettings();return true}
  return false}
 // codex entries and achievements for the new things

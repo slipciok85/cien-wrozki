@@ -134,3 +134,40 @@ Object.assign(SFX,{
  swing:S(t=>{noiseHit(AU.sfx,t,0.08,0.25,{fq:3000,rate:1.5,rateTo:0.6})}),
  blip:S((t,k)=>{const base=[330,523,880,220][k||0];for(let i=0;i<3;i++)tone(AU.sfx,k===3?'p50':'p12',base*(1+Math.random()*0.3),t+i*0.06,0.04,0.07)}),
 });
+// ---------- more music: a second night theme, market day, the festival, night bosses and the blood moon
+{const hat='h . . . . . h . h . . . . . h .',pad=c=>{const n=CH[c];return `${n[0]} . ${n[1]} . ${n[2]} . ${n[1]} . ${n[0]} . ${n[1]} . ${n[2]} . ${n[1]} .`},low=(r,o)=>`${r}${o} . . . ${r}${o+1} . . . ${r}${o} . . . ${r}${o+1} . ${r}${o} .`;
+Object.assign(SONGS,{
+ night2:{bpm:84,loop:true,tr:{
+  p1:{w:'p25',v:.12,vib:1,bars:['A4 - - - . . . . C5 - - - B4 - - -','A4 - - - - - - - . . . . E4 - - -','F4 - - - . . . . A4 - - - G4 - - -','E4 - - - - - - - . . . . . . . .','D4 - - - . . . . F4 - - - E4 - - -','C4 - - - E4 - - - A4 - - - - - - -','B4 - - - . . . . G#4 - - - B4 - - -','A4 - - - - - - - - - - - . . . .']},
+  p2:{w:'p12',v:.05,bars:['Am','Am','F','F','Dm','Am','E','Am'].map(pad)},
+  tri:{w:'tri',v:.24,bars:[['A',1],['A',1],['F',1],['F',1],['D',2],['A',1],['E',1],['A',1]].map(([r,o])=>low(r,o))},
+  noi:{bars:Array(8).fill(hat)}}},
+ market:{bpm:120,loop:true,tr:{
+  p1:{w:'p50',v:.11,bars:['E5 . G5 . E5 . C5 . D5 . F5 . D5 . B4 .','C5 . E5 . G5 - - . A5 . G5 . E5 - - .','F5 . A5 . F5 . D5 . E5 . G5 . E5 . C5 .','D5 . B4 . G4 . B4 . C5 - - - . . . .']},
+  p2:{w:'p25',v:.05,bars:[['C4','E4','G4','E4'],['C4','E4','G4','E4'],['F3','A3','C4','A3'],['G3','B3','D4','B3']].map(c=>arpBar(c))},
+  tri:{w:'tri',v:.24,bars:['C2 . G2 . C2 . G2 . G1 . D2 . G1 . D2 .','C2 . G2 . C2 . G2 . A1 . E2 . A1 . E2 .','F1 . C2 . F1 . C2 . C2 . G2 . C2 . G2 .','G1 . D2 . G1 . D2 . C2 . G2 . C2 . . .']},
+  noi:{bars:Array(4).fill('k . h . s . h h k . h . s . h .')}}},
+ festival:{bpm:138,loop:true,tr:{
+  p1:{w:'p25',v:.12,bars:['D5 . F5 . A5 . F5 . G5 . E5 . C5 . E5 .','D5 . F5 . A5 - D6 . C6 . A5 . G5 . A5 .','Bb5 . A5 . G5 . F5 . E5 . F5 . G5 . E5 .','D5 - A4 - D5 - - - . . D5 . D5 . . .']},
+  p2:{w:'p12',v:.05,bars:['Dm','Dm','Bb','A'].map(c=>arpBar(CH[c]))},
+  tri:{w:'tri',v:.25,bars:['D2 . A2 . D2 . A2 . C2 . G2 . C2 . G2 .','D2 . A2 . D2 . A2 . F2 . C3 . F2 . C3 .','Bb1 . F2 . Bb1 . F2 . C2 . G2 . C2 . G2 .','D2 . A2 . D2 . A2 . D2 . . . D2 . . .']},
+  noi:{bars:Array(4).fill('k . s . k k s . k . s . k k s s')}}},
+ boss:{bpm:104,loop:true,tr:{
+  p1:{w:'p25',v:.13,bars:['D4 . . D4 . . F4 . E4 . . E4 . . C#4 .','D4 . . D4 . . A4 . G#4 - - - A4 - - -','D4 . . D4 . . F4 . G4 . . G4 . . Bb4 .','A4 - - - G4 - - - F4 - E4 - C#4 - - -']},
+  p2:{w:'p12',v:.05,bars:['Dm','Bb','Gm','A'].map(pad)},
+  tri:{w:'tri',v:.27,bars:['D2 . D2 . D2 . D2 . C2 . C2 . C2 . C2 .','Bb1 . Bb1 . Bb1 . Bb1 . A1 . A1 . A1 . A1 .','D2 . D2 . D2 . D2 . G1 . G1 . G1 . G1 .','A1 . A1 . A1 . A1 . A1 . A1 . C#2 . E2 .']},
+  noi:{bars:Array(4).fill('k . . h s . . h k . k h s . . h')}}},
+ blood:{bpm:76,loop:true,tr:{
+  p1:{w:'p50',v:.11,vib:1,bars:['. . . . . . . . D4 - - - Eb4 - - -','D4 - - - - - - - . . . . . . . .','. . . . . . . . F4 - - - Eb4 - D4 -','C#4 - - - - - - - - - - - . . . .']},
+  p2:{w:'p12',v:.05,bars:Array(4).fill('D3 . . . Ab3 . . . D3 . . . Ab3 . . .')},
+  tri:{w:'tri',v:.27,bars:['D1 - - - - - - - D1 - - - . . . .','D1 - - - - - - - Eb1 - - - . . . .','D1 - - - - - - - D1 - - - . . . .','C#1 - - - - - - - A1 - - - . . . .']},
+  noi:{bars:Array(4).fill('k . . . . . . . k . . k . . . .')}}}})}
+function nightSong(){return !N?'night':N.day?'market':N.event==='festival'?'festival':N.blood?'blood':N.guards.some(g=>g.boss2&&g.ko<=0)?'boss':(G.wave%2===0?'night2':'night')}
+// ---------- sounds of their own for the newer things
+SFX.vault=S(t=>{noiseHit(AU.sfx,t,0.12,0.4,{ft:'lowpass',fq:500,rate:0.5});tone(AU.sfx,'tri',90,t,0.25,0.4,{slide:0.6});[659,784,988,1319].forEach((f,i)=>tone(AU.sfx,'p25',f,t+0.18+i*0.07,0.12,0.16))});
+SFX.stairs=S(t=>{for(let i=0;i<4;i++){tone(AU.sfx,'tri',200-i*22,t+i*0.09,0.05,0.22);noiseHit(AU.sfx,t+i*0.09,0.03,0.08,{ft:'lowpass',fq:900})}});
+SFX.caw=S(t=>{for(let i=0;i<2;i++){tone(AU.sfx,'p12',620,t+i*0.16,0.11,0.16,{slide:0.7});noiseHit(AU.sfx,t+i*0.16,0.09,0.1,{fq:2400})}});
+SFX.meow=S(t=>{tone(AU.sfx,'p25',520,t,0.12,0.14,{slide:1.5});tone(AU.sfx,'p25',780,t+0.12,0.2,0.14,{slide:0.6})});
+SFX.sting=S(t=>{[147,139,110].forEach((f,i)=>{tone(AU.sfx,'p50',f,t+i*0.22,0.3,0.2);tone(AU.sfx,'tri',f/2,t+i*0.22,0.3,0.3)});noiseHit(AU.sfx,t+0.66,0.4,0.2,{ft:'lowpass',fq:700,rate:0.4})});
+SFX.twang=S(t=>{tone(AU.sfx,'tri',300,t,0.09,0.3,{slide:0.5});noiseHit(AU.sfx,t,0.05,0.14,{fq:5000});tone(AU.sfx,'p12',1400,t+0.02,0.04,0.06,{slide:0.7})});
+SFX.fanfare=S(t=>{[392,523,659,784].forEach((f,i)=>tone(AU.sfx,'p25',f,t+i*0.09,0.14,0.16))});

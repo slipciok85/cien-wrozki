@@ -68,7 +68,7 @@ const ICOP={
  m_cloth:P=>{P('#000',1,4,14,10);P('#c8c0b0',2,5,12,8);P('#ece6d4',2,5,12,2);P('#a8a090',2,9,12,1);P('#a8a090',2,12,12,1);P('#8c8478',11,5,3,8);P('#000',6,3,4,12);P('#8c6034',7,4,2,10)},
  m_oil:P=>{P('#000',4,6,8,9);P('#c8a030',5,7,6,7);P('#f8d878',5,7,2,5);P('#8c6410',9,9,2,5);P('#000',6,2,4,5);P('#7c5c20',7,3,2,3);P('#000',5,1,6,2);P('#bcbcbc',6,1,4,1);P('#fcfcfc',6,8)}};
 function ICA(P,c){for(let i=0;i<10;i++){P('#000',1+i,13-i,3,3)}for(let i=0;i<10;i++)P(i<2?'#fcfcfc':'#8c6034',2+i,14-i,1,1);P('#fcfcfc',1,12,2,1);P('#fcfcfc',3,14,1,1);P('#000',9,0,6,7)}
-function icoImg(k,sz){const f=ICOP[k];if(!f)return '';const c=fxSpr('ic_'+k,16,16,f);return `<img class="pix ico" src="${sprURL(c,2)}" width="${sz||28}" height="${sz||28}" alt="" style="vertical-align:middle;margin-right:6px">`}
+function icoImg(k,sz){const f=ICOP[k];if(!f)return '';const c=fxSpr('ic_'+k,16,16,f);return `<img class="pix ico" src="${sprURL(c,2)}" width="${sz||28}" height="${sz||28}" alt="" style="display:inline-block;vertical-align:middle;margin-right:6px">`}
 // ---------- companions with their own sprites
 const ravenSpr=f=>fxSpr('rav'+f,16,12,P=>{const up=f===0,mid=f===1;P('#000',5,4,8,6);P('#1c1c28',6,5,6,4);P('#3c3c58',6,5,4,1);P('#000',11,2,5,5);P('#1c1c28',12,3,3,3);P('#fcfcfc',13,3);P('#f8b800',15,5,1,1);P('#f8b800',14,5,1,1);P('#000',2,7,4,3);P('#1c1c28',2,8,4,1);
  if(up){P('#000',3,0,7,5);P('#1c1c28',4,1,5,4);P('#3c3c58',4,1,4,1)}else if(mid){P('#000',2,3,8,3);P('#1c1c28',3,4,6,1)}else{P('#000',3,7,8,5);P('#1c1c28',4,8,6,3);P('#3c3c58',4,10,5,1)}P(G&&G.ch?G.ch.c:'#7ff5d2',9,8,2,2);P('#f8b800',8,10,1,2);P('#f8b800',10,10,1,2)});
@@ -81,7 +81,7 @@ function drawPet(L){const p=N.pet;if(!p||!G.pet||P.layer)return;const rav=G.pet=
 const signSpr=()=>fxSpr('sign',14,24,P=>{P('#000',5,6,4,18);P('#5a3818',6,7,2,17);P('#7a5028',6,7,1,17);P('#000',0,0,14,13);P('#e8d8b0',1,1,12,11);P('#d4c098',1,10,12,2);P('#3c2c1c',3,3,8,1);P('#3c2c1c',3,5,6,1);P('#3c2c1c',3,7,7,1);P('#a81000',9,8,3,3);P('#d02020',9,8,1,1)});
 function drawBrazier(t){const x=t.x,y=t.y,fy=y-34;FR('rgba(0,0,0,.4)',x-10,y+2,20,5);FR('#000000',x-9,y-14,18,18);FR('#34343e',x-7,y-12,14,14);FR('#5c5c68',x-7,y-12,3,14);FR('#000000',x-11,y-20,22,8);FR('#4a4a58',x-9,y-18,18,4);FR('#7c7c8c',x-9,y-18,18,1);for(let i=0;i<3;i++)FR('#f83800',x-6+i*5,y-6,2,6);FR('#000000',x-9,y+2,4,4);FR('#000000',x+5,y+2,4,4);
  if(t.out===0){DI(FIRE[(Math.floor(N.time*10+t.ph*3)&3)],x-9,fy);DI(FIRE[(Math.floor(N.time*11+t.ph*3+2)&3)],x-1,fy+2)}else FR('#503000',x-4,y-20,8,2)}
-function polishNight(){N.signs=[];const e=N.event;
+function polishNight(){N.signs=[];const e=N.event;if(N.guards.some(g=>g.type==='hunter'||g.type==='seer'))setTimeout(()=>SFX.sting(),900);
  if(e==='curfew')for(let i=0;i<7;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>160)N.signs.push(p)}
  if(e==='plague'){for(const w of N.windows||[])if(R()<0.7)w.plank=1;N.miasma=[];for(let i=0;i<9;i++){const p=randomFreePoint(null);N.miasma.push({x:p.x,y:p.y,ph:R()*6,r:rnd(70,130)})}}
  if(e==='hanging'&&N.gallows)for(const sx of[-1,1])N.torches.push({x:Math.round(N.gallows.x+sx*46),y:Math.round(N.gallows.y+10),rad:170,out:0,ph:R()*10,wall:false});
@@ -91,16 +91,21 @@ function polishSorted(L){for(const p of N.signs||[])if(inV(p.x,p.y))L.push({y:p.
 function plankDraw(w){FR('#000000',w.x-11,w.y-26,22,5);FR('#7a5028',w.x-10,w.y-25,20,3);FR('#000000',w.x-11,w.y-18,22,5);FR('#6a4020',w.x-10,w.y-17,20,3);FR('#bcbcbc',w.x-9,w.y-24,1,1);FR('#bcbcbc',w.x+7,w.y-16,1,1);FR('#a81000',w.x-3,w.y-22,6,2);FR('#a81000',w.x-1,w.y-24,2,6)}
 // ---------- stealth read-outs
 const RIM=new WeakMap();
-function heroRim(img,x,y){if(PREF.low&&0)return;let m=RIM.get(img);if(!m)RIM.set(img,m={});const v=P.vis,k=P.inHide?'':v<0.15?'#58f898':v<0.45?'#f8d878':(PREF.cb?'#d55e00':'#f83800');if(!k)return;const o=m[k]||(m[k]=silC(img,k));s.globalAlpha=v<0.15?0.75:1;for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]])DI(o,x+dx,y+dy);s.globalAlpha=1}
+function heroRim(img,x,y){if(PREF.rim===2)return;let m=RIM.get(img);if(!m)RIM.set(img,m={});const v=P.vis,k=P.inHide?'':v<0.15?'#58f898':v<0.45?'#f8d878':(PREF.cb?'#d55e00':'#f86848');if(!k)return;const o=m[k]||(m[k]=silC(img,k));s.globalAlpha=(PREF.rim===1?0.4:1)*(v<0.15?0.75:0.9);for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]])DI(o,x+dx,y+dy);s.globalAlpha=1}
 function polishUpdate(dt){if(N.blood&&!PREF.low&&R()<dt*14){N.parts.push({x:rnd(cam.x,cam.x+VWW*2),y:rnd(cam.y+40,cam.y+VHH*2+20),vx:rnd(-10,10)+wind(P.x)*20,vy:rnd(-40,-18),t:0,T:rnd(1.2,2.4),c:pick(['#f83800','#a81000','#f8b800']),s:1,g:-6})}}
 function polishDraw(){const t=N.time;
  // edge of torchlight: a dotted ring where the light stops counting
- if(!N.day&&!NESF)for(const o of N.torches){if(o.out!==0||!inV(o.x,o.y))continue;const r=o.rad*0.82,n=Math.max(12,Math.round(r/7));s.globalAlpha=0.3;for(let i=0;i<n;i++){const a=i/n*TAU+t*0.15+o.ph;if(i%2)continue;FR('#fce0a8',o.x+Math.cos(a)*r,o.y+Math.sin(a)*r,2,2)}s.globalAlpha=1}
+ if(!N.day&&!NESF){const near=N.torches.filter(o=>o.out===0&&D(o.x,o.y,P.x,P.y)<o.rad+150);for(const o of near){const r=o.rad*0.82,n=Math.max(12,Math.round(r/8)),fade=clamp(1.3-D(o.x,o.y,P.x,P.y)/(o.rad+150),0,1);for(let i=0;i<n;i+=2){const a=i/n*TAU+t*0.15+o.ph,x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r;let ins=false;for(const q of near)if(q!==o&&D(x,y,q.x,q.y)<q.rad*0.8){ins=true;break}if(ins)continue;s.globalAlpha=0.3*fade;FR('#fce0a8',x,y,2,2)}}s.globalAlpha=1}
  if(N.miasma&&!PREF.low){const im=glowSpr(48,'110,190,80');for(const m of N.miasma){const X=m.x+Math.sin(t*0.2+m.ph)*40,Y=m.y+Math.cos(t*0.15+m.ph)*26;if(!inV(X,Y))continue;s.globalAlpha=0.22+0.06*Math.sin(t+m.ph);s.drawImage(im,X-m.r,Y-m.r*0.6,m.r*2,m.r*1.2)}s.globalAlpha=1}
  for(const w of N.windows||[])if(w.plank&&inV(w.x,w.y)&&(!w.B||w.B.roofA>0.5))plankDraw(w);
  for(const g of N.guards){if(g.ko>0||g.sleep>0||!inV(g.x,g.y))continue;const top=g.y-(g.boss?92:g.boss2?80:g.type==='dog'?40:g.type==='eye'?44:70);
-  // awareness meter
-  const al=g.state==='alert',su=clamp(g.sus||0,0,1);if(al||su>0.04){const w2=26,X=g.x-w2/2,col=al?(PREF.cb?'#d55e00':'#f83800'):su>0.6?'#f8b800':'#f8d878';FR('#000000',X-2,top-2,w2+4,8);FR('#2c2c38',X,top,w2,4);FR(col,X,top,Math.round(w2*(al?1:su)/2)*2,4);if(al&&Math.floor(t*6)%2){FR('#000000',g.x-3,top-18,6,14);FR(col,g.x-1,top-16,2,7);FR(col,g.x-1,top-7,2,2)}}
+  const al=g.state==='alert';
   // an opening: you are behind an unaware guard
-  if(!al&&g.type!=='eye'&&g.type!=='dog'&&!P.inHide){const d=D(g.x,g.y,P.x,P.y);if(d<64&&Math.cos(Math.atan2(P.y-g.y,P.x-g.x)-g.dir)<-0.25&&(g.purse>0||g.key)){const b=Math.round(Math.sin(t*6))*2;FR('#000000',g.x-7,top-16+b,14,12);FR('#58f898',g.x-5,top-14+b,10,8);FR('#000000',g.x-2,top-12+b,4,2);FR('#000000',g.x-1,top-10+b,2,3)}}
+  if(!al&&g.type!=='eye'&&g.type!=='dog'&&!P.inHide){const d=D(g.x,g.y,P.x,P.y);if(d<64&&Math.cos(Math.atan2(P.y-g.y,P.x-g.x)-g.dir)<-0.25&&(g.purse>0||g.key)){const b=Math.round(Math.sin(t*6))*2;const hx=g.x-30,hy=g.y-40+b;FR('#000000',hx,hy,14,12);FR('#58f898',hx+2,hy+2,10,8);FR('#000000',hx+5,hy+4,4,2);FR('#000000',hx+6,hy+6,2,3)}}
   if(g.boss2&&!NESF){const c=g.type==='seer'?'195,139,255':'248,120,60';s.strokeStyle=`rgba(${c},${0.35+0.15*Math.sin(t*3)})`;s.lineWidth=2;s.setLineDash([6,6]);s.lineDashOffset=-t*10;s.beginPath();s.ellipse(E2(g.x),E2(g.y+2),30,14,0,0,TAU);s.stroke();s.setLineDash([])}}}
+// ---------- shop tabs
+function shopTabs(){const t=G.shopTab|0,gn=(G.goods||[]).length,Ls=[L2('Wares','Towary'),L2('Underworld','Półświatek'),L2('Fence and fletcher','Paser i łucznik')+(gn?` (${gn})`:''),L2('Companions','Towarzysze')];return `<div class="row tabs">${Ls.map((n,i)=>`<button class="btn sm ${i===t?'on':''}" data-a="stab" data-v="${i}">${n}</button>`).join('')}</div>`}
+const tabH=i=>(G.shopTab|0)===i?'':'hidden';
+// ---------- the chronicle: everything to read, in one place
+function showMore(){const B=(a,n,d)=>`<div class="recipe"><b>${n}</b><p>${d}</p><button class="btn sm pri" data-a="${a}">${L2('Open','Otwórz')}</button></div>`;
+ show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}${B('how',L2('How to play','Jak grać'),L2('The rules of the night in one page.','Zasady nocy na jednej stronie.'))}${B('tut',L2('Tutorial','Samouczek'),L2('A quiet night zero to learn the basics.','Spokojna noc zerowa do nauki podstaw.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}

@@ -556,7 +556,7 @@ function update(dt){
  N.danger=lerp(N.danger,anyAlert?1:0,Math.min(1,dt*4));
  if(anyAlert){N.alarm=Math.min(100,N.alarm+2*dt*(G.f.alarmMul||1));N.calmT=0}else{N.alarm=Math.max(0,N.alarm-3.2*dt);N.calmT=(N.calmT||0)+dt}
  checkAlarm();
- if(!N.hasHeart){if(anyAlert)musPlay('chase');else if(N.calmT>3)musPlay('night')}
+ if(!N.hasHeart){if(anyAlert)musPlay('chase');else if(N.calmT>3)musPlay(nightSong())}
  if(N.cash){N.cash.t+=dt;if(N.cash.t>2.2)N.cash=null}
  if(N.obj&&!N.obj.o.end&&!N.objDone&&N.obj.o.v()>=N.obj.n){N.objDone=true;banner('Contract complete!','#7ff5d2',2.2);SFX.lvl()}
  if(N.hasHeart&&P.inHide){gameOver(true);return}

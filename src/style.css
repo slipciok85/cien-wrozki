@@ -170,3 +170,8 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .scn{line-height:0;margin:8px auto 12px;border:2px solid #000;outline:2px solid #8a6a2a;max-width:768px}
 .scn img{width:100%;height:auto;image-rendering:pixelated}
 .ttl .scn{max-width:576px}
+.tabs{justify-content:flex-start;gap:6px;margin:0 0 10px;flex-wrap:wrap}
+.tabs .btn.on{background:#5a4420;color:#fff2c8;box-shadow:0 0 0 2px #08060c,inset 0 -3px 0 #f8d878}
+[hidden]{display:none!important}
+.ttl .kick{white-space:normal;overflow:visible;text-overflow:clip}
+.row.sub .btn{min-height:36px}
