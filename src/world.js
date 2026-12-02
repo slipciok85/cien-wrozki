@@ -1,7 +1,7 @@
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= The world: weather, water, buildings, passages, traps, props, prisoners
 const WEATHER={clear:{n:'Clear night'},rain:{n:'Rain',d:'Rain douses torches now and then and washes away your scent. It also muffles noise a little.'},fog:{n:'Fog',d:'Guards see a third less far.'},wind:{n:'Gale',d:'The wind carries your scent: hounds pick up your trail from further away.'},snow:{n:'Snow',d:'You leave footprints. Guards who find fresh ones come looking.'}};
-function pickWeather(w){if(w<=1||G.tut)return 'clear';if(w>=10)return R()<0.5?'snow':pick(['clear','fog','wind']);return pick(['clear','clear','rain','fog','wind'])}
+function pickWeather(w){{const sw=seasonWeather(w);if(sw)return sw}if(w<=1||G.tut)return 'clear';if(w>=10)return R()<0.5?'snow':pick(['clear','fog','wind']);return pick(['clear','clear','rain','fog','wind'])}
 // ---------- obstacles that must exist before the grid: buildings and a fountain
 function worldObstacles(ti){
  N.buildings=[];const nb=ti===1?2:1;
@@ -44,7 +44,7 @@ function worldGen(){const ti=N.ti,w=G.wave;
  for(let i=0;i<ri(9,13);i++){const p=randomFreePoint(null);if(!p)continue;N.props.push({k:pick(pk),x:p.x,y:p.y,ph:R()*6,hp:1})}
  for(const B of N.buildings)for(let i=0;i<2;i++)N.props.push({k:pick(pk),x:B.x+30+i*(B.w-60),y:B.y+34,ph:R()*6,hp:1});
  // a prisoner of the Lantern Law, some nights
- N.prisoner=null;if(w>=2&&w<12&&(R()<0.4||w===4||w===8)){for(let k=0;k<40;k++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>400&&!inBuilding(p.x,p.y)){N.prisoner={x:p.x,y:p.y,prog:0,freed:false,run:0,who:pick(PRISONERS),sayT:rnd(3,8)};break}}}
+ N.prisoner=null;if(w>=2&&w<12&&(R()<0.4||w===4||w===8||heistWantPrisoner())){for(let k=0;k<40;k++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>400&&!inBuilding(p.x,p.y)){N.prisoner={x:p.x,y:p.y,prog:0,freed:false,run:0,who:pick(PRISONERS),sayT:rnd(3,8)};break}}}
 }
 const PRISONERS=['a baker','a lamplighter\'s widow','an old fiddler','a fae-touched girl','a candle-maker','a deserter of the Order'];
 function inBuilding(x,y){for(const B of N.buildings||[])if(x>B.x&&x<B.x+B.w&&y>B.y&&y<B.y+B.h)return B;return null}
@@ -115,7 +115,7 @@ function drawWorldGround(){const t=N.time;
   else{FR('#000000',e.x-9,e.y-34,18,36);for(let i=0;i<2;i++)FR('#8c6034',e.x-8+i*14,e.y-33,3,34);FR('#c89860',e.x-8,e.y-33,1,34);for(let i=0;i<6;i++)FR('#a07040',e.x-6,e.y-30+i*6,12,2)}
   if(ps.prog>0&&D(P.x,P.y,e.x,e.y)<20){s.strokeStyle='#7ff5d2';s.lineWidth=2;s.beginPath();s.arc(E2(e.x),E2(e.y)-40,8,-Math.PI/2,-Math.PI/2+Math.min(1,ps.prog)*TAU);s.stroke();s.lineWidth=1}}
 }
-function worldSorted(L){
+function worldSorted(L){drawCrowd(L);
  for(const p of N.props||[])L.push({y:p.y,f:()=>drawProp(p)});
  for(const t2 of N.traps||[]){if(t2.k==='bell')L.push({y:Math.max(t2.y1,t2.y2),f:()=>{const r=(t2.ring||0)>0;for(const [x,y] of [[t2.x1,t2.y1],[t2.x2,t2.y2]]){FR('#000000',x-3,y-20,6,22);FR('#8c6034',x-2,y-19,4,20)}s.strokeStyle='rgba(230,220,190,.55)';s.lineWidth=1;s.beginPath();s.moveTo(E2(t2.x1),E2(t2.y1-14));s.lineTo(E2(t2.x2),E2(t2.y2-14));s.stroke();const bx=(t2.x1+t2.x2)/2+(r?Math.sin(N.time*40)*3:0),by=(t2.y1+t2.y2)/2-12;FR('#000000',bx-4,by,8,8);FR('#f8d878',bx-3,by+1,6,5);FR('#fcfcfc',bx-2,by+1,2,2);FR('#ac7c00',bx-1,by+6,2,2);if(t2.ring>0)t2.ring-=1/60}});
   else if(t2.k==='cage')L.push({y:t2.y,f:()=>{const sq=(t2.squawk||0)>0;if(sq)t2.squawk-=1/60;FR('#000000',t2.x-1,t2.y-40,2,10);shadowAt(t2.x,t2.y+2,12);FR('#000000',t2.x-10,t2.y-30,20,28);FR('#ac7c00',t2.x-9,t2.y-30,18,2);FR('#ac7c00',t2.x-9,t2.y-4,18,2);for(let i=0;i<5;i++)FR('#c8a040',t2.x-9+i*4,t2.y-28,1,24);const hop=sq?Math.round(Math.abs(Math.sin(N.time*20)))*2:Math.round(Math.abs(Math.sin(N.time*2+t2.ph)))*0;FR('#e02010',t2.x-4,t2.y-16-hop,7,6);FR('#f8d800',t2.x+3,t2.y-14-hop,2,2);FR('#3cbc3c',t2.x-6,t2.y-14-hop,3,3);FR('#000',t2.x,t2.y-15-hop,1,1);if(sq){FR('#e02010',t2.x-9,t2.y-18,4,2);FR('#e02010',t2.x+6,t2.y-18,4,2)}}})}

@@ -48,7 +48,7 @@ const PORT={};
 function portrait(kind){if(PORT[kind])return PORT[kind];const c=mkC(40,40),x=c.getContext('2d'),P2=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);
  const spec={thief:{bg:'#14202c',cloth:G&&G.ch?G.ch.c:'#7ff5d2',hood:1,eyes:'#fcfcfc'},envoy:{bg:'#1c2814',cloth:'#2e8b3a',hat:'#1c1c1c',skin:'#f0a888',beard:'#5a3818'},usurer:{bg:'#24142c',cloth:'#7a3aa8',hat:'#3c1c4c',skin:'#e8b890',chain:1},
   priest:{bg:'#20202c',cloth:'#ece6d4',hood:1,hoodC:'#d8d0c0',skin:'#e8b890'},mask:{bg:'#2c1014',cloth:'#8a1830',mask:'#000',skin:'#f0c0a0',hair:'#1c1010'},fence:{bg:'#2c2014',cloth:'#6a4a28',hat:'#4a3018',skin:'#d89870',beard:'#8c8c8c'},
-  fae:{bg:'#0c2c2c',cloth:'#7ff5d2',skin:'#c8f8e8',hair:'#a4e4fc',wings:1},inquisitor:{bg:'#2c1c0c',cloth:'#f4efe2',mitre:1,skin:'#e8b890',beard:'#e8e8e8'},prisoner:{bg:'#1c1c1c',cloth:'#6a5a4a',skin:'#d89870',hair:'#503018',beard:'#6a4a2a'}}[kind]||{bg:'#202020',cloth:'#7c7c7c',skin:'#e8b890'};
+  fae:{bg:'#0c2c2c',cloth:'#7ff5d2',skin:'#c8f8e8',hair:'#a4e4fc',wings:1},inquisitor:{bg:'#2c1c0c',cloth:'#f4efe2',mitre:1,skin:'#e8b890',beard:'#e8e8e8'},prisoner:{bg:'#1c1c1c',cloth:'#6a5a4a',skin:'#d89870',hair:'#503018',beard:'#6a4a2a'}}[kind]||PORTX[kind]||{bg:'#202020',cloth:'#7c7c7c',skin:'#e8b890'};
  const B=T4(spec.bg),C=T4(spec.cloth),S=T4(spec.skin||'#e8b890');
  for(let y=0;y<40;y++){x.fillStyle=y<20?B[1]:B[0];x.fillRect(0,y,40,1)}if(spec.wings){P2('rgba(200,255,240,.6)',2,10,10,18);P2('rgba(200,255,240,.6)',28,10,10,18)}
  // shoulders

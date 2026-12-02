@@ -93,13 +93,14 @@ function auTick(){
   for(const tn in s.parsed){const tr=s.tr[tn],p=s.parsed[tn];for(const e of p.ev){if(e.s!==st)continue;
    if(tn==='noi'){const t=AU.nextT;if(e.n==='k'){noiseHit(AU.mus,t,0.09,0.5,{ft:'lowpass',fq:900,rate:0.4,rateTo:0.15});tone(AU.mus,'tri',150,t,0.08,0.3,{slide:0.35})}else if(e.n==='s')noiseHit(AU.mus,t,0.12,0.32,{fq:1500});else if(e.n==='h')noiseHit(AU.mus,t,0.035,0.16,{fq:7000,metal:1})}
    else tone(AU.mus,tr.w,nf(e.n),AU.nextT,e.l*sd*0.96,tr.v,{vib:tr.vib&&e.l>3})}}
+  tensionStep(st,AU.nextT,sd);
   AU.nextT+=sd;AU.step++;
  }
 }
 // --- sound effects (NES style)
 const SFX={};
 function sfxT(){return AU.ctx?AU.ctx.currentTime:0}
-const S=(f)=>(...a)=>{if(!AU.ctx||!AU.sfxOn)return;try{f(sfxT(),...a)}catch(e){}};
+const S=(f)=>(...a)=>{if(!AU.ctx||!AU.sfxOn)return;const sv=AU.sfx;try{const pn=sfxPanNode();if(pn)AU.sfx=pn;f(sfxT(),...a)}catch(e){}finally{AU.sfx=sv}};
 let lastCoin=0,lastStep=0;
 Object.assign(SFX,{
  bark:S(t=>{noiseHit(AU.sfx,t,0.07,0.35,{fq:600});tone(AU.sfx,'p25',260,t,0.08,0.2,{slide:0.6});noiseHit(AU.sfx,t+0.16,0.07,0.3,{fq:600});tone(AU.sfx,'p25',240,t+0.16,0.08,0.18,{slide:0.6})}),

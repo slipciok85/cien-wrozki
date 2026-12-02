@@ -59,6 +59,15 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **More ways in, more ways to fail** — buildings whose roofs lift away when you step inside, sewer and rooftop shortcuts, bell tripwires, creaky floorboards and caged birds that squawk, crates, barrels and vases to smash, and prisoners of the Lantern Law to set free.
 - **A thief's toolkit** — wear a knocked-out guard's uniform, keep your Wanted level down with bribes, hire a lookout kid, a pickpocket partner or a runner, and craft gadgets at the workbench from what you find.
 - **Daily heist, tutorial, difficulty** — a daily run with the same maps for everyone and a local scoreboard, a night-zero tutorial, Easy / Normal / Hard and a no-hounds option, achievements that unlock two more thieves, and a suspend save between nights (leaving mid-night forfeits that night, roguelike-style).
+- **Plan every heist** — between nights, choose a district on the painted map of Ashvale (the Rotwater Slums, Gilded Row, the Saltmarsh Docks, Ashen Close or a daylight Lantern Market), each with its own rules; take a contract from one of four factions and raise your standing for permanent perks; buy district plans, watch the patrols or bribe a gate guard.
+- **The fence's back room** — chests and bosses hold hot goods whose prices change every night. Sell now or wait for a better market, but every piece you keep raises your notoriety.
+- **Night bosses** — the Thief-taker hunts you by the scent of stolen coin on night 4; the Witch-seer's pulse of sight finds anyone outside the shadows on night 8.
+- **The quiver** — hand-aimed water, moss, noisemaker and rope arrows: douse a torch from afar, muffle a corridor, lure a patrol or climb straight over a wall.
+- **Market day** — a daylight heist where the only cover is the crowd: blend in, pick pockets and never run in front of a witness.
+- **Stakes and the hideout** — win to unlock eight stacking stakes; every run earns Hollow Hand marks for permanent hideout upgrades.
+- **Seasons** — late autumn, deep winter with snow-capped walls and frozen puddles, then the first thaw in thirty years. Puddles reflect torches and passers-by.
+- **Story cutscenes and the Codex** — illustrated scenes at the turning points of the story, and a codex of every guard, hound, faction and district you have met.
+- **Settings for everyone** — key remapping, gamepad and Steam Deck support, colour-blind vision cones, screen-shake toggle, low-graphics mode, tension music that grows with the alarm and stereo sound that tells you where the danger is.
 - **English and Polish** — switch the language at any time from the title screen or the pause menu.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows and metal armour that glints in the torchlight, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
@@ -101,11 +110,12 @@ Add `--fullscreen` to the launch options to force fullscreen outside Game Mode.
 | Move | WASD / arrows | left stick, D-pad |
 | Sneak | Shift (hold) or C | B / trigger |
 | Dodge | Space | A |
-| Hit | E | X |
+| Hit | E | X / Y |
+| Fire arrow · switch arrow | Q · R | RB · LB |
 | Pause | P / Esc | Start |
 | Fullscreen · mute · classic NES lighting | F · M · N | — |
 
-On touch screens the left half of the screen is a joystick, with buttons on the right.
+Every key can be remapped in Settings. On touch screens the left half of the screen is a joystick, with buttons on the right. On Steam Deck pick the Gamepad layout in Steam Input.
 
 ## Building (for the author)
 
@@ -140,6 +150,8 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 | `src/audio.js` | NES-style chiptune: sequencer, songs, sound effects |
 | `src/render.js` | console-resolution renderer, NES palette, colored lighting, HUD |
 | `src/game.js` | game logic: level generation, guard AI, gadgets, wind, critters, falling apples |
+| `src/heist.js` | heist planning, districts, contracts, scouting, hot goods, bosses, stakes, hideout, arrows, market day |
+| `src/extras.js` | seasons, reflections, cutscenes, codex, settings, tension music, positional sound |
 | `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |
