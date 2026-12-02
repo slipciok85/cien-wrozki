@@ -1,0 +1,69 @@
+{
+  "name": "heist-fever",
+  "productName": "Heist Fever",
+  "version": "3.6.1",
+  "description": "A stealth roguelite in 90s RTS pixel art",
+  "author": {
+    "name": "slipciok85",
+    "email": "slipciok85@users.noreply.github.com"
+  },
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable",
+    "dist:linux": "electron-builder --linux AppImage deb rpm --x64 -c.productName=heist-fever"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "io.github.slipciok85.heistfever",
+    "productName": "Heist Fever",
+    "files": [
+      "index.html",
+      "main.js",
+      "icon.png",
+      "LICENSE"
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb",
+        "rpm"
+      ],
+      "icon": "icon.png",
+      "category": "Game",
+      "executableName": "heist-fever",
+      "synopsis": "Stealth roguelite: steal, sneak, stash it all before dawn",
+      "desktop": {
+        "entry": {
+          "Name": "Heist Fever",
+          "Comment": "Steal. Sneak. Stash it all before dawn.",
+          "Keywords": "stealth;roguelite;pixel;heist;"
+        }
+      },
+      "artifactName": "Heist-Fever-${version}-${arch}.${ext}"
+    },
+    "directories": {
+      "output": "release"
+    },
+    "deb": {
+      "packageCategory": "games",
+      "artifactName": "heist-fever_${version}_${arch}.${ext}"
+    },
+    "rpm": {
+      "artifactName": "heist-fever-${version}.${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Heist-Fever-${version}-Windows.exe"
+    },
+    "copyright": "Copyright (c) 2026 slipciok85. All rights reserved."
+  },
+  "homepage": "https://github.com/slipciok85/cien-wrozki",
+  "license": "SEE LICENSE IN LICENSE"
+}
