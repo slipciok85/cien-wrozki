@@ -1,0 +1,7 @@
+node_modules/
+electron/node_modules/
+electron/release/
+build/
+__pycache__/
+*.ttf
+.DS_Store

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cień Wróżki</title>
+<style>
+__CSS__
+</style>
+</head>
+<body>
+<canvas id="cv" aria-label="Arena gry"></canvas>
+<div id="ov"></div>
+<script>
+(()=>{'use strict';
+__JS__
+// tekstura kamienia dla paneli
+try{const c=mkC(8,8),x=c.getContext('2d');for(let i=0;i<64;i++){const r=Math.random();x.fillStyle=r<0.2?'#211f2a':r<0.3?'#18161f':'#1c1a24';x.fillRect(i%8,i>>3,1,1)}document.documentElement.style.setProperty('--stonetex','url('+c.toDataURL()+')')}catch(e){}
+})();
+</script>
+</body>
+</html>

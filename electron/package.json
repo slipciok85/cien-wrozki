@@ -1,0 +1,22 @@
+{
+  "name": "cien-wrozki",
+  "productName": "Cień Wróżki",
+  "version": "2.0.0",
+  "description": "Skradankowy roguelite w pixel arcie",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "build": {
+    "appId": "pl.cienwrozki.gra",
+    "productName": "Cien Wrozki",
+    "files": ["index.html", "main.js"],
+    "win": { "target": "portable" },
+    "directories": { "output": "release" }
+  }
+}
