@@ -8,7 +8,7 @@ const iIco=it=>`<span class="ico r${it.r}">${IMG(icoURL(it.ic[0],it.ic[1],3),36,
 const fmtMod=(k,v)=>`<span class="${v>0?'pos':'neg'}">${v>0?'+':'-'}${Math.abs(v)}${PCT[k]?'%':''} ${SN[k]}</span>`;
 const modsHtml=m=>`<div class="mods">${Object.keys(m).map(k=>fmtMod(k,m[k])).join('')}</div>`;
 let last=performance.now();
-function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}render();document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function frame(t){let dt=(t-last)/1000;if(!(dt>0))dt=0;dt=Math.min(0.05,dt);last=Math.max(last,t);try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}render();document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
 function hideOv(){ov.className='hid';ov.innerHTML=''}
 function show(html,cls){ov.className=cls||'';ov.innerHTML=html;ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
@@ -176,7 +176,7 @@ ov.addEventListener('click',e=>{
  else if(a==='shopback')showShop();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+window.__cw={render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sky=['#06062a','#0c0c3a','#16124c','#221a5c','#34226a'];sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*36,256,256-i*36)});
   let sd=7;const rn=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<40;i++){x.fillStyle=rn()<0.3?'#f8e8c0':'#fcfcfc';const s2=rn()<0.2?4:2;x.fillRect(rn()*256|0,rn()*150|0,s2,s2)}
   x.fillStyle='#e8e4c8';x.beginPath();x.arc(200,52,26,0,7);x.fill();x.fillStyle='#0c0c3a';x.beginPath();x.arc(212,44,23,0,7);x.fill();

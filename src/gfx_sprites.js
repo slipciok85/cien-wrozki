@@ -81,10 +81,17 @@ const SPEC={
 function heroSpec(col){return{body:shadeHex(col,-0.3),legs:'#503000',boots:NC.blk,hood:shadeHex(col,-0.1),eyes:NC.wh,belt:NC.brn,cape:shadeHex(col,-0.55),pouch:1,weapon:'dagger',glove:NC.brn,trim:shadeHex(col,0.2)}}
 const SPR={};
 function scaleC(c,k){const o=mkC(Math.round(c.width*k),Math.round(c.height*k)),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,o.width,o.height);return o}
-function buildCharSprites(key,spec,dog,k,unit){
- const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=dog?paintDogS:unit?paintUnitS:paintHumanS,q=unit?(c=>c):quantC;
+function buildCharSprites(key,spec,dog,k,unit,painter){
+ const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=painter||(dog?paintDogS:unit?paintUnitS:paintHumanS),q=unit?(c=>c):quantC;
  for(let f=0;f<4;f++){let d=q(fn(spec,0,f)),u=q(fn(spec,1,f)),r=q(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
  set.ko=rotC(set.r[0]);set.sil=silC(set.d[0],'#58f898');set.shd={};for(const k of ['d','u','r','l'])set.shd[k]=set[k].map(c=>silC(c,'#000000'));{const c=silC(set.d[0],'#58f898'),x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height);for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if((i+y)&1)id.data[(y*c.width+i)*4+3]=0;x.putImageData(id,0,0);set.silS=c}set.white=silC(set.d[0],'#fcfcfc');
+ if(unit&&(spec.armor||spec.helm==='great'||spec.helm==='plumed'||spec.helm==='kettle'||spec.helm==='horned'||spec.pauldMetal||spec.shield)){ // glint masks: only the highlight tones of metal and gold
+  const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]},mt=T4(spec.metal||'#a8a8b0').map(rgb),gd=T4(spec.trim||'#e0b030').map(rgb);
+  const tones=[[mt[3],1],[gd[3],0.9],[mt[2],0.22]];
+  const gm=c=>{const o=mkC(c.width,c.height),ox=o.getContext('2d'),id=c.getContext('2d').getImageData(0,0,c.width,c.height),od=ox.createImageData(c.width,c.height),d=id.data,q=od.data;
+   for(let i=0;i<d.length;i+=4){if(d[i+3]<200)continue;for(const [t,k] of tones){if(Math.abs(d[i]-t[0])<8&&Math.abs(d[i+1]-t[1])<8&&Math.abs(d[i+2]-t[2])<8){q[i]=255;q[i+1]=t===gd[3]||t===gd[2]?232:250;q[i+2]=t===gd[3]||t===gd[2]?170:255;q[i+3]=Math.round(255*k);break}}}
+   ox.putImageData(od,0,0);return o};
+  set.gl={};for(const k of ['d','u','r','l'])set.gl[k]=set[k].map(gm)}
  SPR[key]=set;return set;
 }
 // ---------- fire, loot, chests
@@ -127,6 +134,11 @@ function buildCritters(){
   red:one(7,6,P=>{P('#f83800',0,1,4,2);P('#f87858',1,0,2,1);P('#fcfcfc',1,1,1,1);P('#fcfcfc',3,2,1,1);P('#f8e8c0',1,3,2,3);P('#a81000',4,3,3,1);P('#f8e8c0',5,4,1,2)}),
   fae:one(7,6,P=>{P('#3cbcfc',0,1,4,2);P('#a4e4fc',1,0,2,1);P('#fcfcfc',2,1,1,1);P('#bce8f8',1,3,2,3);P('#9878f8',4,2,3,2);P('#d8b8f8',5,2,1,1);P('#bce8f8',5,4,1,2)}),
   brown:one(7,5,P=>{P('#7c4c20',0,1,4,1);P('#ac7c00',1,0,2,1);P('#f8d878',1,2,2,3);P('#7c4c20',4,2,3,1);P('#f8d878',5,3,1,2)})};
+ { // kobold: small reptile scavenger with a candle stub on its head and a sack (side view, faces right)
+  const K=['#5a1c0c','#8c3a1c','#c06030','#e89058'];
+  const kb=(f)=>one(10,10,P=>{const l=f===1?1:f===2?-1:0;P(K[1],3,5,4,3);P(K[2],3,5,3,2);P(K[3],4,5,1,1);P(K[1],6,2,3,3);P(K[2],6,2,2,2);P(K[1],9,3,1,1);P('#f8d800',7,3,1,1);P('#000',8,3,1,1);P(K[0],8,4,2,1);
+   P('#f0e8d0',7,0,1,2);P('#7c4c20',1,4,3,3);P('#a87040',1,4,2,1);P(K[1],2,6,2,1);P(K[1],0,7,2,1);P(K[0],4+l,8,1,2);P(K[0],6-l,8,1,2);P(K[2],7,6,2,1)});
+  CRIT.kobold=[kb(0),kb(1),kb(2)]}
  CRIT.frog=[one(5,3,P=>{P(NC.grn,0,1,5,2);P(NC.grnL,1,1,3,1);P(NC.blk,1,0,1,1);P(NC.blk,3,0,1,1)}),one(5,4,P=>{P(NC.grn,0,0,5,2);P(NC.grnL,1,0,3,1);P(NC.grn,0,2,1,2);P(NC.grn,4,2,1,2)})];
 }
 // ---------- 16x16 tiles (1 tile = 32 world units)

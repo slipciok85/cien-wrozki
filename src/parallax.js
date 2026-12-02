@@ -102,3 +102,28 @@ function plxScene(ti){const L=plxBuild(ti),p=L.pal,c=mkC(PLX_W,104),g=c.getConte
  for(const w of L.lit){g.fillStyle=p.win;g.fillRect(w.x,104-L.mid.height-4+w.y,w.w,w.h)}
  if(L.rose){g.fillStyle='#f8b800';g.fillRect(L.rose.x-2,104-L.mid.height-4+L.rose.y-2,4,4)}
  g.drawImage(L.near,0,104-L.near.height+2);return c.toDataURL()}
+// ---------- soft map edges: foliage and rubble spilling over the borders, swaying in the wind
+function edgeStrip(ti,len,seed){ // canvas len x 22 (buffer px); the map border runs along y=15
+ const c=mkC(len,22),x=c.getContext('2d'),r=plxRng(seed);
+ const P=ti===0?{d:['#0c3a10','#1e6a1c','#3c9a2c','#8cd050'],r:['#2c2c2c','#585858','#8c8c8c','#bcbcbc'],fl:['#f83800','#f8d878','#f878f8','#fcfcfc']}
+  :ti===1?{d:['#1c2a10','#3c5a1c','#5a8030','#8cb050'],r:['#2c241c','#5a4c40','#8a7a68','#bcae98'],fl:['#f8b800']}
+  :{d:['#142a1c','#2e5a3a','#4a8058','#80b088'],r:['#26263a','#4c4c66','#7c7c98','#b0b0c8'],fl:['#d8b8f8']};
+ const blob=(cx,cy,rr,T)=>{for(let yy=-rr;yy<=rr;yy++){const hw=Math.round(Math.sqrt(Math.max(0,rr*rr-yy*yy)));for(let xx=-hw;xx<=hw;xx++){const l=(-xx-yy*1.2)/rr,e=(xx*xx+yy*yy)/(rr*rr);x.fillStyle=T[e>0.8?0:l>0.7?3:l>0?2:1];x.fillRect(cx+xx,cy+yy,1,1)}}};
+ let p=0;while(p<len){const k=r();
+  if(k<(ti===0?0.55:0.3)){const rr=3+(r()*4|0);blob(p+rr,15-(r()*3|0),rr,P.d);if(r()<0.4){const rr2=rr-1;blob(p+rr+rr2,14,rr2,P.d)}if(r()<0.3){x.fillStyle=P.fl[r()*P.fl.length|0];x.fillRect(p+rr-1+(r()*3|0),12-(r()*3|0),1,1)}p+=rr*2-1}
+  else if(k<(ti===0?0.75:0.65)){const rr=2+(r()*3|0);blob(p+rr,16,rr,P.r);p+=rr*2}
+  else p+=2+(r()*5|0)}
+ // a ragged line of dark grass over the seam
+ for(let i=0;i<len;i++){x.fillStyle=P.d[r()<0.5?0:1];x.fillRect(i,16+(r()*3|0),1,3)}
+ return outline(c)}
+function drawEdges(){
+ if(!N.edges){const ti=N.ti;N.edges={top:edgeStrip(ti,W/2,ti*11+1),bot:edgeStrip(ti,W/2,ti*11+5),side:edgeStrip(ti,H/2,ti*11+9),side2:edgeStrip(ti,H/2,ti*11+13)};
+  const ts=[];for(let xw=0;xw<W;xw+=6)ts.push({x:xw+(Math.random()*4|0),h:3+(Math.random()*4|0),ph:Math.random()*6});N.edges.blades=ts}
+ const E=N.edges,vx0=cam.x-40,vx1=cam.x+VWW*2+40,vy0=cam.y-40,vy1=cam.y+VHH*2+40;
+ const gc=N.ti===0?['#3c9a2c','#1e6a1c']:N.ti===1?['#5a8030','#3c5a1c']:['#4a8058','#2e5a3a'];
+ // top and bottom strips (bottom is flipped so foliage hangs over the moat)
+ if(vy0<30){DI(E.top,0,-30);for(const b of E.blades){if(b.x<vx0||b.x>vx1)continue;const w=wind(b.x)+Math.sin(N.time*2.2+b.ph)*0.1,lean=Math.round(w*2.4);for(let k=0;k<b.h;k++)FR(k===b.h-1?gc[0]:gc[1],b.x+Math.round(lean*k/b.h)*2,-2-k*2,2,2)}}
+ if(vy1>H-30){s.save();s.scale(1,-1);s.translate(0,-H);DI(E.bot,0,-30);s.restore();for(const b of E.blades){if(b.x<vx0||b.x>vx1)continue;const w=wind(b.x)+Math.sin(N.time*2.2+b.ph)*0.1,lean=Math.round(w*2.4);for(let k=0;k<b.h-1;k++)FR(k===b.h-2?gc[0]:gc[1],b.x+Math.round(lean*k/b.h)*2,H+2+k*2,2,2)}}
+ if(vx0<30){s.save();s.transform(0,1,1,0,0,0);DI(E.side,0,-30);s.restore()}
+ if(vx1>W-30){s.save();s.transform(0,1,-1,0,W,0);DI(E.side2,0,-30);s.restore()}
+}

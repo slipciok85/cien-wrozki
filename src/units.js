@@ -5,12 +5,13 @@
 const T4=c=>[shadeHex(c,-0.55),shadeHex(c,-0.22),c,shadeHex(c,0.45)];
 function paintUnitS(S,dir,fr){
  const c=mkC(17,25),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y+3,W||1,H||1);
- const tm=T4(S.team),mt=T4(S.metal||'#a8a8b0'),cl=T4(S.cloth||'#5a4030'),gd=T4(S.trim||'#e0b030'),sk=[ '#9c5838','#c87850','#f0a888','#fcd0b8'],lt=T4(S.leather||'#6a4020');
+ const tm=T4(S.team),mt=T4(S.metal||'#a8a8b0'),cl=T4(S.cloth||'#5a4030'),gd=T4(S.trim||'#e0b030'),sk=S.race==='orc'?['#24481a','#3c6c24','#5a9a34','#8cc850']:['#9c5838','#c87850','#f0a888','#fcd0b8'],lt=T4(S.leather||'#6a4020');
  const lA=fr===1?-1:0,lB=fr===3?-1:0,sw=fr===1?1:fr===3?-1:0;
- const dome=(X,Y,W,H,T,rim)=>{P(T[0],X,Y,W,H);P(T[1],X,Y,W-1,H-1);P(T[2],X,Y,W-2,H-2);P(T[3],X+1,Y,1,1);if(W>3)P(T[3],X+2,Y,W-4>0?1:0,1);if(rim)P(rim,X,Y+H-1,W,1)};
+ const dome=(X,Y,W,H,T,rim)=>{P(T[0],X,Y,W,H);P(T[1],X,Y,W-1,H-1);P(T[2],X,Y,W-2,H-2);P(T[3],X+1,Y,1,1);if(W>3)P(T[3],X+2,Y,W-4>0?1:0,1);if(rim)P(rim,X,Y+H-1,W,1);if(S.spikes){P('#d8d8e0',X+1,Y-2,1,2);P('#d8d8e0',X+W-2,Y-2,1,2);P('#fcfcfc',X+1,Y-2,1,1)}};
  const legs=(o)=>{const L=(X,Y)=>{P(cl[1],X,Y,3,3);P(cl[2],X,Y,1,2);P(lt[0],X,Y+3,3,2);P(lt[2],X,Y+3,2,1);P(lt[3],X,Y+3,1,1)};if(dir===2){L(5-o,15);L(8+o,15)}else{L(4,15+lA);L(9,15+lB)}};
  const weaponFront=(hx,hy)=>{const w=S.weapon;
   if(w==='sword'){P(mt[1],hx,hy-8,1,8);P(mt[3],hx,hy-8,1,5);P(gd[2],hx-1,hy,3,1);P(gd[3],hx-1,hy,1,1);P(lt[1],hx,hy+1,1,2)}
+  else if(w==='cleaver'){P(lt[1],hx,hy-2,1,4);P(mt[1],hx-1,hy-9,4,7);P(mt[3],hx-1,hy-9,1,6);P(mt[2],hx,hy-9,2,1);P('#a81000',hx+2,hy-4,1,1)}
   else if(w==='axe'){P(lt[1],hx,hy-6,1,9);P(lt[2],hx,hy-6,1,4);P(mt[1],hx+1,hy-7,2,4);P(mt[3],hx+1,hy-7,1,3);P(mt[0],hx+2,hy-4,1,1)}
   else if(w==='mace'){P(lt[1],hx,hy-5,1,7);P(gd[1],hx-1,hy-8,3,3);P(gd[3],hx-1,hy-8,1,1);P(gd[0],hx+1,hy-6,1,1)}
   else if(w==='spear'||w==='halberd'){P(lt[0],hx,hy-14,1,22);P(lt[2],hx,hy-14,1,10);P(mt[2],hx,hy-17,1,3);P(mt[3],hx,hy-17,1,1);P(gd[2],hx-1,hy-14,3,1);if(w==='halberd'){P(mt[1],hx+1,hy-14,2,4);P(mt[3],hx+1,hy-14,1,2);P(mt[0],hx-1,hy-13,1,2)}}
@@ -29,9 +30,11 @@ function paintUnitS(S,dir,fr){
   else if(H==='coif'){P(mt[0],3,0,11,8);for(let yy=0;yy<8;yy++)for(let xx=0;xx<11;xx++)if((xx+yy)&1)P(mt[2],3+xx,yy,1,1);P(mt[3],5,0,2,1);if(dir===0){P(sk[2],5,2,7,4);P(sk[1],11,2,1,4);P('#000',6,3,1,1);P('#000',10,3,1,1);P(sk[1],8,4,1,1);if(S.beard){P(S.beard,5,5,7,2);P(shadeHex(S.beard,0.3),6,5,2,1)}}}
   else if(H==='hood'){const h=T4(S.hoodC||S.team);P(h[0],3,-1,11,9);P(h[1],3,-1,10,8);P(h[2],4,-1,7,4);P(h[3],5,-1,3,1);P(h[1],6,-2,4,1);if(dir===0){P('#100810',5,2,7,5);P(S.eyes||'#fcfcfc',6,4,1,1);P(S.eyes||'#fcfcfc',10,4,1,1);if(S.mask)P(S.mask,5,5,7,2);if(S.goggles){P(gd[2],5,3,3,2);P(gd[2],9,3,3,2);P('#a4e4fc',6,3,1,1);P('#a4e4fc',10,3,1,1)}}}
   else if(H==='cap'){P(cl[0],3,0,11,3);P(cl[2],4,0,8,2);P(cl[3],5,0,2,1);if(S.feather){P(S.feather,12,-3,1,4);P(shadeHex(S.feather,0.4),13,-4,1,2)}if(dir===0)faceF(3)}
+  else if(H==='horned'){P(mt[0],3,-1,11,4);P(mt[2],4,-1,8,3);P(mt[3],5,-1,2,1);P('#f8f0d8',1,-3,2,3);P('#d8d0b8',0,-4,1,2);P('#f8f0d8',14,-3,2,3);P('#d8d0b8',16,-4,1,2);if(dir===0)faceF(3)}
+  else if(H==='none'&&S.race==='orc'){if(dir===0)faceF(0);else{P(sk[1],4,0,9,6);P(sk[2],5,0,5,2);P('#1c1c1c',7,-1,3,3)}}
   else if(H==='mitre'){if(dir===0)faceF(2);P(gd[1],5,-5,7,6);P('#f8f4ec',6,-5,5,6);P('#d8d0c0',9,-5,2,6);P(gd[2],8,-5,1,6);P(gd[2],5,0,7,1);P(S.emblem||'#c81e1e',7,-3,3,2)}
   else{if(dir===0)faceF(0);else{P(S.hair||'#503018',4,0,9,6);P(shadeHex(S.hair||'#503018',0.3),5,0,4,1)}}};
- const faceF=(y0)=>{P(sk[0],4,y0,9,7-y0);P(sk[2],4,y0,8,6-y0);P(sk[3],5,y0,2,1);P('#000',6,y0+1,1,1);P('#000',10,y0+1,1,1);P(sk[1],8,y0+2,1,1);if(S.beard){P(shadeHex(S.beard,-0.3),4,4,9,3);P(S.beard,5,4,7,3);P(shadeHex(S.beard,0.35),6,4,2,1)}else P(sk[1],7,y0+3,3,1)};
+ const faceF=(y0)=>{P(sk[0],4,y0,9,7-y0);P(sk[2],4,y0,8,6-y0);P(sk[3],5,y0,2,1);if(S.race==='orc'){P(sk[0],4,y0+1,9,1);P('#f83800',6,y0+2,1,1);P('#f83800',10,y0+2,1,1);P(sk[0],5,y0+4,7,2);P('#f8f0d8',5,y0+3,1,2);P('#f8f0d8',11,y0+3,1,2);P('#000',7,y0+5,3,1);return}P('#000',6,y0+1,1,1);P('#000',10,y0+1,1,1);P(sk[1],8,y0+2,1,1);if(S.beard){P(shadeHex(S.beard,-0.3),4,4,9,3);P(S.beard,5,4,7,3);P(shadeHex(S.beard,0.35),6,4,2,1)}else P(sk[1],7,y0+3,3,1)};
  // ---------- FRONT
  if(dir===0){
   if(S.cape){P(tm[0],1,8,15,11);P(tm[1],2,8,13,10)}
@@ -81,11 +84,12 @@ function paintUnitS(S,dir,fr){
   const H=S.helm;
   if(H==='hood'){const h=T4(S.hoodC||S.team);P(h[0],5,-1,8,9);P(h[1],5,-1,7,8);P(h[2],6,-1,5,4);P(h[3],7,-1,2,1);P('#100810',10,2,3,4);P(S.eyes||'#fcfcfc',11,3,1,1);if(S.goggles)P(gd[2],10,3,3,1)}
   else if(H==='mitre'){P(sk[2],6,1,7,6);P('#000',11,2,1,1);P(sk[1],13,3,1,1);P('#f8f4ec',6,-5,6,6);P(gd[2],8,-5,1,6);P(gd[2],6,0,6,1);if(S.beard)P(S.beard,9,5,4,2)}
-  else{P(sk[2],6,1,7,6);P(sk[0],6,6,7,1);P('#000',11,2,1,1);P(sk[2],13,3,1,1);if(S.beard){P(S.beard,8,4,5,3);P(shadeHex(S.beard,0.3),9,4,2,1)}
+  else{P(sk[2],6,1,7,6);P(sk[0],6,6,7,1);if(S.race!=='orc')P('#000',11,2,1,1);P(sk[2],13,3,1,1);if(S.beard){P(S.beard,8,4,5,3);P(shadeHex(S.beard,0.3),9,4,2,1)}
    if(H==='great'||H==='plumed'){P(mt[0],5,-1,9,6);P(mt[1],5,-1,8,5);P(mt[2],6,-1,5,3);P(mt[3],7,-1,2,1);P('#101018',10,2,4,1);if(H==='plumed'){P(tm[0],4,-5,7,4);P(tm[2],5,-5,5,3);P(tm[3],6,-5,3,1);P(tm[1],1,-3,4,3)}}
    else if(H==='kettle'){P(mt[0],4,1,11,2);P(mt[2],4,1,10,1);P(mt[1],6,-1,7,2);P(mt[3],7,-1,2,1)}
    else if(H==='coif'){P(mt[0],5,-1,7,8);for(let yy=0;yy<8;yy++)for(let xx=0;xx<7;xx++)if((xx+yy)&1)P(mt[2],5+xx,yy-1,1,1);P(sk[2],10,1,3,4);P('#000',11,2,1,1)}
    else if(H==='cap'){P(cl[0],5,0,9,2);P(cl[2],6,0,7,1);P(cl[1],13,1,2,1);if(S.feather)P(S.feather,5,-3,1,4)}
+   else if(S.race==='orc'){P(sk[1],5,0,7,4);P(sk[2],6,0,4,2);P('#1c1c1c',5,-1,3,3);P('#f83800',11,2,1,1);P('#f8f0d8',12,4,1,2);P(sk[0],11,5,2,1)}
    else{P(S.hair||'#503018',5,0,6,4)}}
   // weapon held forward
   const hx=ax+3,hy=14;
@@ -120,9 +124,41 @@ function unitSpec(type,ti,vi){const f=FACTION[ti],v=UNITV[type][vi%UNITV[type].l
  if(type==='captain'){S.team=ti===2?'#c81e1e':shadeHex(f.team,-0.1);S.trim='#f0c040'}
  if(type==='lamp'&&ti===2)S.cloth='#7a6a50';
  return S}
-function guardSkin(type){if(!UNITV[type])return type;const ti=N?N.ti:0,vi=Math.floor(R()*UNITV[type].length),key=`u_${type}_${ti}_${vi}`;
+function guardSkin(type){if(!UNITV[type])return type;const ti=N?N.ti:0,ex=(UNITX[ti]&&UNITX[ti][type])||[];
+ if(ex.length&&R()<0.5){const v=pick(ex),key=`x_${type}_${ti}_${v.k}`;if(!SPR[key]){const sp=v.f(ti);buildCharSprites(key,sp,false,0,true,v.gob?paintGoblinS:null)}return key}
+ const vi=Math.floor(R()*UNITV[type].length),key=`u_${type}_${ti}_${vi}`;
  if(!SPR[key])buildCharSprites(key,unitSpec(type,ti,vi),false,type==='boss'?1.4:0,true);return key}
 // heroes: each thief has a look of their own
 function heroSpec2(ci,col){const base={team:col,hoodC:col,cloth:shadeHex(col,-0.6),leather:'#5a3818',armor:0,helm:'hood',weapon:'dagger',pouch:1,eyes:'#fcfcfc',glove:'#6a4020'};
  const add=[{wings:1,eyes:'#7ff5d2'},{helm:'cap',feather:'#f8b800',cloth:'#6a4a30',weapon:'dagger',pouch:1},{mask:'#202030',weapon:'twin',eyes:'#a4c8ff'},{goggles:1,weapon:'wrench',bag:0,cloth:'#5a3a20'},{bag:1,weapon:'sling',cloth:'#2a2a30'},{weapon:null,eyes:'#e8f8ff',cloth:'#a0a8b8',hoodC:'#e8eef5'}][ci]||{};
  return Object.assign(base,add)}
+// ---------- goblins: small, big ears and nose, long arms (Usurers' Guild lookouts)
+function paintGoblinS(S,dir,fr){
+ const c=mkC(17,25),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y+3,W||1,H||1);
+ const sk=T4('#7aa02c'),tm=T4(S.team),lt=T4('#6a4020'),cl=T4(S.cloth||'#4a3a2a'),mt=T4('#a0a0a8'),gd=T4(S.trim||'#d0d0e0');
+ const a=fr===1?1:fr===3?-1:0,lA=fr===1?-1:0,lB=fr===3?-1:0;
+ if(dir===2){const o=fr===1?2:fr===3?-2:0;
+  P(sk[1],6-o,17,2,3);P(lt[0],5-o,20,4,1);P(sk[1],9+o,17,2,3);P(lt[0],9+o,20,4,1);
+  P(cl[0],5,11,7,7);P(cl[2],6,11,4,6);P(tm[2],5,15,7,1);
+  const ax=fr===1?10:fr===3?6:8;P(sk[0],ax,12,2,6);P(sk[2],ax,12,1,5);
+  P(sk[0],6,4,7,7);P(sk[2],6,4,6,6);P(sk[3],7,4,2,1);P(sk[2],13,7,3,1);P(sk[1],15,8,1,1);P('#f8d800',11,6,1,1);P('#000',11,7,1,1);P(sk[1],3,5,3,2);P(sk[2],2,4,2,1);P('#000',10,9,3,1);
+  if(S.cap){P(lt[1],5,3,8,2);P(lt[3],6,3,3,1)}if(S.goggles)P(gd[2],9,4,3,1);
+  if(S.weapon==='crossbow'){P(lt[1],ax,13,6,1);P(mt[2],ax+5,11,1,5)}else if(S.weapon==='lantern'){P('#202020',ax+1,18,3,1);P('#f8d878',ax+1,19,3,2);P('#fcf8d0',ax+2,19,1,1)}
+ }else{
+  P(sk[1],5,17+lA,2,3);P(lt[1],4,20+lA,4,1);P(sk[1],10,17+lB,2,3);P(lt[1],10,20+lB,4,1);
+  P(cl[0],4,11,9,7);P(cl[1],4,11,8,6);P(cl[2],5,11,4,5);if(dir===0){P(tm[2],5,12,7,2);P(tm[3],5,12,2,1);P(gd[2],8,13,1,1)}P(lt[0],4,16,9,1);
+  P(sk[0],2,12+a,2,6);P(sk[2],2,12+a,1,5);P(sk[0],13,12-a,2,6);P(sk[1],13,12-a,1,5);
+  // head, big ears
+  P(sk[0],4,3,9,8);P(sk[2],4,3,8,7);P(sk[3],5,3,3,1);P(sk[1],0,4,4,2);P(sk[2],0,4,3,1);P(sk[1],13,4,4,2);P(sk[2],14,4,2,1);P(sk[0],1,6,3,1);P(sk[0],13,6,3,1);
+  if(dir===0){P('#f8d800',5,6,2,1);P('#f8d800',10,6,2,1);P('#000',6,6,1,1);P('#000',10,6,1,1);P(sk[1],8,7,1,2);P(sk[3],8,7,1,1);P('#000',6,9,5,1);P('#fcfcfc',7,9,1,1);P('#fcfcfc',9,9,1,1)}
+  if(S.cap){P(lt[0],4,2,9,2);P(lt[2],5,2,6,1)}if(S.goggles&&dir===0){P(gd[1],5,3,3,2);P(gd[1],9,3,3,2);P('#a4e4fc',6,3,1,1);P('#a4e4fc',10,3,1,1)}
+  if(dir===0){if(S.weapon==='crossbow'){P(lt[1],3,14,11,1);P(lt[3],3,14,4,1);P(mt[2],3,13,11,1);P('#e8e0c8',4,15,9,1)}else if(S.weapon==='lantern'){P('#202020',13,17-a,3,1);P('#f8d878',13,18-a,3,3);P('#fcf8d0',14,19-a,1,1)}}
+  else if(S.weapon==='crossbow'){P(lt[1],3,11,11,1);P(mt[2],2,10,13,1)}
+ }
+ return outline(c)}
+// ---------- orcs: green, tusked, broad, spiked iron (Ironjaw mercenaries)
+function orcSpec(ti,v){const f=FACTION[ti];return Object.assign({team:f.team,trim:'#7c7c84',metal:'#6c6c74',cloth:'#3c2c20',emblem:'#d02020',race:'orc',armor:1,tabard:0,pauldrons:1,pauldMetal:1,spikes:1,helm:v===1?'horned':'none'},v===1?{weapon:'mace',shield:'round'}:{weapon:'cleaver'})}
+const UNITX={ // extra unit kinds per land
+ 1:{guard:[{k:'orc',f:(ti)=>orcSpec(ti,0)},{k:'orc2',f:(ti)=>orcSpec(ti,1)},{k:'gob',gob:1,f:(ti)=>({team:FACTION[ti].team,trim:'#d0d0e0',cloth:'#4a3a2a',weapon:'crossbow',cap:1,goggles:1})}],
+    lamp:[{k:'goblamp',gob:1,f:(ti)=>({team:FACTION[ti].team,trim:'#d0d0e0',cloth:'#5a4a30',weapon:'lantern',goggles:1})}]}
+};
