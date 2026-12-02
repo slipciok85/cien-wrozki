@@ -68,6 +68,15 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **Seasons** — late autumn, deep winter with snow-capped walls and frozen puddles, then the first thaw in thirty years. Puddles reflect torches and passers-by.
 - **Story cutscenes and the Codex** — illustrated scenes at the turning points of the story, and a codex of every guard, hound, faction and district you have met.
 - **Settings for everyone** — key remapping, gamepad and Steam Deck support, colour-blind vision cones, screen-shake toggle, low-graphics mode, tension music that grows with the alarm and stereo sound that tells you where the danger is.
+- **Locks with a rhythm** — hold still to pick any lock as before, or tap in time with the music to open it faster; a flawless pick raises your multiplier, a clumsy one clanks loudly. Can be turned off in Settings.
+- **Keys and vaults** — one guard carries the key to an iron-bound vault hidden in a house. Pick his pocket or knock him out, then crack the vault.
+- **Cellars and upper floors** — stairs inside some houses lead down to wine cellars or up to bedrooms with strongboxes and sleeping owners; nobody on the street can see you there.
+- **Tracks, manhunts and rooftop chases** — wet feet leave footprints the guards follow; a full alarm gives you 30 seconds to escape through a sewer, the rooftops or your hideout, and climbing a roof while chased starts a rooftop chase where you jump the gaps between houses.
+- **City events** — curfews, the Festival of Lanterns with crowds and fireworks, plague nights and public hangings change the plan.
+- **Animal companions** — a raven that marks guards behind walls, or an alley cat that lures hounds away.
+- **Five endings and endless nights** — the faction you helped most decides who holds the Heart of Dawn; after a victory, keep going into endless nights.
+- **Living details** — wanted posters show your thief's face more clearly as notoriety grows, a cloak that flutters in the wind, windows to smash and lamps to knock over, and a hideout full of your companions behind the shop.
+- **Records** — a book of your best runs, fastest victory, favourite thief and the endings you have seen.
 - **English and Polish** — switch the language at any time from the title screen or the pause menu.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows and metal armour that glints in the torchlight, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
@@ -152,6 +161,7 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 | `src/game.js` | game logic: level generation, guard AI, gadgets, wind, critters, falling apples |
 | `src/heist.js` | heist planning, districts, contracts, scouting, hot goods, bosses, stakes, hideout, arrows, market day |
 | `src/extras.js` | seasons, reflections, cutscenes, codex, settings, tension music, positional sound |
+| `src/city.js` | rhythm locks, vaults, cellars and upper floors, manhunts and rooftop chases, city events, companions, endings, endless nights, records |
 | `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |

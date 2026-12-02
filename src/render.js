@@ -107,7 +107,7 @@ function drawTorch(t){
  if(t.out===0)DI(FIRE[(Math.floor(N.time*(10+wind(x)*8)+t.ph*3)&3)],x-5+E2(Math.round(wind(x)*1.5)*2),fy);
  else{FR('#503000',x-2,fy+12,4,2);if((N.time*3+t.ph)%1<0.5)FR('#f83800',x,fy+12,2,2)}
 }
-function drawCritter(c){
+function drawCritter(c){if(c.hide)return;
  if(c.k==='rat'){const img=CRIT.rat[c.wait>0?0:Math.floor(c.anim/4)%2];s.save();if(c.vx<0){s.translate(E2(c.x)*2,0);s.scale(-1,1)}shadowAt(c.x,c.y+1,7);DI(img,c.x-img.width,c.y-img.height*2+2);s.restore()}
  else if(c.k==='cat'){const img=c.sit>0?CRIT.catS:CRIT.catW[Math.floor(c.anim/5)%4];s.save();if(c.vx<0&&c.sit<=0){s.translate(E2(c.x)*2,0);s.scale(-1,1)}shadowAt(c.x,c.y+2,12);DI(img,c.x-img.width,c.y-img.height*2+4);s.restore()}
  else if(c.k==='sheep'||c.k==='pig'){const fr=c.k==='sheep'?(c.shorn>0?CRIT.shorn[Math.floor(c.anim/5)%2]:c.eat>0?CRIT.sheepEat:CRIT.sheep[Math.floor(c.anim/5)%2]):CRIT.pig[Math.floor(c.anim/5)%2];const hop=c.run>0?Math.round(Math.abs(Math.sin(c.anim/4))*2)*2:0;s.save();if(c.vx<0){s.translate(E2(c.x)*2,0);s.scale(-1,1)}shadowAt(c.x,c.y+2,16);DI(fr,c.x-fr.width,c.y-fr.height*2+4-hop);s.restore()}
@@ -119,7 +119,7 @@ function drawCritter(c){
 function drawWorld(){
  const sx=cam.x/2,sy=cam.y/2,fw=W/2,fh=H/2;
  scrSpace(()=>{const x0=Math.max(0,sx),y0=Math.max(0,sy),w=Math.min(fw,sx+VWW)-x0,h=Math.min(fh,sy+VHH)-y0;if(w>0&&h>0)s.drawImage(N.floorCv,x0,y0,w,h,x0-sx,y0-sy,w,h)});
- drawEdges();drawWorldGround();reflectPuddles();for(const p of N.posters||[]){FR('#000000',p.x-7,p.y-30,14,18);FR('#e8d8b0',p.x-6,p.y-29,12,16);FR(G.ch.c,p.x-3,p.y-26,6,6);FR('#3c2c1c',p.x-3,p.y-20,6,4);FR('#a81000',p.x-5,p.y-15,10,2)}
+ drawEdges();drawWorldGround();reflectPuddles();drawPosters();
  for(const m of N.moss){s.globalAlpha=Math.min(1,m.t/1.5);s.fillStyle=pat('moss','#58d854',1,1);s.beginPath();s.arc(m.x,m.y,m.r,0,TAU);s.fill();s.globalAlpha=1}
  // kępki trawy kołysane wiatrem
  {const x0=cam.x-20,x1=cam.x+VWW*2+20,y0=cam.y-20,y1=cam.y+VHH*2+20;const tc2=N.ti===0?['#5aa838','#2f7a1e']:N.ti===1?['#6aa840','#3c6c24']:['#4a9a4a','#2e5a26'];
@@ -359,7 +359,7 @@ function render(){
  else{s.setTransform(1,0,0,1,0,0);PT('light',renderLightColor);s.save();s.beginPath();s.rect(BX(0),BY(0)-10,BX(W)-BX(0),BY(H)-BY(0)+10);s.clip();s.globalCompositeOperation='multiply';s.drawImage(lc2,0,0);s.restore();s.globalCompositeOperation='source-over';s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);if(!PREF.low)PT('glows',drawGlows);
   s.setTransform(1,0,0,1,0,0);if(!VIG||VIG.width!==VWW||VIG.height!==VHH){VIG=mkC(VWW,VHH);const vx=VIG.getContext('2d'),vg=vx.createRadialGradient(VWW/2,VHH/2,Math.min(VWW,VHH)*0.45,VWW/2,VHH/2,Math.hypot(VWW,VHH)*0.62);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,10,0.5)');vx.fillStyle=vg;vx.fillRect(0,0,VWW,VHH)}s.drawImage(VIG,0,0);const vg=null;if(0){}}
  if(N.weather&&N.weather!=='clear')drawWeather();
- s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);PT('overlays',drawOverlays);
+ s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);PT('overlays',drawOverlays);if(N.rc==null&&P&&P.layer)drawLayer();
  s.setTransform(1,0,0,1,0,0);
  if(mode!=='menu'&&N.danger>0.02&&Math.floor(N.time*6)%2){s.fillStyle='#f83800';s.globalAlpha=N.danger;s.fillRect(0,0,VWW,2);s.fillRect(0,VHH-2,VWW,2);s.fillRect(0,0,2,VHH);s.fillRect(VWW-2,0,2,VHH);s.globalAlpha=1}
  if(mode==='play'||mode==='pause'||(mode==='trans'&&G))PT('hud',drawHUD2);

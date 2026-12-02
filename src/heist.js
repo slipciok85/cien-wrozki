@@ -113,20 +113,20 @@ function paintAshvale(){if(MAPIMG)return MAPIMG;const w=384,h=216,c=mkC(w,h),x=c
  for(let i=0;i<4;i++){const X=12+i*18,Y=186+(i%2)*10;F('#5a3818',X,Y,12,3);F('#ece6d4',X+5,Y-8,1,8);F('#ece6d4',X+2,Y-7,6,5)}
  x.fillStyle='rgba(60,40,20,.25)';for(let i=0;i<w;i+=4){x.fillRect(i,0,1,h)}x.strokeStyle='#5a3818';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);
  MAPIMG=c.toDataURL();return MAPIMG}
-function distOffers(nw){if(nw>=12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
+function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
 function conOffers(nw){return withSeed('c'+nw,()=>{const fs=Object.keys(FACTIONS).sort(()=>R()-.5).slice(0,2);return fs.map(f=>{const C=pick(CONTRACTS.filter(c=>c.f===f));return{id:C.id,f,n:C.n?C.n(nw):0,g:C.g(nw)}})})}
 const SCOUT={plans:{n:['Buy the district plans','Kup plany dzielnicy'],d:['Chests and passages are marked for you all night, and sewer grates start unlocked.','Skrzynie i przejścia są oznaczone przez całą noc, a kraty kanałów otwarte.'],c:w=>14+w*3},
  patrol:{n:['Watch the patrols','Obserwuj patrole'],d:['For the first 40 seconds you see every guard and hound, even in the dark.','Przez pierwsze 40 sekund widzisz każdego strażnika i psa, nawet w ciemności.'],c:w=>12+w*3},
  bribe:{n:['Bribe a gate guard','Przekup strażnika bramy'],d:['One guard stays home and the night lasts 10 seconds longer.','Jeden strażnik zostaje w domu, a noc trwa 10 sekund dłużej.'],c:w=>24+w*5}};
 const scoutPrice=k=>Math.round(SCOUT[k].c(G.wave+1)*(1-0.25*hideLv('table')));
-function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOffers(nw);G.plan={w:nw,d:ds[0],ds,cons:conOffers(nw),con:null,scout:{}}}const pl=G.plan;
+function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOffers(nw);G.plan={w:nw,d:ds[0],ds,cons:conOffers(nw),con:null,scout:{},ev:rollCityEv(nw,ds[0])};if(G.endless&&nw%3===0&&!G.curses[nw]){const used=Object.values(G.curses);const pool=CURSES.map(c=>c.id).filter(c=>!used.includes(c));G.curses[nw]=pool.length?pick(pool):pick(CURSES).id}}const pl=G.plan;
  const pins=pl.ds.map(k=>{const d=DISTRICTS[k];return `<button class="pin${pl.d===k?' on':''}" style="left:${d.x}%;top:${d.y}%;--pc:${d.c}" data-a="pdist" data-v2="${k}" title="${LL(d.n)}"><i></i><span>${LL(d.n)}</span></button>`}).join('');
  const dd=DISTRICTS[pl.d];
  const cons=pl.cons.map((c,i)=>{const F2=FACTIONS[c.f],on=pl.con===i;return `<div class="ally${on?' on':''}">${portraitImg(F2.p,40)}<b>${LL(F2.n)}</b><p>${ctText(c)}</p><div class="row"><span class="tg">+${c.g}g · ${L2('standing','reputacja')} +1</span><button class="btn sm${on?'':' pri'}" data-a="pcon" data-v="${i}">${on?L2('Drop','Odrzuć'):L2('Accept','Przyjmij')}</button></div></div>`}).join('');
  const sc=Object.keys(SCOUT).map(k=>{const S=SCOUT[k],p=scoutPrice(k),own=pl.scout[k];return `<div class="recipe"><b>${LL(S.n)}</b><p>${LL(S.d)}</p><button class="btn sm${own?' on':' pri'}" data-a="pscout" data-v2="${k}" ${own||G.bank<p?'disabled':''}>${own?L2('Done','Zrobione'):p+'g'}</button></div>`}).join('');
  show(`<div class="pn wide"><div class="topbar"><div><p class="kick">${L2('Before night','Przed nocą')} ${nw} ${L2('of 12','z 12')} · ${LL(SEASONS[seasonOf(nw)].n)}</p><h2>${L2('Plan the heist','Zaplanuj skok')}</h2></div><div style="text-align:right"><div class="tg">${L2('Vault','Skarbiec')}</div><div class="bank">${Math.floor(G.bank)}g</div></div></div>
  <div class="shop"><div><div class="amap"><img class="pix" src="${paintAshvale()}" alt="">${pins}</div><div class="box" style="margin-top:10px"><h4>${LL(dd.n)}</h4><p>${LL(dd.d)}</p></div></div>
- <div class="side"><div class="box"><h4>${L2('Contracts','Zlecenia')}</h4>${nw>=12?`<p class="tg">${L2('No one hires you for the last night.','Na ostatnią noc nikt cię nie wynajmuje.')}</p>`:cons}</div><div class="box"><h4>${L2('Scouting','Zwiad')}</h4>${sc}</div></div></div>
+ <div class="side">${pl.ev?`<div class="box"><h4>${L2('City news','Wieści z miasta')}: ${LL(CITYEV[pl.ev].n)}</h4><p>${LL(CITYEV[pl.ev].d)}</p></div>`:''}<div class="box"><h4>${L2('Contracts','Zlecenia')}</h4>${nw===12?`<p class="tg">${L2('No one hires you for the last night.','Na ostatnią noc nikt cię nie wynajmuje.')}</p>`:cons}</div><div class="box"><h4>${L2('Scouting','Zwiad')}</h4>${sc}</div></div></div>
  <div class="row" style="margin-top:12px"><button class="btn" data-a="shopback">${L2('Back to the Fence','Wróć do Pasera')}</button><button class="btn" data-a="codex2">${L2('Codex','Kodeks')}</button><button class="btn pri" data-a="plango">${L2('Start night','Zacznij noc')} ${nw}</button></div></div>`)}
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
@@ -152,8 +152,8 @@ function heistNight(){const pl=G.plan&&G.plan.w===G.wave?G.plan:null;N.arrows=[]
  for(const g of N.guards)if(g.type==='hunter'||g.type==='seer'){g.boss2=1;g.senseT=8;N.tip={s:g.type==='hunter'?L2('The Thief-taker is hunting you tonight. He follows the scent of stolen coin. Knock him out from behind to claim his bounty.','Łowca złodziei poluje dziś na ciebie. Idzie za zapachem kradzionych monet. Ogłusz go od tyłu, by zgarnąć nagrodę.'):L2('The Witch-seer walks tonight. Her pulse of sight finds anyone outside bushes and shadows. Silence her from behind.','Dziś krąży Wiedźma-widząca. Jej fala wzroku odnajduje każdego poza krzakami i cieniem. Ucisz ją od tyłu.'),t:9}}
  if(G.ghostPlay&&G.daily)N.ghost=G.ghostPlay[G.wave]||null;
  seasonNight()}
-function heistSeenMul(g){let m=1;if(N.day){m*=0.55;if(crowdHide())m*=0.12;if(P.moving&&!P.sneak)m*=1.6}return m}
-function heistUpdate(dt){if(!N)return;updArrows(dt);if(N.day){updMarket(dt);if(crowdHide())P.vis=Math.min(P.vis,0.3)}
+function heistSeenMul(g){if(P.layer||N.rc)return 0;let m=1;if(N.crowd&&!N.day&&crowdHide())m*=0.35;if(N.day){m*=0.55;if(crowdHide())m*=0.12;if(P.moving&&!P.sneak)m*=1.6}return m}
+function heistUpdate(dt){if(!N)return;updArrows(dt);if(N.day)updMarket(dt);if(N.crowd&&crowdHide())P.vis=Math.min(P.vis,0.3);
  for(const g of N.guards){if(!g.boss2||g.ko>0||g.sleep>0||g.down){if(g.boss2&&(g.ko>0||g.down)&&!g.bossDone)bossDown(g);continue}
   g.senseT-=dt;if(g.senseT<=0){if(g.type==='hunter'){g.senseT=9;if(!P.inHide&&G.carried>5){hear(g,P.x+rnd(-90,90),P.y+rnd(-90,90),'scent');say(g,pick(L2('I can smell coin on you…|Your trail is still warm, rat.|Nobody outruns the Thief-taker.','Czuję na tobie monety…|Twój ślad jest jeszcze ciepły, szczurze.|Nikt nie ucieknie Łowcy.').split('|')),2)}}
    else{g.senseT=11;N.pulses.push({x:g.x,y:g.y,t:0,hit:false});SFX.blink();say(g,L2('Show yourself…','Pokaż się…'),1.6)}}}
@@ -168,7 +168,7 @@ function heistEnd(){const pl=G.plan&&G.plan.w===G.wave?G.plan:null,out={};G.rep=
  if(pl&&pl.con!=null){const c=pl.cons[pl.con],C=CONTRACTS.find(x=>x.id===c.id),ok=C.ok(c.n);out.con={t:ctText(c),f:LL(FACTIONS[c.f].n),ok,g:c.g};if(ok){G.bank+=c.g;G.rep[c.f]=(G.rep[c.f]||0)+1;seeCodex('f_'+c.f);if(repRank(c.f)===3){out.perk=LL(FACTIONS[c.f].perk);achv('rep3')}}}if(N.day&&N.st.picks>=8)achv('market');
  const heat=goodsHeat();if(heat>0)G.wanted=clamp((G.wanted||0)+Math.ceil(heat/3),0,10);out.heat=heat;
  if(pmod('heat'))G.wanted=Math.max(0,(G.wanted||0)-1);if(hasPerk('wardens'))G.wanted=Math.max(0,(G.wanted||0)-1);
- G.heistSum=out;return out}
+ G.heistSum=out;REC.add('nights');if(G.endless&&G.wave>=16)achv('endless');return out}
 function heistSummaryRows(){const o=G.heistSum||{},rows=[];if(o.con)rows.push([`${o.f}: ${o.con.t}`,o.con.ok?`+${o.con.g}g · ${L2('standing','reputacja')} +1`:L2('failed','nie wyszło')]);if(o.perk)rows.push([L2('New faction perk','Nowa korzyść frakcji'),o.perk]);if(o.heat)rows.push([L2('Hot goods in your sack raise notoriety','Gorący towar w worku podnosi niesławę'),'+'+Math.ceil(o.heat/3)]);return rows}
 // ---------- the shop's back rooms: fence for hot goods, fletcher, faction standing
 function heistShopHtml(){G.goods=G.goods||[];if(!G.mkt||G.mktW!==G.wave){rollMarket();G.mktW=G.wave}G.arrows=G.arrows||{};
@@ -228,7 +228,7 @@ function heistOver(win){const out={};if(win&&!G.tut&&!G.daily){const s0=G.stake|
 // ---------- ui actions
 function heistAct(a,b){const v=+b.dataset.v,v2=b.dataset.v2;
  if(a==='plango'){G.shopOpen=false;G.wave++;beginNight();return true}
- if(a==='pdist'){G.plan.d=v2;showPlan();return true}
+ if(a==='pdist'){G.plan.d=v2;G.plan.ev=rollCityEv(G.plan.w,v2);showPlan();return true}
  if(a==='pcon'){G.plan.con=G.plan.con===v?null:v;showPlan();return true}
  if(a==='pscout'){const p=scoutPrice(v2);if(G.bank>=p&&!G.plan.scout[v2]){G.bank-=p;G.plan.scout[v2]=1;SFX.buy()}showPlan();return true}
  if(a==='plan'){showPlan();return true}
@@ -243,8 +243,9 @@ function heistAct(a,b){const v=+b.dataset.v,v2=b.dataset.v2;
 function heistDrawWorld(){drawArrows();drawPulses();const pl=G.plan&&G.plan.w===G.wave?G.plan:null;
  if(pl&&pl.scout.plans){const k=(Math.sin(N.time*3)+1)/2;for(const c of N.chests)if(!c.open){s.globalAlpha=0.4+k*0.4;FR('#f8d878',c.x-2,c.y-48,4,10);FR('#f8d878',c.x-2,c.y-34,4,4);s.globalAlpha=1}for(const p of N.passages){s.globalAlpha=0.5;FR('#7ff5d2',p.a.x-2,p.a.y-40,4,8);FR('#7ff5d2',p.b.x-2,p.b.y-40,4,8);s.globalAlpha=1}}
  if(pl&&pl.scout.patrol&&N.time<40){const a=Math.min(1,(40-N.time)/5)*0.8;for(const g of N.guards){if(g.ko>0)continue;s.globalAlpha=a;FR('#000000',g.x-5,g.y-60,10,10);FR(g.type==='dog'?'#f8b800':'#f83800',g.x-4,g.y-59,8,8);if(g.path&&g.path.length){s.strokeStyle='rgba(248,56,0,.5)';s.lineWidth=2;s.setLineDash([4,4]);s.beginPath();s.moveTo(E2(g.x),E2(g.y));for(const p of g.path)s.lineTo(E2(p.x),E2(p.y));s.stroke();s.setLineDash([])}s.globalAlpha=1}}
- if(N.ghost){const i=Math.floor((N.ghostT||0)*4)*2,r=N.ghost;if(i+3<r.length){const f=((N.ghostT||0)*4)%1,x=lerp(r[i],r[i+2],f),y=lerp(r[i+1],r[i+3],f),set=heroSprites(G.ci,G.ch.c),fa=Math.atan2(r[i+3]-r[i+1],r[i+2]-r[i]),mv=Math.hypot(r[i+3]-r[i+1],r[i+2]-r[i])>2,img=set[dirKey(fa)][mv?[1,0,3,0][Math.floor(N.time*6)%4]:0];s.globalAlpha=0.33+0.08*Math.sin(N.time*4);DI(img,x-img.width,y+6-48);s.globalAlpha=0.7;FR('#a4e4fc',x-1,y-58,2,6);FR('#a4e4fc',x-3,y-56,6,2);s.globalAlpha=1}}}
-function heistHud(){const k=arrSel(),n=(G.arrows||{})[k]|0,tot=Object.values(G.arrows||{}).reduce((a,b)=>a+b,0);
+ if(N.ghost){const i=Math.floor((N.ghostT||0)*4)*2,r=N.ghost;if(i+3<r.length){const f=((N.ghostT||0)*4)%1,x=lerp(r[i],r[i+2],f),y=lerp(r[i+1],r[i+3],f),set=heroSprites(G.ci,G.ch.c),fa=Math.atan2(r[i+3]-r[i+1],r[i+2]-r[i]),mv=Math.hypot(r[i+3]-r[i+1],r[i+2]-r[i])>2,img=set[dirKey(fa)][mv?[1,0,3,0][Math.floor(N.time*6)%4]:0];s.globalAlpha=0.33+0.08*Math.sin(N.time*4);DI(img,x-img.width,y+6-48);s.globalAlpha=0.7;FR('#a4e4fc',x-1,y-58,2,6);FR('#a4e4fc',x-3,y-56,6,2);s.globalAlpha=1}};cityDrawWorld()}
+
+function heistHud(){cityHud();const k=arrSel(),n=(G.arrows||{})[k]|0,tot=Object.values(G.arrows||{}).reduce((a,b)=>a+b,0);
  if(tot>0){const y=VHH-(touchMode?62:26)-16,t=`${LL(ARROWS[k].n)} ×${n} [${keyName('arrow')}/${keyName('cycle')}]`;s.globalAlpha=hudA(4,y-10,tw(t)+16,14);s.fillStyle='#000000';s.fillRect(4,y-8,8,8);s.fillStyle=ARROWS[k].c;s.fillRect(5,y-7,6,6);T(t,16,y,'#ece6d8');s.globalAlpha=1}
  const pl=G.plan&&G.plan.w===G.wave?G.plan:null;if(pl&&pl.con!=null&&!N.tip&&!G.tut){const c=pl.cons[pl.con],C=CONTRACTS.find(x=>x.id===c.id),ok=C.ok(c.n);let t=`${LL(FACTIONS[c.f].n)}: ${ctText(c)}`;while(tw(t)>VWW*0.5&&t.length>8)t=t.slice(0,-2);s.globalAlpha=hudA(VWW-5-tw(t),72,tw(t),12);T(t,VWW-5,82,ok?'#58f898':'#c8b0f8',{al:'right'});s.globalAlpha=1}
  if(N.day&&!N.tip){const h=crowdHide();const t=h?L2('hidden in the crowd','ukryty w tłumie'):L2('out in the open','na widoku');T(t,VWW/2,88,h?'#7ff5d2':'#f8b800',{al:'center'})}}

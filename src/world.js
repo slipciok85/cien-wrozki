@@ -64,7 +64,7 @@ function worldUpdate(dt){const W2=N.weather;
  // passages
  let near=null;for(const ps of N.passages)for(const end of ['a','b']){const e=ps[end];if(D(P.x,P.y,e.x,e.y)<20)near={ps,end}}
  if(near){const ps=near.ps;ps.prog+=dt*(ps.locked?finMul()/1.6:1/0.8)*(G.f.roofer?2:1);if(!G.tipPass){G.tipPass=1;N.tip={s:ps.kind==='sewer'?'A sewer grate: stand on it to pick the lock and slip through the sewers.':'A ladder to the rooftops: stand by it to climb across. The roofs creak.',t:6}}
-  if(ps.prog>=1){if(ps.locked){ps.locked=false;ps.prog=0;SFX.lock&&SFX.lock();txt(P.x,P.y-30,'Unlocked','#7ff5d2')}else{const o=ps[near.end==='a'?'b':'a'];parts(P.x,P.y-10,12,'#5a5a62',60,0.6);P.x=o.x;P.y=o.y+14;P.sk=null;ps.prog=-1.2;cam.fx=P.x;cam.fy=P.y;SFX.dash&&SFX.dash();
+  if(ps.prog>=1){if(ps.locked){ps.locked=false;ps.prog=0;SFX.lock&&SFX.lock();txt(P.x,P.y-30,'Unlocked','#7ff5d2')}else{const o=ps[near.end==='a'?'b':'a'];if(ps.kind==='roof'&&roofChaseStart(ps,o)){ps.prog=-1.2;return}cityPassed(ps);parts(P.x,P.y-10,12,'#5a5a62',60,0.6);P.x=o.x;P.y=o.y+14;P.sk=null;ps.prog=-1.2;cam.fx=P.x;cam.fy=P.y;SFX.dash&&SFX.dash();
    if(ps.kind==='roof'&&!(G.f&&G.f.roofer)){makeNoise(near.ps.a.x,near.ps.a.y,150,'step');makeNoise(o.x,o.y,150,'step');txt(P.x,P.y-36,'*creak*','#bcbcbc')}parts(P.x,P.y-10,12,'#5a5a62',60,0.6);G.tot.pass=(G.tot.pass||0)+1;typeof achv==='function'&&achv('passage')}}}
  else for(const ps of N.passages)if(ps.prog>0)ps.prog=Math.max(0,ps.prog-dt*2);else if(ps.prog<0)ps.prog=Math.min(0,ps.prog+dt);
  // traps
@@ -115,7 +115,7 @@ function drawWorldGround(){const t=N.time;
   else{FR('#000000',e.x-9,e.y-34,18,36);for(let i=0;i<2;i++)FR('#8c6034',e.x-8+i*14,e.y-33,3,34);FR('#c89860',e.x-8,e.y-33,1,34);for(let i=0;i<6;i++)FR('#a07040',e.x-6,e.y-30+i*6,12,2)}
   if(ps.prog>0&&D(P.x,P.y,e.x,e.y)<20){s.strokeStyle='#7ff5d2';s.lineWidth=2;s.beginPath();s.arc(E2(e.x),E2(e.y)-40,8,-Math.PI/2,-Math.PI/2+Math.min(1,ps.prog)*TAU);s.stroke();s.lineWidth=1}}
 }
-function worldSorted(L){drawCrowd(L);
+function worldSorted(L){drawCrowd(L);drawPet(L);drawCape(L);
  for(const p of N.props||[])L.push({y:p.y,f:()=>drawProp(p)});
  for(const t2 of N.traps||[]){if(t2.k==='bell')L.push({y:Math.max(t2.y1,t2.y2),f:()=>{const r=(t2.ring||0)>0;for(const [x,y] of [[t2.x1,t2.y1],[t2.x2,t2.y2]]){FR('#000000',x-3,y-20,6,22);FR('#8c6034',x-2,y-19,4,20)}s.strokeStyle='rgba(230,220,190,.55)';s.lineWidth=1;s.beginPath();s.moveTo(E2(t2.x1),E2(t2.y1-14));s.lineTo(E2(t2.x2),E2(t2.y2-14));s.stroke();const bx=(t2.x1+t2.x2)/2+(r?Math.sin(N.time*40)*3:0),by=(t2.y1+t2.y2)/2-12;FR('#000000',bx-4,by,8,8);FR('#f8d878',bx-3,by+1,6,5);FR('#fcfcfc',bx-2,by+1,2,2);FR('#ac7c00',bx-1,by+6,2,2);if(t2.ring>0)t2.ring-=1/60}});
   else if(t2.k==='cage')L.push({y:t2.y,f:()=>{const sq=(t2.squawk||0)>0;if(sq)t2.squawk-=1/60;FR('#000000',t2.x-1,t2.y-40,2,10);shadowAt(t2.x,t2.y+2,12);FR('#000000',t2.x-10,t2.y-30,20,28);FR('#ac7c00',t2.x-9,t2.y-30,18,2);FR('#ac7c00',t2.x-9,t2.y-4,18,2);for(let i=0;i<5;i++)FR('#c8a040',t2.x-9+i*4,t2.y-28,1,24);const hop=sq?Math.round(Math.abs(Math.sin(N.time*20)))*2:Math.round(Math.abs(Math.sin(N.time*2+t2.ph)))*0;FR('#e02010',t2.x-4,t2.y-16-hop,7,6);FR('#f8d800',t2.x+3,t2.y-14-hop,2,2);FR('#3cbc3c',t2.x-6,t2.y-14-hop,3,3);FR('#000',t2.x,t2.y-15-hop,1,1);if(sq){FR('#e02010',t2.x-9,t2.y-18,4,2);FR('#e02010',t2.x+6,t2.y-18,4,2)}}})}

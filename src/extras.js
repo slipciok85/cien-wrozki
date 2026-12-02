@@ -62,7 +62,7 @@ function cutFor(w){if(SKIPLORE||G.tut||G.daily)return false;G.cutSeen=G.cutSeen|
 function showCutPanel(){const C=CUTS[CUT.id],pn=C.pan[CUT.i],txt2=LL(pn.t);const img=SCENE[pn.sc]||(SCENE[pn.sc]=plxScene(pn.sc));
  show(`<div class="pn nar lore cut"><div class="scene">${IMG(img,384,104)}</div><div class="speaker">${portraitImg(pn.p,80)}<p class="typer" data-full=""></p></div><div class="row" style="margin-top:12px"><button class="btn" data-a="cutskip">${L2('Skip','Pomiń')}</button><button class="btn pri" data-a="cutnext">${CUT.i<C.pan.length-1?L2('Next','Dalej'):L2('Continue','Kontynuuj')}</button></div><p class="tg" style="text-align:center">${CUT.i+1} / ${C.pan.length}</p></div>`);
  const el=ov.querySelector('.typer');el.dataset.full=txt2;let n=0;CUT.done=false;const iv=setInterval(()=>{if(!el.isConnected||CUT.done){clearInterval(iv);return}n+=2;el.textContent=txt2.slice(0,n);if(n%6===0)SFX.click&&AU.sfxOn&&tone(AU.sfx,'p12',1200+R()*300,sfxT(),0.015,0.03);if(n>=txt2.length){CUT.done=true;clearInterval(iv)}},24)}
-function cutNext(skip){const C=CUTS[CUT.id];if(!skip&&!CUT.done){CUT.done=true;const el=ov.querySelector('.typer');if(el)el.textContent=el.dataset.full;return}if(!skip&&CUT.i<C.pan.length-1){CUT.i++;showCutPanel();return}CUT=null;beginNight()}
+function cutNext(skip){const C=CUTS[CUT.id];if(!skip&&!CUT.done){CUT.done=true;const el=ov.querySelector('.typer');if(el)el.textContent=el.dataset.full;return}if(!skip&&CUT.i<C.pan.length-1){CUT.i++;showCutPanel();return}const cb=CUT.cb;CUT=null;(cb||beginNight)()}
 // ---------- portraits for the new characters
 const PORTX={beggar:{bg:'#1c2014',cloth:'#5a5a3a',hood:1,hoodC:'#4a4a2a',eyes:'#f8d878'},warden:{bg:'#202428',cloth:'#7c7c88',hat:'#4a4a52',skin:'#d89870',beard:'#8c8c8c'},
  hunter:{bg:'#1c140c',cloth:'#3c3024',hat:'#2c2418',skin:'#c88860',beard:'#5a3818'},seer:{bg:'#180c24',cloth:'#2c1840',hood:1,hoodC:'#3c1c5c',eyes:'#c38bff'}};
@@ -94,7 +94,7 @@ const CODC=[['Guards','Straż'],['Hounds','Psy'],['Folk','Ludzie'],['Factions','
 function unitImg(t){const key=`u_${t}_0_0`;if(!SPR[key])buildCharSprites(key,unitSpec(t,0,0),false,t==='boss'?1.4:0,true);return SPR[key].d[0]}
 function houndImg(b){const s2=houndSet(b);return s2.r.idle[0]}
 function npcImg(k){return npcSet(k).d[0]}
-function seeCodex(k){META.codex=META.codex||{};if(META.codex[k]||!CODEX[k])return;META.codex[k]=1;LS.set('hf-meta',META);if(N&&mode==='play'&&P)txt(P.x,P.y-50-30*((N.cdxN=(N.cdxN||0)+1)%3),L2('Codex: ','Kodeks: ')+codexName(k),'#a4e4fc')}
+function seeCodex(k){META.codex=META.codex||{};if(META.codex[k]||!CODEX[k])return;META.codex[k]=1;LS.set('hf-meta',META);if(N&&mode==='play'&&P)(N.cdxQ=N.cdxQ||[]).push(k)}
 const codexName=k=>{const e=CODEX[k];return e.dist?LL(DISTRICTS[e.dist].n):LL(e.n)};
 let CODTAB=0;
 function showCodex(back){const seen=META.codex||{},keys2=Object.keys(CODEX).filter(k=>CODEX[k].c===CODTAB),tot=Object.keys(CODEX).length,got=Object.keys(seen).filter(k=>CODEX[k]).length;
@@ -107,7 +107,7 @@ function showCodex(back){const seen=META.codex||{},keys2=Object.keys(CODEX).filt
 let SETBACK='menu';
 function showSettings(back){SETBACK=back||SETBACK;const tg=(a,on,l)=>`<button class="btn sm ${on?'pri':''}" data-a="${a}">${l}: ${on?L2('on','wł.'):L2('off','wył.')}</button>`;
  const rows=Object.keys(KB0).map(a=>`<div class="sr"><span>${LL(KBN[a])}</span><b><button class="btn sm ${REMAP===a?'pri':''}" data-a="remap" data-v2="${a}">${REMAP===a?L2('press a key…','naciśnij klawisz…'):keyName(a)}</button></b></div>`).join('');
- show(`<div class="pn"><h2>${L2('Settings','Ustawienia')}</h2><div class="box"><h4>${L2('Accessibility and graphics','Dostępność i grafika')}</h4><div class="row">${tg('pcb',PREF.cb,L2('Colour-blind cones','Stożki dla daltonistów'))}${tg('pshake',!PREF.noShake,L2('Screen shake','Wstrząsy ekranu'))}${tg('plow',PREF.low,L2('Low graphics','Niska grafika'))}</div><p class="tg">${L2('Low graphics turns off glows, reflections and some grass for weaker computers. Colour-blind cones use blue-safe colours for alert and suspicion.','Niska grafika wyłącza poświaty, odbicia i część trawy na słabszych komputerach. Stożki dla daltonistów używają kolorów bezpiecznych dla zaburzeń widzenia barw.')}</p></div>
+ show(`<div class="pn"><h2>${L2('Settings','Ustawienia')}</h2><div class="box"><h4>${L2('Accessibility and graphics','Dostępność i grafika')}</h4><div class="row">${tg('pcb',PREF.cb,L2('Colour-blind cones','Stożki dla daltonistów'))}${tg('pshake',!PREF.noShake,L2('Screen shake','Wstrząsy ekranu'))}${tg('plow',PREF.low,L2('Low graphics','Niska grafika'))}${tg('prhy',!PREF.noRhythm,L2('Rhythm lockpicking','Rytmiczne otwieranie zamków'))}</div><p class="tg">${L2('Low graphics turns off glows, reflections and some grass for weaker computers. Colour-blind cones use blue-safe colours for alert and suspicion.','Niska grafika wyłącza poświaty, odbicia i część trawy na słabszych komputerach. Stożki dla daltonistów używają kolorów bezpiecznych dla zaburzeń widzenia barw.')}</p></div>
  <div class="box" style="margin-top:10px"><h4>${L2('Keyboard','Klawiatura')}</h4>${rows}<p class="tg">${L2('Arrow keys always move, Esc always pauses.','Strzałki zawsze poruszają, Esc zawsze pauzuje.')}</p><div class="row"><button class="btn sm" data-a="kreset">${L2('Reset keys','Przywróć klawisze')}</button></div></div>
  <div class="box" style="margin-top:10px"><h4>${L2('Gamepad and Steam Deck','Pad i Steam Deck')}</h4><p>${L2('Left stick or d-pad: move · A: dodge · X/Y: hit · B or triggers: sneak · RB: fire arrow · LB: switch arrow · Start: pause. In menus: d-pad to choose, A to confirm, B to go back. On Steam Deck use the Gamepad layout in Steam Input.','Lewa gałka lub krzyżak: ruch · A: unik · X/Y: cios · B lub spusty: skradanie · RB: strzał · LB: zmiana strzały · Start: pauza. W menu: krzyżak wybiera, A zatwierdza, B cofa. Na Steam Decku wybierz układ „Gamepad” w Steam Input.')}</p></div>
  <div class="row" style="margin-top:12px"><button class="btn pri" data-a="${SETBACK}">${L2('Back','Wróć')}</button></div></div>`)}
@@ -130,6 +130,7 @@ function stepSound(x,y,surf){if(!AU.ctx||!AU.sfxOn)return;const t=sfxT(),pd=pudd
 // ---------- per-frame extras
 let EXT=0;
 function extrasUpdate(dt){if(!N||!P)return;const tgt=clamp(Math.max(N.danger||0,(N.alarm||0)/100*0.9,N.guards.reduce((m,g)=>g.ko>0?m:Math.max(m,g.state==='alert'?0.9:g.sus||0),0)),0,1);AU.tension=lerp(AU.tension||0,tgt,Math.min(1,dt*1.5));
+ if(N.cdxQ&&N.cdxQ.length&&mode==='play'){N.cdxT=(N.cdxT||0)-dt;if(N.cdxT<=0){N.cdxT=1.3;const k=N.cdxQ.shift();txt(P.x,P.y-58,L2('Codex: ','Kodeks: ')+codexName(k),'#a4e4fc')}}
  if((EXT+=dt)<0.5)return;EXT=0;
  for(const g of N.guards)if(D(g.x,g.y,P.x,P.y)<330)seeCodex(g.type==='dog'?'h_'+(g.breed||'hound'):'g_'+g.type);
  if(N.rival&&D(N.rival.x,N.rival.y,P.x,P.y)<330)seeCodex('n_rival');if(N.prisoner&&D(N.prisoner.x,N.prisoner.y,P.x,P.y)<330)seeCodex('n_prisoner');if(N.kid)seeCodex('n_kid');if(N.crowd)seeCodex('n_cit');

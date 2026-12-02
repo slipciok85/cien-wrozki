@@ -74,9 +74,9 @@ function randomFreePoint(near,maxD){for(let i=0;i<40;i++){const c=pick(N.free);c
 // ================= night generation
 function mkGuard(type,x,y){const g0=mkGuard0(type,x,y);if(type==='dog'){const ti=N?N.ti:0;g0.breed=pick(ti===0?['hound','shepherd']:ti===1?['mastiff','shepherd']:['wolf','shepherd']);if(g0.breed==='mastiff'){g0.maxHp+=1;g0.hp+=1}g0.smell*=1.3;g0.idleA=null}if(g0.skin.includes('_orc')){g0.maxHp+=2;g0.hp+=2;g0.sp*=0.9;g0.orc=1}if(g0.skin.includes('_gob')){g0.maxHp=Math.max(1,g0.maxHp-1);g0.hp=g0.maxHp;g0.sp*=1.12;g0.gob=1}return g0}
 function mkGuard0(type,x,y){const t=GT[type];return{skin:guardSkin(type),type,x,y,r:t.r,fov:t.fov,range:t.range,sp:t.sp||0,sc:t.sc||0,smell:t.smell||0,lantern:t.lantern||0,shout:t.shout||220,purse:t.purse?Math.round(t.purse*(6+G.wave*1.6)):0,dir:R()*TAU,wantDir:0,state:'patrol',sus:0,path:null,wait:rnd(0,1.5),ko:0,sleep:0,hitCd:0,seenT:9,lastSeen:{x,y},pick:0,pickCd:0,repT:0,iconT:0,icon:'',stun:0,baseDir:R()*TAU,lookBase:0,ph:R()*10,boss:type==='boss',stuck:0,searchT:0,susT:0,inv:{x,y},lure:null,found:false,coolT:0,anim:0,mv:false,px:x,py:y,maxHp:{guard:3,dog:2,lamp:3,eye:0,captain:5,boss:10}[type]??(t.hp||3),hp:{guard:3,dog:2,lamp:3,eye:0,captain:5,boss:10}[type]??(t.hp||3),doze:0,trip:0,spin:0,flash:0,sayT:rnd(4,14),down:false,chat:null}}
-function waveGuards(w){const L=[];const n=Math.max(2,Math.min(13,3+Math.floor(w*0.85))+(G.f.extraGuard||0)+(G.diff?DIFF[G.diff].guards:0));const dogP=curse('dogs')?0.5:0.2;for(let i=0;i<n;i++){let t='guard';const r=R();if((w>=2||curse('dogs'))&&r<dogP)t='dog';else if(w>=3&&r<dogP+0.25)t='lamp';L.push(t)}if(G.noDogs)for(let i=0;i<L.length;i++)if(L[i]==='dog')L[i]='guard';if(w>=5)L.push('eye');if(w>=8)L.push('eye');if(w>=6)L.push('captain');if(w>=10)L.push('captain');if(w===12)L.push('boss');return heistGuards(L)}
+function waveGuards(w){const L=[];const n=Math.max(2,Math.min(13,3+Math.floor(w*0.85))+(G.f.extraGuard||0)+(G.diff?DIFF[G.diff].guards:0));const dogP=curse('dogs')?0.5:0.2;for(let i=0;i<n;i++){let t='guard';const r=R();if((w>=2||curse('dogs'))&&r<dogP)t='dog';else if(w>=3&&r<dogP+0.25)t='lamp';L.push(t)}if(G.noDogs)for(let i=0;i<L.length;i++)if(L[i]==='dog')L[i]='guard';if(w>=5)L.push('eye');if(w>=8)L.push('eye');if(w>=6)L.push('captain');if(w>=10)L.push('captain');if(w===12)L.push('boss');return cityGuards(heistGuards(L))}
 function genNight(){
- const w=G.wave,ti=w<=4?0:w<=8?1:2,th=THEMES[ti];
+ const w=G.wave,ti=w<=4?0:w<=8?1:w<=12?2:endlessTheme(w),th=THEMES[ti];
  N={th,ti,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
  N.curse=G.curses[w]||null;
  N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?130:0)+(w===12?0:1)*Math.round((Math.min(42+w*3,72)+5*ic('hourglass'))*(curse('short')?0.75:1));
@@ -135,7 +135,7 @@ function genNight(){
  P={x:hcx,y:hcy,r:11,face:Math.PI/2,sneak:false,dashT:0,dashCd:0,ddx:0,ddy:0,inv:0,invis:0,stepT:0,light:0,vis:0,inBush:false,inHide:true,moving:false,kx:0,ky:0,regAcc:0,pickT:null,anim:0,wasHide:true,hitCd:0,sayT:rnd(15,30)};
  G.mult=baseMult();
  cam.x=cam.fx=P.x;cam.y=cam.fy=P.y;
- buildFloor();worldGen();heistNight();
+ buildFloor();worldGen();heistNight();cityNight();
 }
 function spawnCoin(){const c=pick(N.free);if(c===undefined)return;const silver=hasT('moon')&&(++N.coinN%8===0);N.loot.push({k:silver?'silver':'coin',v:(1+Math.floor(G.wave/4)+lvC('coin'))*(silver?5:1),x:(c%GW)*CELL+CELL/2+rnd(-14,14),y:((c/GW)|0)*CELL+CELL/2+rnd(-14,14),t:0,vx:0,vy:0,r:4,ph:R()*4})}
 function spawnGem(){const lit=N.torches.filter(t=>t.out===0);if(!lit.length||N.loot.filter(l=>l.k==='gem').length>=10)return;for(let k=0;k<12;k++){const t=pick(lit),a=R()*TAU,d=rnd(26,90);const x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;if(!ptBlocked(x,y,8)){N.loot.push({k:'gem',v:4+G.wave+3*lvC('gem'),x,y,t:0,vx:0,vy:0,r:4,hue:pick([NC.mint,NC.pink,NC.cyan,NC.gold]),ph:R()*4});return}}}
@@ -283,7 +283,7 @@ function cashIn(){
 }
 
 // ================= player
-function tryDash(){
+function tryDash(){if(N&&N.rc){rcJump();return}
  if(mode!=='play'||P.dashCd>0)return;
  const v=inputVec();let dx=v.x,dy=v.y;if(!dx&&!dy){dx=Math.cos(P.face);dy=Math.sin(P.face)}const l=Math.hypot(dx,dy)||1;
  P.ddx=dx/l;P.ddy=dy/l;P.dashT=0.15;const blink=G.f.blink,silent=blink||ic('dust');
@@ -291,7 +291,7 @@ function tryDash(){
  if(!silent)makeNoise(P.x,P.y,150*noiseMul(),'dash');
  if(blink){P.invis=Math.max(P.invis,0.35);parts(P.x,P.y-10,18,'#7ff5d2',90,0.6);SFX.blink()}else{parts(P.x,P.y+6,10,'#8a8070',50,0.4);SFX.dash()}
 }
-function surfaceAt(x,y){{const pd=puddleAt(x,y);if(pd)return pd.ice?1.6:1.4}for(const m of N.moss)if(D(x,y,m.x,m.y)<m.r)return 0.2;for(const p of N.patches)if(p.k==='carpet'&&x>p.x&&x<p.x+p.w&&y>p.y&&y<p.y+p.h)return 0.35;for(const p of N.patches)if(p.k==='gravel'&&D(x,y,p.x,p.y)<p.r)return 2.1;return 1}
+function surfaceAt(x,y){if(P&&P.layer)return 0.35;{const pd=puddleAt(x,y);if(pd)return pd.ice?1.6:1.4}for(const m of N.moss)if(D(x,y,m.x,m.y)<m.r)return 0.2;for(const p of N.patches)if(p.k==='carpet'&&x>p.x&&x<p.x+p.w&&y>p.y&&y<p.y+p.h)return 0.35;for(const p of N.patches)if(p.k==='gravel'&&D(x,y,p.x,p.y)<p.r)return 2.1;return 1}
 function lightAt(x,y,withLos){
  let L=0.1+N.dawn*0.5+(N.day?0.7:0)+(curse('full')?0.14:0);const tm=torchMul();
  for(const t of N.torches){if(t.out!==0)continue;const rad=t.rad*tm,d=D(x,y,t.x,t.y);if(d<rad&&(!withLos||los(t.x,t.y,x,y,false)))L+=Math.pow(1-d/rad,1.4)*1.15}
@@ -330,7 +330,7 @@ function updatePlayer(dt){
  if(tg){const asleep=tg.ko>0||tg.sleep>0;const base=asleep?0.45:tg.boss?1.9:1.25;tg.pick+=dt*finMul()*(G.f.pickSpd||1)/base;if(tg.pick>=1){tg.pick=0;steal(tg)}}
  P.pickT=tg;
  // skrzynie
- for(const c of N.chests){if(c.open){c.openT+=dt;continue}if(D(P.x,P.y,c.x,c.y)<30){if(ic('key'))c.prog=1;else{c.prog+=dt*finMul()*(G.buff&&G.buff.locksN?2:1)/(2.4*(curse('locks')?2:1));c.nT-=dt;if(c.nT<=0){c.nT=0.55;makeNoise(c.x,c.y,65*noiseMul(),'pick');SFX.lock()}}if(c.prog>=1)openChest(c)}}
+ for(const c of N.chests){if(c.open){c.openT+=dt;continue}if(!P.layer&&D(P.x,P.y,c.x,c.y)<30){if(c.vault&&!N.hasKey){vaultLocked(c);continue}if(ic('key'))c.prog=1;else{c.prog+=dt*finMul()*(G.buff&&G.buff.locksN?2:1)/(2.4*(curse('locks')?2:1));c.nT-=dt;if(c.nT<=0){c.nT=0.55;makeNoise(c.x,c.y,65*noiseMul(),'pick');SFX.lock()}}if(c.prog>=1)openChest(c)}}
  P.light=lightAt(P.x,P.y,true)+(G.ci===0?0.07:0);
  P.vis=clamp(P.light,0.06,1)*visMul()*(P.inBush?0.3:1)*(P.sneak?0.8:1);
  if(P.invis>0||P.inHide)P.vis=0;
@@ -339,7 +339,7 @@ function updatePlayer(dt){
  for(const g of N.guards)if(g.purse>0&&D(P.x,P.y,g.x,g.y)<170){tip('purse','A guard with a gold purse! Sneak up behind and stay a moment.');break}
  if(N.chests.some(c=>!c.open&&D(P.x,P.y,c.x,c.y)<120))tip('chest','Stand by a chest to pick the lock. The lockpick clicks quietly.');
 }
-function steal(g){
+function steal(g){takeKey(g);
  if(P.disg)P.disg.t-=8;SFX.pick();N.st.picks++;G.tot.picks++;
  if(ic('amulet')&&G.hp<maxHp()){G.hp=Math.min(maxHp(),G.hp+ic('amulet'));txt(P.x,P.y-34,'+1 health','#8ff0a8')}
  if(g.boss){
@@ -355,7 +355,7 @@ function steal(g){
  if(third)txt(g.x,g.y-44,'Raven! ×2','#c38bff');
  if(g.ko<=0&&g.sleep<=0)g.sus=Math.min(0.9,g.sus+0.12);
 }
-function openChest(c){if(R()<0.7)dropMat(c.x,c.y);c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
+function openChest(c){if(c.vault)vaultLoot(c);lockOpened(c);if(R()<0.7)dropMat(c.x,c.y);c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
 function give(v,x,y,c){const a=v*greedMul()*riskMul()*lootMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');return a}
 function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;G.stats.maxHp+=1;G.hp+=1;SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
 function hurt(g){
@@ -569,7 +569,7 @@ function updFx(dt){
  for(const g of N.ghosts)g.t+=dt;N.ghosts=N.ghosts.filter(g=>g.t<0.25);
  for(const b of N.bubbles)b.t+=dt;N.bubbles=N.bubbles.filter(b=>b.t<b.T);
  for(const w of N.swings)w.t+=dt;N.swings=N.swings.filter(w=>w.t<0.2);
- N.fr=(N.fr|0)+1;updScent(dt);N.markT-=dt;updCritters(dt);storyUpdate(dt);updTrees(dt);worldUpdate(dt);updDisguise(dt);heistUpdate(dt);extrasUpdate(dt);updAlly(dt);tutUpdate();if((N.fr|0)%30===0)metaTick();
+ N.fr=(N.fr|0)+1;updScent(dt);N.markT-=dt;updCritters(dt);storyUpdate(dt);updTrees(dt);worldUpdate(dt);updDisguise(dt);heistUpdate(dt);extrasUpdate(dt);cityUpdate(dt);updAlly(dt);tutUpdate();if((N.fr|0)%30===0)metaTick();
  if(P&&P.moving&&!P.sneak&&mode==='play'){P.stepT=(P.stepT||0)-dt;if(P.stepT<=0){P.stepT=0.22;const c3=N.ti===0?pick(['#58a838','#7c5c3c']):N.ti===1?'#9c8c7c':'#8888a0';for(let i=0;i<2;i++)N.parts.push({x:P.x+rnd(-4,4),y:P.y+3,vx:rnd(-18,18)-Math.cos(P.face)*14,vy:rnd(-20,-6),t:0,T:rnd(0.35,0.6),c:c3,s:1,g:40})}}updWind(dt);updPets(dt);
  if(N.ti!==1&&N.amb.filter(a=>a.k==='mote').length<18&&R()<dt*4){const x=rnd(cam.x,cam.x+VWW*2),y=rnd(cam.y,cam.y+VHH*2);N.amb.push({k:'mote',x,y,vx:0,vy:rnd(-8,-3),t:0,T:rnd(4,8),ph:R()*6,c:pick(['127,245,210','248,216,120','248,184,248'])})}
  for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye'||g.state==='alert')continue;g.sayT-=dt;if(g.sayT<=0){g.sayT=rnd(9,22);if(D(g.x,g.y,cam.x+VWW,cam.y+VHH)<VWW*2.2)say(g,pick(g.boss?LN.boss:g.type==='dog'?LN.dog:LN.idle),2.6)}}
@@ -600,7 +600,7 @@ function say(e,str,T){if(!N||!e)return;if(e.orc&&LN.idle.includes(str))str=pick(
 function dmgGuard(g,n){if(g.type==='eye'||g.down||!g.maxHp)return;g.hp=Math.max(0,g.hp-n);g.flash=0.15;txt(g.x,g.y-24,'−'+n,'#f83800');parts(g.x,g.y-14,6,'#fcfcfc',60,0.3);
  if(g.hp<=0){if(g.boss){g.sleep=6;g.hp=Math.ceil(g.maxHp/2);banner('Inquisitor stunned!','#f87858',2);say(g,'The light… fades…',2)}
   else{g.down=true;g.ko=1e9;g.state='patrol';g.path=null;g.sus=0;g.pick=0;g.lure=null;g.found=false;say(g,pick(['Good night…','Mommy…','Oof…','Ugh…']),1.8);addMult(0.3,g.x,g.y);if(g.purse>0){N.loot.push({k:'purse',v:g.purse,x:g.x,y:g.y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});g.purse=0}}}}
-function tryHit(){if(mode!=='play'||P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(hitPet())return;
+function tryHit(){if(mode!=='play'||P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;
  let best=null,bd=1e9;for(const g of N.guards){if(g.type==='eye'||g.down)continue;const d=D(g.x,g.y,P.x,P.y);if(d<g.r+P.r+16&&d<bd){bd=d;best=g}}
  if(!best){makeNoise(P.x,P.y,30*noiseMul(),'step');return}
  P.face=Math.atan2(best.y-P.y,best.x-P.x);
