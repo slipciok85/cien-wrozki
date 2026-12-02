@@ -6,7 +6,22 @@ Między nocami rozwijasz złodzieja: gadżety, przedmioty, talizmany i konstelac
 
 ## Zagraj
 - **W przeglądarce:** otwórz `docs/index.html` (działa offline, jeden plik).
-- **Jako program (.exe):** zakładka *Actions* → *Zbuduj .exe (Windows)* → *Run workflow*; gotowy plik pobierzesz z artefaktów. Workflow uruchamia się też po wypchnięciu tagu `v*`.
+- **Jako program:** zakładka *Actions* → *Zbuduj grę (Windows .exe + Linux AppImage)* → *Run workflow*. Gotowe pliki pobierzesz z artefaktów: `cien-wrozki-windows` (.exe) i `cien-wrozki-linux` (.AppImage). Workflow uruchamia się też po wypchnięciu tagu `v*`.
+
+## Bazzite (i SteamOS / Steam Deck)
+Gra działa na Bazzite jako AppImage — nic nie instalujesz w systemie, więc pasuje do niezmiennego (atomic) systemu.
+
+**Pulpit (KDE/GNOME):**
+1. Pobierz `Cien-Wrozki-…-x86_64.AppImage` z artefaktu `cien-wrozki-linux`.
+2. Nadaj prawo uruchamiania: prawy klik → *Właściwości* → *Uprawnienia* → *Wykonywalny*, albo w terminalu `chmod +x Cien-Wrozki-*.AppImage`.
+3. Uruchom dwuklikiem. Opcjonalnie dodaj do menu aplikacji przez **Gear Lever** (dostępny w Bazzite przez Bazaar/Flathub).
+
+**Tryb gry Steam (Game Mode):**
+1. Na pulpicie otwórz Steam → *Gry* → *Dodaj grę spoza Steam* → wskaż plik AppImage.
+2. Przełącz się do trybu gry — gra startuje od razu na pełnym ekranie (wykrywa gamescope/Steam).
+3. Sterowanie padem działa od razu (układ Xbox: A — skok, X — cios, B/spust — skradanie, Start — pauza; krzyżak i A w menu). Kursor myszy chowa się podczas gry.
+
+Własne uruchamianie na pełnym ekranie poza trybem gry: dodaj opcję `--fullscreen` (we właściwościach skrótu w Steam: *Opcje uruchamiania*).
 
 ## Najważniejsze mechaniki
 - **Skradanie:** światło i cień (klejnot widoczności), hałas kroków (żwir głośny, mech i dywany ciche), stożki wzroku, podejrzliwość i pościg.
@@ -40,7 +55,8 @@ Lokalnie jako program (wymagany Node.js 18+):
 cd electron
 npm install
 npm start        # okno gry
-npm run dist     # przenośny .exe w electron/release/
+npm run dist        # przenośny .exe w electron/release/
+npm run dist:linux  # AppImage w electron/release/ (budować na Linuksie)
 ```
 
 ## Struktura

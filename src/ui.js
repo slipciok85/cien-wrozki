@@ -8,7 +8,7 @@ const iIco=it=>`<span class="ico r${it.r}">${IMG(icoURL(it.ic[0],it.ic[1],3),36,
 const fmtMod=(k,v)=>`<span class="${v>0?'pos':'neg'}">${v>0?'+':'−'}${Math.abs(v)}${PCT[k]?'%':''} ${SN[k]}</span>`;
 const modsHtml=m=>`<div class="mods">${Object.keys(m).map(k=>fmtMod(k,m[k])).join('')}</div>`;
 let last=performance.now();
-function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}render()}catch(e){console.error(e)}requestAnimationFrame(frame)}
+function frame(t){const dt=Math.min(0.05,(t-last)/1000);last=t;try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}render();document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
 function hideOv(){ov.className='hid';ov.innerHTML=''}
 function show(html,cls){ov.className=cls||'';ov.innerHTML=html;ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
@@ -152,7 +152,7 @@ ov.addEventListener('click',e=>{
  else if(a==='go'){G.shopOpen=false;G.wave++;startNight()}
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={AU,SFX,musPlay,hit:()=>tryHit(),get G(){return G},get N(){return N},get P(){return P},get mode(){return mode},startRun,endNight,update,showShop,gameOver,setMode:m=>{mode=m},get TR(){return TR},skipTR:()=>{if(TR){const cb=TR.cb;TR=null;cb&&cb()}}};
+window.__cw={AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#202048';x.fillRect(0,0,256,256);x.fillStyle='#000';x.fillRect(0,0,256,10);x.fillRect(0,246,256,10);x.fillRect(0,0,10,256);x.fillRect(246,0,10,256);x.fillStyle='#f8d878';x.fillRect(10,10,236,4);x.fillRect(10,10,4,236);x.fillStyle='#00a800';x.fillRect(14,190,232,56);x.fillStyle='#007800';for(let i=14;i<246;i+=12)x.fillRect(i,190,6,6);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(80,214,96,16);const k=12;x.drawImage(sp,128-sp.width*k/2,226-sp.height*k,sp.width*k,sp.height*k);return c.toDataURL()},get G(){return G},get N(){return N},get P(){return P},get mode(){return mode},startRun,endNight,update,showShop,gameOver,setMode:m=>{mode=m},get TR(){return TR},skipTR:()=>{if(TR){const cb=TR.cb;TR=null;cb&&cb()}}};
 // start
 resize();initGfx();
 (document.fonts&&document.fonts.load?document.fonts.load('8px Pyl'):Promise.resolve()).catch(()=>{}).then(()=>{setupDemo();showTitle();requestAnimationFrame(frame)});
