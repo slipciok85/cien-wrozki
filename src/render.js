@@ -84,7 +84,7 @@ function drawGuard(g){
   if(g.ko>0&&!g.down)for(let i=0;i<3;i++){const a=N.time*4+i*2.1;FR('#f8d878',g.x+Math.cos(a)*10,g.y-14+Math.sin(a)*4,2,2)}
   return}
  const big=g.boss,fr=charFrame(g,g.mv,big?12:9),k=g.spin>0?['d','r','u','l'][Math.floor(N.time*12)%4]:dirKey(g.dir);let img=set[k][fr];
- const foot=big?68:g.type==='dog'?22:48;castShadow(set.shd?set.shd[k][fr]:null,g.x,g.y,foot);
+ const foot=big?68:g.boss2?59:g.type==='dog'?22:48;castShadow(set.shd?set.shd[k][fr]:null,g.x,g.y,foot);
  if(g.flash>0)img=set.white||img;
  const bob=0,dz=g.doze>0?2:0,lgA=g.atkT>0.15?(g.atkT-0.15)/0.15*6:0;
  shadowAt(g.x,g.y+4,g.r*(big?1.7:1.5));
@@ -99,11 +99,11 @@ function heroImg(face,anim,moving,sneak){const set=(P&&P.disg&&SPR[P.disg.skin])
 function drawHero(x,y,face,alpha,anim,moving,sneak){
  const img=heroImg(face,anim,moving,sneak);s.globalAlpha=alpha;shadowAt(x,y+4,18);
  if(alpha>0.5){const set=(P&&P.disg&&SPR[P.disg.skin])||heroSprites(G.ci,G.ch.c),k=dirKey(face),fr=heroFr(anim,moving,sneak);s.globalAlpha=1;castShadow(set.shd[k][fr],x,y,48);s.globalAlpha=alpha}
- {const lg=(P&&x===P.x&&P.hitCd>0.45)?(P.hitCd-0.45)/0.15*5:0;leanDI(img,x-img.width+Math.cos(face)*lg,y+6-48+(sneak?2:0)+Math.sin(face)*lg*0.7,x===P.x?(P.vxs||0):0)}
+ if(P&&x===P.x&&mode==='play'&&alpha>0.5)heroRim(img,x-img.width,y+6-48+(sneak?2:0));{const lg=(P&&x===P.x&&P.hitCd>0.45)?(P.hitCd-0.45)/0.15*5:0;leanDI(img,x-img.width+Math.cos(face)*lg,y+6-48+(sneak?2:0)+Math.sin(face)*lg*0.7,x===P.x?(P.vxs||0):0)}
  const sack=Math.min(4,Math.floor(Math.sqrt(G.carried)*0.35));if(sack>0){const sp2=(x===P.x&&P.sk)?P.sk:null,sx=sp2?sp2.x-sack:x+(dirKey(face)==='l'?6:-14),sy=sp2?sp2.y-sack-6:y-18;FR('#000000',sx-2,sy-2,sack*2+6,sack*2+6);FR('#ac7c00',sx,sy,sack*2+2,sack*2+2);FR('#f8b800',sx,sy,2,sack*2)}
  s.globalAlpha=1;
 }
-function drawTorch(t){if(t.lantern){drawLantern(t);return}
+function drawTorch(t){if(t.brazier){drawBrazier(t);return}if(t.lantern){drawLantern(t);return}
  const x=t.x,y=t.y;
  if(t.wall){FR('#242424',x-2,y-8,4,8);FR('#7c7c7c',x-4,y-10,8,2)}
  else{FR('rgba(0,0,0,.4)',x-6,y+2,12,4);FR('#242424',x-2,y-14,4,18);FR('#7c7c7c',x-2,y-14,2,18);FR('#242424',x-6,y-16,12,4);FR('#7c7c7c',x-6,y-16,12,2);FR('#545454',x-4,y+2,8,2)}
@@ -223,7 +223,7 @@ function lightTex(L,shared){
 }
 let lcS=null;
 function renderLightColor(){
- const base=curse('full')?[110,120,175]:N.ti===0?[56,76,130]:N.ti===1?[88,72,98]:[66,66,128];const nk=clamp((N.time/N.dur-0.55)/0.45,0,1),pre=base.map((v,i)=>lerp(v,[104,78,120][i],nk*0.55)),amb=N.day?[236,228,210]:pre.map((v,i)=>Math.round(lerp(v,[235,205,190][i],N.dawn)));
+ const base=curse('full')?[110,120,175]:N.ti===0?[66,88,142]:N.ti===1?[98,84,112]:[78,78,140];const nk=clamp((N.time/N.dur-0.55)/0.45,0,1),pre=base.map((v,i)=>lerp(v,[104,78,120][i],nk*0.55)),amb=N.day?[236,228,210]:N.blood?[168,70,78]:pre.map((v,i)=>Math.round(lerp(v,[235,205,190][i],N.dawn)));
  lx.globalCompositeOperation='source-over';lx.fillStyle=`rgb(${amb.join(',')})`;lx.fillRect(0,0,VWW,VHH);
  lx.globalCompositeOperation='lighter';
  for(const L of collectLights()){
@@ -271,7 +271,7 @@ function drawOverlays(){heistDrawWorld();
   const rng=g.range*(1+0.08*N.alv)*(1+N.dawn*0.3)*(g.doze>0?0.35:1),fov=g.doze>0?g.fov*0.4:g.fov,n=18;s.beginPath();s.moveTo(g.x,g.y-4);
   for(let i=0;i<=n;i++){const a=g.dir-fov/2+fov*i/n,ex=g.x+Math.cos(a)*rng,ey=g.y+Math.sin(a)*rng;let tm=1;for(const o of N.obs){const t=segRect(g.x,g.y,ex,ey,o);if(t>=0&&t<tm)tm=t}s.lineTo(g.x+(ex-g.x)*tm,g.y+(ey-g.y)*tm)}
   s.closePath();const al=g.state==='alert',su=g.sus>0.3||g.state==='sus'||g.state==='search';
-  if(NESF){s.fillStyle=al?pat('cA','#f83800',1,1):su?pat('cS','#f8b800',0,1):pat('cP','#fce0a8',-1,1);s.fill()}else{const cc=coneCol(al,su),gr=s.createRadialGradient(g.x,g.y,0,g.x,g.y,rng);gr.addColorStop(0,`rgba(${cc},${al?0.34:su?0.28:0.2})`);gr.addColorStop(1,`rgba(${cc},0.03)`);s.fillStyle=gr;s.fill();s.strokeStyle=`rgba(${cc},${al?0.6:0.32})`;s.lineWidth=2;s.stroke()}
+  if(NESF){s.fillStyle=al?pat('cA','#f83800',1,1):su?pat('cS','#f8b800',0,1):pat('cP','#fce0a8',-1,1);s.fill()}else{const cc=coneCol(al,su),gr=s.createRadialGradient(g.x,g.y,0,g.x,g.y,rng);gr.addColorStop(0,`rgba(${cc},${al?0.4:su?0.34:0.26})`);gr.addColorStop(1,`rgba(${cc},0.08)`);s.fillStyle=gr;s.fill();s.strokeStyle=`rgba(${cc},${al?0.85:su?0.7:0.55})`;s.lineWidth=2;s.stroke()}
   if(g.smell&&mode==='play'){const r=g.smell*visMul(),st=Math.floor(r*0.2);for(let i=0;i<st;i++){const a=i/st*TAU+N.time*0.5;FR('rgba(248,184,0,.6)',g.x+Math.cos(a)*r,g.y+Math.sin(a)*r,2,2)}}
  }
  // characters visible in the dark
@@ -314,7 +314,7 @@ function drawHUD(){
  s.drawImage(HEART,bw+12,7);T(hpT,bw+21,15,'#fcfcfc');
  bar(8,19,lw-10,2,G.xp/xpNeed(),'#58f898','#004058');T(`Lv. ${G.lvl}${G.pendingLv?' +'+G.pendingLv:''}`,8,33,'#bcbcbc');
  // środek: noc i czas
- const nt=`Night ${G.wave}/12`,pw=Math.max(64,tw(nt)+14,tw(String(Math.ceil(left)),true)+14);s.globalAlpha=hudA(cx-(pw>>1),3,pw,N.curse?52:36);panel(cx-(pw>>1),3,pw,36,true);
+ const nt=(G.endless&&G.wave>12)?L2('Endless night ','Noc bez końca ')+G.wave:`Night ${G.wave}/12`,pw=Math.max(64,tw(nt)+14,tw(String(Math.ceil(left)),true)+14);s.globalAlpha=hudA(cx-(pw>>1),3,pw,N.curse?52:36);panel(cx-(pw>>1),3,pw,36,true);
  T(nt,cx,14,'#bcbcbc',{al:'center'});T(String(Math.ceil(left)),cx,34,left<10?'#f8b800':'#fce0a8',{al:'center',big:true});
  if(N.curse)T(CU[N.curse].n,cx,51,'#f878f8',{al:'center'});
  // prawy panel: skarbiec, worek x mnożnik, alarm
@@ -330,7 +330,7 @@ function drawHUD(){
  s.globalAlpha=hudA(VWW-4-G.tal.length*14,VHH-23,G.tal.length*14,18);G.tal.forEach((id,i)=>{const x=VWW-4-(G.tal.length-i)*14,y=VHH-22;s.fillStyle='#000000';s.fillRect(x-1,y-1,14,18);s.fillStyle=RARC[TL[id].r];s.fillRect(x,y,12,16);s.fillStyle='#000000';s.fillRect(x+1,y+1,10,14);s.drawImage(icon(TL[id].ic[0],TL[id].ic[1]),0,0,12,12,x+1,y+3,10,10)});
  const gy=VHH-(touchMode?62:26);s.globalAlpha=hudA(cx-40,gy-10,80,30);gem(cx,gy,P.vis);
  if(P.disg){T('disguised '+Math.ceil(P.disg.t)+' s',cx,gy-14,'#7ff5d2',{al:'center'})}
- T(P.inHide?'in the hideout':P.sneak?'sneaking':P.inBush?'in a bush':P.vis<0.15?'in the dark':P.vis<0.45?'in half-light':'you are seen!',cx,gy+16,P.vis>0.45?'#f8b800':'#bcbcbc',{al:'center'});
+ T(P.inHide?'in the hideout':P.sneak?'sneaking':P.inBush?'in a bush':P.vis<0.15?'in the dark':P.vis<0.45?'in half-light':'you are seen!',cx,gy+16,P.vis>0.45?(PREF.cb?'#d55e00':'#f83800'):P.vis>0.15?'#f8d878':'#58f898',{al:'center'});
  let gx=4;const gyy=VHH-22-(touchMode?40:0);s.globalAlpha=hudA(0,gyy-1,gx+G.gadgets.length*20+120,20);
  for(const gd of G.gadgets){const d=GD[gd.id];s.fillStyle='#000000';s.fillRect(gx-1,gyy-1,20,20);s.fillStyle=gd.flash>0?'#fcfcfc':TIERC[gd.t];s.fillRect(gx,gyy,18,18);s.fillStyle='#000000';s.fillRect(gx+1,gyy+1,16,16);s.drawImage(icon(gd.id),gx+3,gyy+3);
   if(!d.passive&&gd.cd>0.15){const mx2=d.cd[gd.t]*cdMul(),k=clamp(gd.cd/mx2,0,1),hh=Math.round(16*k);s.fillStyle='rgba(0,0,0,.65)';s.fillRect(gx+1,gyy+17-hh,16,hh)}gx+=20}

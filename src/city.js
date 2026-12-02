@@ -78,7 +78,7 @@ function cityGuards(L){const e=cityEv();if(e==='curfew')L.push('guard','guard');
 function cityEvNight(){const e=cityEv();if(!e)return;N.event=e;
  if(e==='festival'){N.hubs=[];for(let i=0;i<4;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}N.crowd=[];for(let i=0;i<18&&N.hubs.length;i++){const hub=N.hubs[i%N.hubs.length],p=randomFreePoint(hub,90);N.crowd.push({hub,x:p.x,y:p.y,face:R()*TAU,anim:0,moving:false,path:null,wait:rnd(0,3),sk:i%12,purse:Math.round(5+G.wave*2),picked:false,shout:0,flash:0})}
   for(const h of N.hubs)for(let i=0;i<2;i++){const p=randomFreePoint(h,80);N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(150,190),out:0,ph:R()*10,wall:false,lantern:1})}N.fireT=2}
- if(e==='plague'){for(let i=0;i<6;i++){const p=randomFreePoint(null);N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(170,220),out:0,ph:R()*10,wall:false})}}
+ if(e==='plague'){for(let i=0;i<6;i++){const p=randomFreePoint(null);N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(170,220),out:0,ph:R()*10,wall:false,brazier:1})}}
  if(e==='hanging'){const p=randomFreePoint(null);N.gallows=p;const gs=N.guards.filter(g=>g.type==='guard'||g.type==='lamp');for(let i=0;i<gs.length;i+=2){gs[i].toGallows=1}}}
 function cityEvUpdate(dt){if(N.event==='festival'){if(N.crowd)updMarket(dt);N.fireT-=dt;if(N.fireT<=0){N.fireT=rnd(1.5,3.5);const h=pick(N.hubs||[{x:P.x,y:P.y}]),x=h.x+rnd(-120,120),y=h.y-rnd(140,220),c=pick(['#f83800','#f8b800','#3cbcfc','#f878f8','#58f898']);for(let i=0;i<22;i++){const a=i/22*TAU;N.parts.push({x,y,vx:Math.cos(a)*rnd(60,90),vy:Math.sin(a)*rnd(60,90),t:0,T:1.1,c,s:2,g:40})}sndOk()&&N.time>2&&D(x,y,P.x,P.y)<500&&noiseHit(AU.sfx,sfxT(),0.15,0.12,{ft:'lowpass',fq:600})}}
  if(N.event==='hanging'&&N.gallows){const gp=N.gallows;for(const g of N.guards){if(!g.toGallows||g.ko>0||g.sleep>0)continue;if(N.time>40||g.state!=='patrol'){g.toGallows=0;g.path=null;continue}if(D(g.x,g.y,gp.x,gp.y)>70){if(!g.path||!g.path.length)g.path=findPath(g.x,g.y,gp.x+rnd(-40,40),gp.y+rnd(20,50))}else{g.path=null;g.dir=Math.atan2(gp.y-g.y,gp.x-g.x)}}}}
@@ -91,7 +91,6 @@ function petUpdate(dt){const k=G.pet;if(!k||!P)return;let p=N.pet;if(!p){p=N.pet
   else{const dd=D(p.x,p.y,P.x,P.y);if(dd>34){p.x+=(P.x-p.x)/dd*Math.min(dd-28,P.moving?150:80)*dt*1.8;p.y+=(P.y-p.y)/dd*Math.min(dd-28,P.moving?150:80)*dt*1.8}
    if(p.cd<=0){const dog=N.guards.find(g=>g.type==='dog'&&g.ko<=0&&g.sleep<=0&&!g.chase&&D(g.x,g.y,P.x,P.y)<170&&g.state!=='patrol');if(dog){p.cd=25;p.run=6;p.dog=dog;const t=randomFreePoint(p,320);p.tgt=t;const fake={k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:9,vx:0,anim:0,r:5,sit:0,follow:0,sayT:99,hide:1};N.crit.push(fake);p.fake=fake;dog.chase={c:fake,t:6};dog.state='patrol';say(dog,L2('WOOF! A cat!','HAU! Kot!'),1.5);say(p,L2('Mrrrau!','Mrrrau!'),1);REC.add('catSaves')}}}
   if(p.fake){p.fake.x=p.x;p.fake.y=p.y;if(p.run<=0){N.crit=N.crit.filter(c=>c!==p.fake);p.fake=null}}}}
-function drawPet(L){const p=N.pet;if(!p||!G.pet)return;L.push({y:G.pet==='raven'?p.y+40:p.y,f:()=>{const fr=G.pet==='raven'?CRIT.crow:CRIT.cat,im=fr&&fr[Math.floor(p.t*(G.pet==='raven'?8:(p.run>0?10:3)))%fr.length];if(G.pet==='raven'){FR('rgba(0,0,0,.25)',p.x-5,p.y+38,10,3)}if(im)DI(im,p.x-im.width,p.y-im.height*2)}})}
 function drawMarks(){for(const g of N.guards){if(!(g.marked>0))continue;const a=Math.min(1,g.marked);s.globalAlpha=a*0.8;s.strokeStyle='#f83800';s.lineWidth=2;s.strokeRect(E2(g.x)-12,E2(g.y)-56,24,58);FR('#f83800',g.x-2,g.y-66,4,4);s.globalAlpha=1}}
 // ---------- endless nights
 function endlessTheme(w){return w<=12?null:((w-13)>>1)%3}
@@ -115,7 +114,7 @@ function posterImg(lvl){const key=G.ci+'|'+lvl;if(POSTC[key])return POSTC[key];c
 function drawPosters(){const lv=Math.max(1,Math.min(6,G.wanted||0));const im=posterImg(lv);for(const p of N.posters||[]){const sw=Math.sin(N.time*1.3+p.ph)*0.5;DI(im,p.x-im.width+sw,p.y-34)}}
 // ---------- the fluttering cloak
 function capeUpdate(dt){if(!P)return;const C=P.cape||(P.cape={p:[0,1,2,3,4].map(()=>({x:P.x,y:P.y-26,ox:P.x,oy:P.y-26}))});const ax=P.x-Math.cos(P.face)*3,ay=P.y-27;C.p[0].x=ax;C.p[0].y=ay;const wind=(N.windX||0)*0.3+(N.weather==='wind'?40:0);
- for(let i=1;i<C.p.length;i++){const q=C.p[i],vx=(q.x-q.ox)*0.86,vy=(q.y-q.oy)*0.86;q.ox=q.x;q.oy=q.y;q.x+=vx+(wind-Math.cos(P.face)*30)*dt*dt*60;q.y+=vy+260*dt*dt*3+Math.sin(N.time*8+i)*dt*4}
+ for(let i=1;i<C.p.length;i++){const q=C.p[i],vx=(q.x-q.ox)*0.86,vy=(q.y-q.oy)*0.86;q.ox=q.x;q.oy=q.y;q.x+=vx+(wind-Math.cos(P.face)*(P.moving?30:3))*dt*dt*60;q.y+=vy+1500*dt*dt+Math.sin(N.time*8+i)*dt*4}
  for(let k=0;k<3;k++)for(let i=1;i<C.p.length;i++){const a=C.p[i-1],b=C.p[i],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy)||1,L=4.5,f=(d-L)/d;b.x-=dx*f;b.y-=dy*f}}
 // ---------- breakable windows and lamps
 function windowsSetup(){N.windows=[];if(N.day)return;for(const B of N.buildings||[]){for(let x=B.x+30;x<B.x+B.w-30;x+=rnd(60,90))if(R()<0.6)N.windows.push({B,x,y:B.y+B.h-2,broken:false,lit:R()<0.4})}}
@@ -146,13 +145,13 @@ function showRecords(){const S=META.stats||{},fav=Object.entries(S.chars||{}).so
  const ends=Object.keys(ENDINGS).map(k=>`<span class="tg" style="margin-right:10px">${(S.endings||{})[k]?'◆ '+LL(ENDINGS[k].n):'◇ ???'}</span>`).join('');
  show(`<div class="pn"><h2>${L2('Records','Rekordy')}</h2><table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><p style="margin-top:10px">${ends}</p><div class="row" style="margin-top:12px"><button class="btn pri" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
 // ---------- the shop: companions
-function cityShopHtml(){const w=G.wave;const pets=Object.keys(PETS).map(k=>{const p=PETS[k],c=PETS[k].c(w),own=G.pet===k;return `<div class="recipe"><b>${LL(p.n)}${own?' ✓':''}</b><p>${LL(p.d)}</p><button class="btn sm ${own?'on':'pri'}" data-a="petbuy" data-v2="${k}" ${own||G.bank<c?'disabled':''}>${own?L2('With you','Z tobą'):c+'g'}</button></div>`}).join('');
+function cityShopHtml(){const w=G.wave;const pets=Object.keys(PETS).map(k=>{const p=PETS[k],c=PETS[k].c(w),own=G.pet===k;return `<div class="recipe"><b>${IMG(sprURL(k==='raven'?ravenSpr(2):catSpr('sit',0),2),k==='raven'?32:36,24)} ${LL(p.n)}${own?' ✓':''}</b><p>${LL(p.d)}</p><button class="btn sm ${own?'on':'pri'}" data-a="petbuy" data-v2="${k}" ${own||G.bank<c?'disabled':''}>${own?L2('With you','Z tobą'):c+'g'}</button></div>`}).join('');
  return `<div class="box" style="margin-top:12px"><h4>${L2('Animal companions','Zwierzęcy towarzysze')}</h4><p class="tg">${L2('One companion at a time; a new one replaces the old.','Jeden towarzysz naraz; nowy zastępuje poprzedniego.')}</p><div class="recipes">${pets}</div></div>`}
 // ---------- hooks
 function cityNight(){N.hunt=null;N.huntDone=0;N.rc=null;N.hasKey=0;N.vaultTipT=0;N.pet=null;N.gallows=null;N.event=null;P.layer=null;P.wet=0;P.cape=null;
  if(G.wave>=2&&!N.day&&!G.tut&&N.buildings&&N.buildings.length){const B=pick(N.buildings);let v=null;for(let k=0;k<20;k++){const x=rnd(B.x+30,B.x+B.w-30),y=rnd(B.y+40,B.y+B.h-24);if(!ptBlocked(x,y,12)){v={x,y};break}}
   if(v){N.chests.push({x:v.x,y:v.y,prog:0,open:false,nT:0,openT:0,vault:1});const gs=N.guards.filter(g=>g.type==='captain');const kg=gs[0]||pick(N.guards.filter(g=>g.type==='guard'));if(kg)kg.key=1}}
- layerSetup();windowsSetup();cityEvNight();POSTC={}}
+ layerSetup();windowsSetup();cityEvNight();POSTC={};polishNight()}
 function cityUpdate(dt){if(!N||!P)return;if(N.vaultTipT>0)N.vaultTipT-=dt;G.rt=(G.rt||0)+dt;G.maxMult=Math.max(G.maxMult||1,G.mult||1);
  if(N.rc){rcUpdate(dt);P.vis=0;return}if(P.layer)P.vis=Math.min(P.vis,0.08);huntCheck();huntUpdate(dt);layerUpdate(dt);tracksUpdate(dt);cityEvUpdate(dt);petUpdate(dt);capeUpdate(dt);fxUpdate(dt);
  for(const g of N.guards)if(g.key&&g.ko>0&&D(g.x,g.y,P.x,P.y)<26)takeKey(g)}

@@ -91,7 +91,7 @@ const CODEX={
  goods:{c:4,n:['Hot goods','Gorący towar'],d:['Candlesticks, rings and relics. Worth a lot at the Fence, but the longer you keep them the more the city wants your head.','Świeczniki, pierścienie i relikwie. Paser dużo za nie da, ale im dłużej je trzymasz, tym bardziej miasto chce twojej głowy.']}
 };
 const CODC=[['Guards','Straż'],['Hounds','Psy'],['Folk','Ludzie'],['Factions','Frakcje'],['Ashvale','Ashvale']];
-function unitImg(t){const key=`u_${t}_0_0`;if(!SPR[key])buildCharSprites(key,unitSpec(t,0,0),false,t==='boss'?1.4:0,true);return SPR[key].d[0]}
+function unitImg(t){const key=`u_${t}_0_0`;if(!SPR[key])buildCharSprites(key,unitSpec(t,0,0),false,t==='boss'?1.4:(t==='hunter'||t==='seer')?1.22:0,true);return SPR[key].d[0]}
 function houndImg(b){const s2=houndSet(b);return s2.r.idle[0]}
 function npcImg(k){return npcSet(k).d[0]}
 function seeCodex(k){META.codex=META.codex||{};if(META.codex[k]||!CODEX[k])return;META.codex[k]=1;LS.set('hf-meta',META);if(N&&mode==='play'&&P)(N.cdxQ=N.cdxQ||[]).push(k)}

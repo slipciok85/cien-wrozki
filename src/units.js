@@ -127,7 +127,7 @@ function unitSpec(type,ti,vi){const f=FACTION[ti],v=UNITV[type][vi%UNITV[type].l
 function guardSkin(type){if(!UNITV[type])return type;const ti=N?N.ti:0,ex=(UNITX[ti]&&UNITX[ti][type])||[];
  if(ex.length&&R()<0.5){const v=pick(ex),key=`x_${type}_${ti}_${v.k}`;if(!SPR[key]){const sp=v.f(ti);buildCharSprites(key,sp,false,0,true,v.gob?paintGoblinS:null)}return key}
  const vi=Math.floor(R()*UNITV[type].length),key=`u_${type}_${ti}_${vi}`;
- if(!SPR[key])buildCharSprites(key,unitSpec(type,ti,vi),false,type==='boss'?1.4:0,true);return key}
+ if(!SPR[key])buildCharSprites(key,unitSpec(type,ti,vi),false,type==='boss'?1.4:(type==='hunter'||type==='seer')?1.22:0,true);return key}
 // heroes: each thief has a look of their own
 function heroSpec2(ci,col){const base={team:col,hoodC:col,cloth:shadeHex(col,-0.6),leather:'#5a3818',armor:0,helm:'hood',weapon:'dagger',pouch:1,eyes:'#fcfcfc',glove:'#6a4020'};
  const add=[{wings:1,eyes:'#7ff5d2'},{helm:'cap',feather:'#f8b800',cloth:'#6a4a30',weapon:'dagger',pouch:1},{mask:'#202030',weapon:'twin',eyes:'#a4c8ff'},{goggles:1,weapon:'wrench',bag:0,cloth:'#5a3a20'},{bag:1,weapon:'sling',cloth:'#2a2a30'},{weapon:null,eyes:'#e8f8ff',cloth:'#a0a8b8',hoodC:'#e8eef5'},{helm:'cap',feather:'#f8d878',cloth:'#5a4a38',weapon:'dagger',bag:0},{mask:'#100808',weapon:'twin',hoodC:'#8a1830',cloth:'#2a1018',eyes:'#f8d878'}][ci]||{};

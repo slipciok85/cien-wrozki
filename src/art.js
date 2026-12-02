@@ -43,7 +43,7 @@ function drawWindows(){const t=N.time;for(const w of N.windows||[]){if(!inV(w.x,
  for(const o of N.torches)if(o.fallen){FR('#000000',o.x-12,o.y-4,24,8);FR('#242424',o.x-10,o.y-2,18,4);FR('#7c7c7c',o.x-10,o.y-2,18,1);FR('#242424',o.x+8,o.y-4,4,8);FR('#503000',o.x+12,o.y,3,2)}}
 function winDraw(w,t){const k=w.broken?'broken':w.lit?'lit':'dark';DI(winSpr(k),w.x-9,w.y-30);if(k==='lit'){const ph=(t*0.07+w.x*0.013)%1;if(ph<0.1){const sx=w.x-5+ph/0.1*7;FR('#5a3010',sx,w.y-22,3,8);FR('#5a3010',sx,w.y-25,3,3)}
   if(!PREF.low&&!NESF){const a=s.globalAlpha;s.globalCompositeOperation='lighter';s.globalAlpha=a*(0.16+0.04*Math.sin(t*9+w.x));s.drawImage(glowSpr(24,'255,180,90'),w.x-26,w.y-46,52,52);s.globalAlpha=a;s.globalCompositeOperation='source-over'}}}
-function artSorted(L){const t=N.time;for(const w of N.windows||[])if(inV(w.x,w.y)&&w.B&&w.B.roofA<0.95)L.push({y:w.y+3,f:()=>winDraw(w,t)});
+function artSorted(L){const t=N.time;polishSorted(L);for(const w of N.windows||[])if(inV(w.x,w.y)&&w.B&&w.B.roofA<0.95)L.push({y:w.y+3,f:()=>winDraw(w,t)});
  if(!P.layer)for(const lv of N.layers||[])if(inV(lv.stairs.x,lv.stairs.y))L.push({y:lv.stairs.y-13,f:()=>DI(stairSpr(lv.kind),lv.stairs.x-16,lv.stairs.y-14)})}
 function drawStairs(){for(const lv of N.layers||[]){const st=lv.stairs;if(P.layer&&P.layer.lv!==lv)continue;if(!P.layer&&lv.B.roofA>0.5)continue;
   const cel=lv.kind==='cellar',up=cel===!!P.layer,b=Math.round(Math.sin(N.time*5))*2,ax=st.x,ay=st.y-24+b;FR('#000000',ax-5,ay-2,10,8);if(up){FR('#f8d878',ax-1,ay,2,2);FR('#f8d878',ax-3,ay+2,6,2)}else{FR('#f8d878',ax-3,ay,6,2);FR('#f8d878',ax-1,ay+2,2,2)}

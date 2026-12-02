@@ -30,7 +30,7 @@ function drawGallows(){const p=N.gallows;if(!p||!inV(p.x,p.y))return;shadowAt(p.
 // ---------- moving effects
 function fxS(){return N.fx||(N.fx={fly:[],rings:[],beams:[],t:0,pulse:0,sm:0})}
 function fxGive(x,y,a){if(!N||mode!=='play'||PREF.low)return;const F=fxS(),n=Math.min(6,1+Math.floor(a/12));for(let i=0;i<n&&F.fly.length<40;i++)F.fly.push({x:BX(x)+rnd(-4,4),y:BY(y)-8+rnd(-4,4),t:-i*0.05,T:rnd(0.45,0.7),sx:rnd(-24,24)})}
-function fxUpdate(dt){if(!N||!P)return;artUpdate(dt);const F=fxS();F.t+=dt;F.pulse=Math.max(0,F.pulse-dt);
+function fxUpdate(dt){if(!N||!P)return;artUpdate(dt);polishUpdate(dt);const F=fxS();F.t+=dt;F.pulse=Math.max(0,F.pulse-dt);
  if(F.fly.length){for(const f of F.fly){f.t+=dt;if(f.t>=f.T){f.done=1;F.pulse=0.15}}F.fly=F.fly.filter(f=>!f.done)}
  if(F.rings.length){for(const r of F.rings)r.t+=dt;F.rings=F.rings.filter(r=>r.t<r.T)}
  if(F.beams.length){for(const b of F.beams)b.t+=dt;F.beams=F.beams.filter(b=>b.t<0.9)}
@@ -39,7 +39,7 @@ function fxUpdate(dt){if(!N||!P)return;artUpdate(dt);const F=fxS();F.t+=dt;F.pul
  for(const c of N.chests)if(c.open&&!c.fxO){c.fxO=1;if(c.openT<0.5){F.beams.push({x:c.x,y:c.y,t:0});if(!PREF.low)for(let i=0;i<10;i++)N.parts.push({x:c.x+rnd(-6,6),y:c.y-14,vx:rnd(-45,45),vy:rnd(-150,-70),t:0,T:rnd(0.5,0.8),c:pick(['#f8b800','#f8d878','#fcfcfc']),s:pick([1,2]),g:340})}}
  if(PREF.low||N.day)return;F.sm-=dt;if(F.sm<=0){F.sm=0.14;for(const t of N.torches){if(t.out!==0||!inV(t.x,t.y)||R()<0.5)continue;const fy=t.wall?t.y-26:t.y-32,wx=wind(t.x)*14;
    N.parts.push(R()<0.25?{x:t.x+rnd(-2,2),y:fy,vx:rnd(-14,14)+wx,vy:rnd(-50,-25),t:0,T:rnd(0.4,0.8),c:pick(['#f8b800','#f83800']),s:1,g:-10}:{x:t.x+rnd(-2,2),y:fy-4,vx:rnd(-5,5)+wx*1.5,vy:rnd(-22,-12),t:0,T:rnd(0.9,1.5),c:pick(['#4a4a52','#5c5c64','#3a3a42']),s:2,g:-4})}}}
-function fxDrawWorld(){const F=fxS(),t=N.time;artDraw();
+function fxDrawWorld(){const F=fxS(),t=N.time;artDraw();polishDraw();
  if(!PREF.low&&!NESF){const im=glowSpr(64,'0,0,12');s.globalAlpha=N.day?0.22:0.16;for(let i=0;i<5;i++){const rw=440+i*60,rh=240+i*30,cx=((i*613+t*(9+i*2))%(W+700))-350,cy=((i*397)%H)+Math.sin(t*0.05+i)*40;if(cx+rw/2<cam.x||cx-rw/2>cam.x+VWW*2||cy+rh/2<cam.y||cy-rh/2>cam.y+VHH*2)continue;s.drawImage(im,cx-rw/2,cy-rh/2,rw,rh)}s.globalAlpha=1}
  if(!PREF.low&&N.weather!=='rain'&&N.weather!=='snow'&&!N.day)for(const o of N.torches){if(o.out!==0||!inV(o.x,o.y))continue;const fy=o.wall?o.y-22:o.y-28;for(let i=0;i<2;i++){const a=t*(2.6+i)+o.ph*5+i*2.4;FR(i?'#fce0a8':'#d8c8a0',o.x+Math.cos(a)*(9+i*4)+Math.sin(t*7+i)*2,fy+Math.sin(a*1.3)*7-4,2,2)}}
  for(const g of N.guards){if(!(g.sleep>0)||g.ko>0||!inV(g.x,g.y))continue;for(let i=0;i<2;i++){const ph=(t*0.55+i*0.5+g.x*0.01)%1,x=g.x+8+ph*12+Math.sin(ph*6)*2,y=g.y-30-ph*24;s.globalAlpha=1-ph;FR('#bcd4fc',x,y,6,2);FR('#bcd4fc',x+2,y+2,2,2);FR('#bcd4fc',x,y+4,6,2)}s.globalAlpha=1}

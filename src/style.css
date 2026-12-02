@@ -167,3 +167,6 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .cut .scene{overflow:hidden}
 .cut .scene img{animation:panscene 14s linear infinite alternate}
 @media (prefers-reduced-motion:reduce){.pn.fresh,.pn.fresh *,.btn,.btn.pri,.btn.gold,.card,.typer::after,.speaker img,.cut .scene img{animation:none!important;transition:none!important}}
+.scn{line-height:0;margin:8px auto 12px;border:2px solid #000;outline:2px solid #8a6a2a;max-width:768px}
+.scn img{width:100%;height:auto;image-rendering:pixelated}
+.ttl .scn{max-width:576px}
