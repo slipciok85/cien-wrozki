@@ -32,7 +32,8 @@ jobs:
           path: electron/release/*.exe
 
   linux:
-    runs-on: ubuntu-latest
+    # 22.04: rpmbuild on newer images is incompatible with electron-builder's fpm
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
