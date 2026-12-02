@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= Intrigue: you only want to steal and survive. Ashvale has other plans.
 const STORY={
  // dawn reports: "Whispers in the Sumpways"

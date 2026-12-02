@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= RENDER: console resolution, NES palette, 1 pixel = 2 world units
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
 const scr=mkC(10,10),s=scr.getContext('2d',{willReadFrequently:true});
@@ -53,7 +54,7 @@ function castShadow(img,x,y,foot){
   s.save();s.globalAlpha=Math.min(0.45,0.5*k+0.12);s.translate(E2(x),E2(y+4));s.transform(1,0,-dx,-dy,0,0);s.drawImage(img,-img.width,-foot,img.width*2,img.height*2);s.restore()}
 }
 function leanDI(img,x,y,vx){const l=Math.abs(vx)>60?Math.sign(vx)*2:0;if(!l||NESF){DI(img,x,y);return}const cut=Math.round(img.height*0.5);s.drawImage(img,0,cut,img.width,img.height-cut,E2(x),E2(y)+cut*2,img.width*2,(img.height-cut)*2);s.drawImage(img,0,0,img.width,cut,E2(x)+l,E2(y),img.width*2,cut*2)}
-function npcSet(k,col){if(!SPR[k])buildCharSprites(k,heroSpec(col));return SPR[k]}
+function npcSet(k,col){if(!SPR[k])buildCharSprites(k,k==='rival'?{team:'#b0203c',hoodC:'#8a1830',cloth:'#3a1018',helm:'hood',mask:'#000',eyes:'#f8d878',weapon:'twin',pouch:1,trim:'#e0e0e0'}:{team:'#3c3458',hoodC:'#2c2840',cloth:'#1c1828',helm:'hood',eyes:'#c38bff',robe:1,belt:0,trim:'#c0a060'},false,0,true);return SPR[k]}
 function drawNpc(e,set,hp){const k=dirKey(e.face),fr=e.moving?[1,0,3,0][Math.floor(e.anim/9)%4]:0,img=set[k][fr];
  if(e.state==='ko'){s.globalAlpha=0.7;shadowAt(e.x,e.y+4,20);s.save();s.translate(E2(e.x),E2(e.y));s.rotate(Math.PI/2);DI(img,-img.width,-36);s.restore();s.globalAlpha=1;if(Math.floor(N.time*2)%2)FR('#fcfcfc',e.x+10,e.y-26,4,2);return}
  castShadow(set.shd[k][fr],e.x,e.y,48);shadowAt(e.x,e.y+4,18);leanDI(img,e.x-img.width,e.y+6-48+(!e.moving&&(N.time%1.4)<0.7?2:0),0);
@@ -62,7 +63,7 @@ function drawNpc(e,set,hp){const k=dirKey(e.face),fr=e.moving?[1,0,3,0][Math.flo
 function charFrame(e,moving,step){return moving?[1,0,3,0][Math.floor(e.anim/(step||9))%4]:0}
 function drawGuard(g){
  if(g.type==='eye'){shadowAt(g.x,g.y+2,22);DI(SPR.eyeBase,g.x-13,g.y-26);const c=g.state==='alert'?'#f83800':g.sus>0.3?'#f8b800':'#0078f8';FR(c,g.x-2+Math.cos(g.dir)*2,g.y-20+Math.sin(g.dir)*2,4,4);return}
- const set=SPR[g.type],lying=g.ko>0||g.sleep>0||g.trip>0;
+ const set=SPR[g.skin]||SPR[g.type],lying=g.ko>0||g.sleep>0||g.trip>0;
  if(lying){shadowAt(g.x,g.y+2,g.r*2.4);const img=set.ko;DI(img,g.x-img.width,g.y-img.height-2);
   if(g.ko>0&&!g.down)for(let i=0;i<3;i++){const a=N.time*4+i*2.1;FR('#f8d878',g.x+Math.cos(a)*10,g.y-14+Math.sin(a)*4,2,2)}
   return}
@@ -108,6 +109,7 @@ function drawWorld(){
   for(const t of N.tufts){if(t.x<x0||t.x>x1||t.y<y0||t.y>y1)continue;const w=wind(t.x)+Math.sin(N.time*2+t.ph)*0.08,lean=Math.round(w*2.2);for(let b=0;b<3;b++){const bx=t.x+(b-1)*4;for(let k=0;k<t.h;k++){const off=Math.round(lean*k/t.h);FR(k===t.h-1?tc2[0]:tc2[1],bx+off*2,t.y-k*2,2,2)}}}}
  for(const gr of N.grain||[])if(gr.a>0)FR('#f8d878',gr.x,gr.y,2,2);
  for(const sh of N.shrooms||[]){const img=CRIT.shroom[sh.k],sq=sh.sp>2.6?2:0;DI(img,sh.x-img.width,sh.y-img.height*2+sq+2)}
+ for(const f2 of N.fruits||[]){const z=Math.round(f2.z);s.fillStyle='rgba(0,0,0,.35)';s.beginPath();s.ellipse(f2.x,f2.y+1,4,2,0,0,TAU);s.fill();FR('#000000',f2.x-3,f2.y-6-z,6,6);FR('#a81000',f2.x-2,f2.y-5-z,4,4);FR('#f83800',f2.x-2,f2.y-5-z,2,2);FR('#fcb8a0',f2.x-2,f2.y-5-z,2,0+2-2+2);FR('#503000',f2.x,f2.y-7-z,2,2)}
  for(const l of N.leaves)FR(l.c,l.x,l.y-l.z,Math.sin(l.t*9+l.ph)>0?4:2,Math.sin(l.t*9+l.ph)>0?2:4);
  const h=N.hide,p=(Math.sin(N.time*2.4)+1)/2;
  for(let i=0;i<h.w;i+=12){const on=((i/12+Math.floor(N.time*6))%2)===0;const c=on?'#58f898':'#008888';FR(c,h.x+i,h.y,6,2);FR(c,h.x+h.w-i-6,h.y+h.h-2,6,2);FR(c,h.x,h.y+h.h-i-6,2,6);FR(c,h.x+h.w-2,h.y+i,2,6)}

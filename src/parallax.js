@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= Parallax: the land of Ashvale beyond the walls
 // Drawn in buffer pixels behind the world. Layers tile horizontally and move slower than the camera.
 const PLX_W=384;let PLX=null;

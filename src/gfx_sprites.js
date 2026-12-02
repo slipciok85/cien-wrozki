@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= NES-SIZED SPRITES (1 pixel = 2 world units)
 // Colors close to the NES 2C02 palette
 const NC={blk:'#000000',dk:'#242424',g1:'#7c7c7c',g2:'#bcbcbc',g3:'#f8f8f8',wh:'#fcfcfc',skin:'#fcb8a0',skinD:'#c87850',brn:'#881400',brn2:'#ac7c00',brn3:'#503000',tan:'#f8b800',gold:'#f8d878',blu:'#0058f8',bluD:'#0000bc',bluL:'#6888fc',red:'#a81000',redL:'#f83800',grn:'#00a800',grnD:'#005800',grnL:'#58d854',teal:'#008888',pur:'#6844fc',purD:'#4428bc',pink:'#f878f8',cyan:'#3cbcfc',mint:'#58f898',org:'#e45c10',yel:'#f8b800',crm:'#fce0a8'};
@@ -80,9 +81,9 @@ const SPEC={
 function heroSpec(col){return{body:shadeHex(col,-0.3),legs:'#503000',boots:NC.blk,hood:shadeHex(col,-0.1),eyes:NC.wh,belt:NC.brn,cape:shadeHex(col,-0.55),pouch:1,weapon:'dagger',glove:NC.brn,trim:shadeHex(col,0.2)}}
 const SPR={};
 function scaleC(c,k){const o=mkC(Math.round(c.width*k),Math.round(c.height*k)),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,o.width,o.height);return o}
-function buildCharSprites(key,spec,dog,k){
- const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=dog?paintDogS:paintHumanS;
- for(let f=0;f<4;f++){let d=quantC(fn(spec,0,f)),u=quantC(fn(spec,1,f)),r=quantC(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
+function buildCharSprites(key,spec,dog,k,unit){
+ const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=dog?paintDogS:unit?paintUnitS:paintHumanS,q=unit?(c=>c):quantC;
+ for(let f=0;f<4;f++){let d=q(fn(spec,0,f)),u=q(fn(spec,1,f)),r=q(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
  set.ko=rotC(set.r[0]);set.sil=silC(set.d[0],'#58f898');set.shd={};for(const k of ['d','u','r','l'])set.shd[k]=set[k].map(c=>silC(c,'#000000'));{const c=silC(set.d[0],'#58f898'),x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height);for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if((i+y)&1)id.data[(y*c.width+i)*4+3]=0;x.putImageData(id,0,0);set.silS=c}set.white=silC(set.d[0],'#fcfcfc');
  SPR[key]=set;return set;
 }
@@ -140,12 +141,24 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 function paintObstacle(o,ti){
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
- if(o.tree){const R=Math.round(Math.max(ow,oh)*1.2)+5,Wc=R*2+4,Hc=oh+R*2+8,c=mkC(Wc,Hc),x=c.getContext('2d'),cx=Wc>>1,base=Hc-1;
-  px(x,NC.brn3,cx-3,base-12,6,12);px(x,NC.brn,cx-2,base-12,2,12);px(x,NC.brn3,cx-4,base-2,8,2);
-  const cy=base-12-R+4;
-  for(const [dx,dy,r] of [[-R*0.45,R*0.25,R*0.6],[R*0.45,R*0.25,R*0.6],[0,0,R*0.8],[0,-R*0.3,R*0.6]])ditherDisc(x,cx+dx|0,cy+dy|0,r|0,NC.grnD,NC.grn,-r*0.3,-r*0.4);
-  for(let i=0;i<R*2;i++){const a=srnd()*6.28,d=srnd()*R*0.75;px(x,srnd()<0.5?NC.grnL:NC.grnD,cx+Math.cos(a)*d|0,cy+Math.sin(a)*d*0.85|0,1,1)}
-  if(srnd()<0.5)for(let i=0;i<4;i++)px(x,NC.redL,cx+(srnd()-0.5)*R*1.2|0,cy+(srnd()-0.5)*R|0,1,1);
+ if(o.tree){ // broad-leaf tree: overlapping leaf clumps, 4 tones, lit from the top-left; some bear apples
+  const R=Math.round(Math.max(ow,oh)*1.25)+6,Wc=R*2+6,Hc=oh+R*2+10,c=mkC(Wc,Hc),x=c.getContext('2d'),cx=Wc>>1,base=Hc-1;
+  const autumn=o.autumn,L=autumn?['#5a2a08','#a0480c','#d87818','#f8c050']:['#0c3a10','#1e6a1c','#3c9a2c','#8cd050'];
+  // trunk with bark and roots
+  const tk=['#2c1808','#4a2c10','#6c4420','#8c6034'];
+  px(x,tk[0],cx-4,base-14,8,14);px(x,tk[1],cx-3,base-14,6,14);px(x,tk[2],cx-3,base-14,2,13);px(x,tk[3],cx-3,base-12,1,6);px(x,tk[0],cx,base-10,1,4);
+  px(x,tk[1],cx-6,base-3,3,2);px(x,tk[1],cx+3,base-3,4,2);px(x,tk[2],cx-6,base-3,1,1);
+  const cy=base-14-R+5,cl=[];
+  for(let i=0;i<16;i++){const a=srnd()*6.283,d=Math.sqrt(srnd())*R*0.62;cl.push({x:cx+Math.cos(a)*d,y:cy+Math.sin(a)*d*0.85,r:R*0.34+srnd()*R*0.16})}
+  cl.push({x:cx,y:cy+R*0.25,r:R*0.5});cl.sort((a,b)=>a.y-b.y);
+  for(const k of cl){const r=k.r|0,kx=k.x|0,ky=k.y|0;
+   for(let yy=-r;yy<=r;yy++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-yy*yy)));for(let xx=-hw;xx<=hw;xx++){const l=(-xx-yy*1.2)/r,e=(xx*xx+yy*yy)/(r*r);const ti2=e>0.82?0:l>0.75?3:l>0.05?2:1;px(x,L[ti2],kx+xx,ky+yy,1,1)}}
+   for(let n=0;n<r;n++){const a=srnd()*6.283,d=srnd()*r*0.7;px(x,srnd()<0.5?L[3]:L[1],kx+Math.cos(a)*d-r*0.2|0,ky+Math.sin(a)*d-r*0.2|0,1,1)}}
+  // shadowed underside of the canopy
+  for(let xx=-R;xx<=R;xx++)for(let yy=0;yy<3;yy++){const X=cx+xx,Y=cy+Math.round(Math.sqrt(Math.max(0,R*R-xx*xx))*0.78)-yy;const d=x.getImageData(X,Y,1,1).data;if(d[3])px(x,L[0],X,Y,1,1)}
+  if(o.apple){o.apples=[];for(let i=0;i<7;i++){const a=srnd()*6.283,d=srnd()*R*0.6,ax=cx+Math.cos(a)*d|0,ay=cy+Math.sin(a)*d*0.8|0;px(x,'#7c0800',ax,ay,2,2);px(x,'#e02010',ax,ay,2,1);px(x,'#fcb8a0',ax,ay,1,1);o.apples.push(1)}}
+  if(srnd()<0.4&&!o.apple)for(let i=0;i<5;i++)px(x,'#f8f0c0',cx+(srnd()-0.5)*R*1.2|0,cy+(srnd()-0.5)*R|0,1,1);
+  o.canopyZ=(base-cy)*2;o.canopyR=R*2;
   const oc=outline(c);return{c:oc,dx:o.x+o.w/2-oc.width,dy:o.y+o.h-oc.height*2+2}}
  if(o.rock){ // Warcraft 2 style boulder cluster: chunky grey rocks, lit from the top-left
   const pad=4,Wc=ow+pad*2,Hc=oh+pad*2+8,c=mkC(Wc,Hc),x=c.getContext('2d');const rocks=[];
@@ -175,8 +188,12 @@ function paintObstacle(o,ti){
  }
  const oc=outline(c);return{c:oc,dx:o.x-2,dy:o.y-Hh*2-2};
 }
+const pick2=a=>a[srnd()*a.length|0];
 function paintBush(b,ti){SEED=Math.floor(b.x*3+b.y*5);const r=b.r>>1,Wd=r*2+3,Hd=r*2+2,c=mkC(Wd,Hd),x=c.getContext('2d'),cx=Wd>>1,cy=Hd>>1;
- if(ti===0){for(const [dx,dy,rr] of [[-r*0.4,r*0.15,r*0.6],[r*0.4,r*0.15,r*0.6],[0,-r*0.2,r*0.7],[0,r*0.3,r*0.55]])ditherDisc(x,cx+dx|0,cy+dy|0,Math.max(2,rr|0),NC.grnD,NC.grn,-rr*0.3,-rr*0.4);for(let i=0;i<r*2;i++){const a=srnd()*6.28,d=srnd()*r*0.8;px(x,srnd()<0.6?NC.grnL:NC.grnD,cx+Math.cos(a)*d|0,cy+Math.sin(a)*d*0.8|0,1,1)}}
+ if(ti===0){const L=['#0c3a10','#1e6a1c','#3c9a2c','#8cd050'],cl=[];for(let i=0;i<7;i++){const a2=srnd()*6.283,d=Math.sqrt(srnd())*r*0.45;cl.push({x:cx+Math.cos(a2)*d,y:cy+Math.sin(a2)*d*0.7+1,r:r*0.42+srnd()*r*0.14})}cl.sort((p,q)=>p.y-q.y);
+  for(const k of cl){const rr=Math.max(2,k.r|0),kx=k.x|0,ky=k.y|0;for(let yy=-rr;yy<=rr;yy++){const hw=Math.round(Math.sqrt(Math.max(0,rr*rr-yy*yy)));for(let xx=-hw;xx<=hw;xx++){const l=(-xx-yy*1.2)/rr,e=(xx*xx+yy*yy)/(rr*rr);px(x,L[e>0.8?0:l>0.75?3:l>0.05?2:1],kx+xx,ky+yy,1,1)}}}
+  for(let i=0;i<r*1.5;i++){const a2=srnd()*6.28,d=srnd()*r*0.7;px(x,srnd()<0.5?L[3]:L[0],cx+Math.cos(a2)*d|0,cy+Math.sin(a2)*d*0.7|0,1,1)}
+  if(srnd()<0.35){const bc=pick2(['#f83800','#f8d878','#f878f8','#fcfcfc']);for(let i=0;i<5;i++){const a2=srnd()*6.28,d=srnd()*r*0.6;px(x,bc,cx+Math.cos(a2)*d|0,cy+Math.sin(a2)*d*0.6|0,1,1)}}}
  else if(ti===1){for(let i=0;i<4;i++){const dx=(srnd()-0.5)*r,dy=(srnd()-0.5)*r*0.6,rr=Math.max(2,(r*0.5)|0);ditherDisc(x,cx+dx|0,cy+dy|0,rr,NC.brn2,NC.tan,-rr*0.3,-rr*0.4);px(x,NC.brn3,cx+dx|0,cy+dy-rr|0,2,1)}}
  else{for(let i=0;i<Wd-2;i+=2){const h=Hd-2-((srnd()*3)|0);px(x,(i/2)%2?NC.purD:'#3c1c7c',1+i,1,2,h);px(x,NC.pur,1+i,1,1,h)}px(x,NC.yel,1,1,Wd-2,1)}
  return outline(c);
@@ -190,4 +207,4 @@ function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();FIRE.forE
  buildCharSprites('guard',SPEC.guard);buildCharSprites('lamp',SPEC.lamp);buildCharSprites('captain',SPEC.captain);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',SPEC.boss,false,1.4);
  SPR.eyeBase=paintEyeS();
 }
-function heroSprites(ci,col){const k='hero'+ci;if(!SPR[k])buildCharSprites(k,heroSpec(col));return SPR[k]}
+function heroSprites(ci,col){const k='hero'+ci;if(!SPR[k])buildCharSprites(k,heroSpec2(ci,col),false,0,true);return SPR[k]}

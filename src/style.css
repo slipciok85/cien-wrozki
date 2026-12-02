@@ -113,3 +113,5 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .choice .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:10px 12px;white-space:normal}
 .choice .btn small{font-size:calc(var(--u)*7);opacity:.85;line-height:1.3}
 @media (max-width:560px){.choice{grid-template-columns:1fr}}
+
+.legal{margin-top:14px;font-size:calc(var(--u)*6);color:#a09880;opacity:.85;text-shadow:1px 1px 0 #000}

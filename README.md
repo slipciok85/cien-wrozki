@@ -12,6 +12,7 @@
   <img alt="Bazzite ready" src="https://img.shields.io/badge/Bazzite%20%2F%20Steam%20Deck-ready-6844fc?style=flat-square">
   <a href="https://github.com/slipciok85/cien-wrozki/releases/latest"><img alt="Download" src="https://img.shields.io/github/v/release/slipciok85/cien-wrozki?style=flat-square&label=download&color=e45c10"></a>
   <img alt="Offline" src="https://img.shields.io/badge/runs-offline-ac7c00?style=flat-square">
+  <img alt="License" src="https://img.shields.io/badge/license-all%20rights%20reserved-a81000?style=flat-square">
   <img alt="Gamepad" src="https://img.shields.io/badge/gamepad-supported-0058f8?style=flat-square">
 </p>
 
@@ -46,7 +47,8 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **Run building** — level-ups, a fence's shop with mergeable gadget tiers, items, charms (5 slots), constellations, and a curse every third night.
 - **A world beyond the walls** — layered parallax skylines of Ashvale (the Regent's keep, the rooftops of Varrowgate, the cathedral with the Heart burning in its rose window) and illustrated chapter cards that tell the story.
 - **Intrigue in the background** — random events: a rival thief of the Velvet Knives who races you for the loot (knock them out to take their sack, or let the guards catch them), secret meetings you can eavesdrop on, sealed letters, and two story choices with consequences.
-- **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, mice and the cats that chase them, flocks of pigeons and sparrows pecking grain, crows, frogs, bats and moths around the torches; glowing fae mushrooms, moss and grass pushing between the stones, Warcraft 2 style rock clusters, wind gusts that carry leaves across the map.
+- **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, mice and the cats that chase them, flocks of pigeons and sparrows pecking grain, crows, frogs, bats and moths around the torches; glowing fae mushrooms, moss and grass pushing between the stones, 90s-RTS style rock clusters, leafy trees that drop leaves in the wind and apples you can eat, wind gusts that carry leaves across the map.
+- **Three factions, many kinds of guard** — the Regent's Household (green and gold), the Usurers' Guild (purple and silver) and the Order of Dawn (white, gold and red), each with footmen, spearmen, crossbowmen, axemen, halberdiers and mace-bearers, lamplighters, captains and the Inquisitor; every thief has a look of their own.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
 
@@ -131,5 +133,11 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 ## Releasing
 
 Bump `version` in `electron/package.json` and push to `main` (or push a `v*` tag). GitHub Actions builds the .exe, AppImage, .deb and .rpm and publishes them, with `install.sh` and checksums, as a GitHub Release.
+
+## License
+
+**© 2026 slipciok85. All rights reserved.**
+
+Heist Fever is **not** open source. You may download the official releases and play the game for your own private, non-commercial use. You may **not** copy, modify, redistribute, sell or reuse the game, its code, art, music, story or characters, in whole or in part, without written permission. See [LICENSE](LICENSE) for the full terms.
 
 <p align="center"><img src=".github/assets/icon.png" alt="" width="96"></p>

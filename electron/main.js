@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // Heist Fever — desktop build (Electron): Windows (.exe) and Linux (AppImage, e.g. Bazzite/SteamOS)
 const { app, BrowserWindow, Menu } = require('electron');
 const path = require('path');

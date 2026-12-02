@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= AUDIO: NES-style chiptune (2x pulse, triangle, noise)
 const AU={ctx:null,master:null,mus:null,sfx:null,waves:{},noise:null,noise2:null,song:null,songName:'',nextT:0,step:0,timer:null,active:[],musicOn:true,sfxOn:true};
 try{const s=JSON.parse(localStorage.getItem('cw2-audio')||'{}');if(s.m===false)AU.musicOn=false;if(s.s===false)AU.sfxOn=false}catch(e){}

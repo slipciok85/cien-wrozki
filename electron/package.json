@@ -1,7 +1,7 @@
 {
   "name": "heist-fever",
   "productName": "Heist Fever",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "A stealth roguelite in 90s RTS pixel art",
   "author": {
     "name": "slipciok85",
@@ -23,7 +23,8 @@
     "files": [
       "index.html",
       "main.js",
-      "icon.png"
+      "icon.png",
+      "LICENSE"
     ],
     "win": {
       "target": "portable",
@@ -60,7 +61,9 @@
     },
     "portable": {
       "artifactName": "Heist-Fever-${version}-Windows.exe"
-    }
+    },
+    "copyright": "Copyright (c) 2026 slipciok85. All rights reserved."
   },
-  "homepage": "https://github.com/slipciok85/cien-wrozki"
+  "homepage": "https://github.com/slipciok85/cien-wrozki",
+  "license": "SEE LICENSE IN LICENSE"
 }

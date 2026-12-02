@@ -1,3 +1,4 @@
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ---------- 12x12 icons (gadgets, items)
 const IPAL={k:OUT,w:'#f4f0e8',g:'#8a8f9a',G:'#4a4f5a',l:'#c8ccd4',b:'#9a6430',B:'#4a2e14',y:'#f0c040',Y:'#a07010',r:'#d04030',R:'#7a1a1a',c:'#60c8f0',C:'#2a5aa0',m:'#7ff5d2',M:'#2a8a70',e:'#5ab04a',E:'#2a6a2a',p:'#b080e0',P:'#503080',s:'#f0c098',o:'#f08a30',n:'#0a0a10'};
 const ICONS={
