@@ -52,9 +52,10 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **A world beyond the walls** — layered parallax skylines of Ashvale (the Regent's keep, the rooftops of Varrowgate, the cathedral with the Heart burning in its rose window) and illustrated chapter cards that tell the story.
 - **Intrigue in the background** — random events: a rival thief of the Velvet Knives who races you for the loot (knock them out to take their sack, or let the guards catch them), secret meetings you can eavesdrop on, sealed letters, and two story choices with consequences.
 - **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, mice and the cats that chase them, flocks of pigeons and sparrows pecking grain, crows, frogs, bats and moths around the torches; glowing fae mushrooms, moss and grass pushing between the stones, 90s-RTS style rock clusters, leafy trees that drop leaves in the wind and apples you can eat, wind gusts that carry leaves across the map.
-- **Hounds with a nose** — four breeds that follow your scent trail, hear twice as far as guards and bark the whole watch over; off duty they scratch, sit, sniff around and chase their own tails.
+- **Hounds with a nose** — four breeds that follow your scent trail, hear further than guards and bark the whole watch over; off duty they scratch, sit, sniff around and chase their own tails. Outwit them with the Juicy Bone gadget, or lure them after a cat, a rat or a flock of pigeons.
 - **Orcs and goblins** — the Usurers' Guild hires Ironjaw orc mercenaries (tougher, slower) and goblin lookouts (quick, fragile); and fae wisps drift through the gardens.
 - **Three factions, many kinds of guard** — the Regent's Household (green and gold), the Usurers' Guild (purple and silver) and the Order of Dawn (white, gold and red), each with footmen, spearmen, crossbowmen, axemen, halberdiers and mace-bearers, lamplighters, captains and the Inquisitor; every thief has a look of their own.
+- **English and Polish** — switch the language at any time from the title screen or the pause menu.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows and metal armour that glints in the torchlight, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
 
@@ -130,6 +131,7 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 | `src/gfx_*.js` | procedural pixel art: critters, trees, rocks, tiles, loot, icons |
 | `src/units.js` | the unit painter: factions, guard variants, thieves |
 | `src/parallax.js` | the skylines of Ashvale beyond the walls, chapter-card art |
+| `src/i18n.js`, `src/i18n_pl.js` | languages: English and Polish |
 | `src/story.js` | intrigue: whispers, the Journal, choices, rival thieves, secret meetings, letters |
 | `src/audio.js` | NES-style chiptune: sequencer, songs, sound effects |
 | `src/render.js` | console-resolution renderer, NES palette, colored lighting, HUD |

@@ -172,7 +172,7 @@ function paintObstacle(o,ti){
   if(srnd()<0.4&&!o.apple)for(let i=0;i<5;i++)px(x,'#f8f0c0',cx+(srnd()-0.5)*R*1.2|0,cy+(srnd()-0.5)*R|0,1,1);
   o.canopyZ=(base-cy)*2;o.canopyR=R*2;
   const oc=outline(c);return{c:oc,dx:o.x+o.w/2-oc.width,dy:o.y+o.h-oc.height*2+2}}
- if(o.rock){ // Warcraft 2 style boulder cluster: chunky grey rocks, lit from the top-left
+ if(o.rock){ // boulder cluster: chunky grey rocks, lit from the top-left
   const pad=4,Wc=ow+pad*2,Hc=oh+pad*2+8,c=mkC(Wc,Hc),x=c.getContext('2d');const rocks=[];
   const n=Math.max(4,Math.round(ow*oh/70));for(let i=0;i<n;i++)rocks.push({x:pad+srnd()*ow,y:pad+8+srnd()*oh,r:3+srnd()*Math.min(7,ow*0.22)});
   rocks.sort((a,b)=>a.y-b.y);
@@ -215,7 +215,7 @@ function decor(x,X,Y,ti){X>>=1;Y>>=1;const r=srnd();
  else if(ti===1){if(r<0.3){px(x,NC.crm,X,Y,2,2)}else if(r<0.6){px(x,NC.brn2,X,Y,3,1)}else if(r<0.8){px(x,NC.org,X,Y,2,1);px(x,NC.brn,X+1,Y+1,1,1)}else px(x,NC.tan,X,Y,3,1)}
  else{if(r<0.35){px(x,NC.wh,X,Y,2,2);px(x,NC.blk,X,Y,1,1)}else if(r<0.6){px(x,NC.g3,X,Y,3,1)}else px(x,NC.dk,X,Y,2,1)}
 }
-function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();FIRE.forEach(quantC);COIN.forEach(quantC);for(const k in GEM)quantC(GEM[k]);CHEST.forEach(quantC);quantC(PURSE);for(const k in CRIT)(Array.isArray(CRIT[k])?CRIT[k]:[CRIT[k]]).forEach(quantC);
+function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();FIRE.forEach(quantC);COIN.forEach(quantC);for(const k in GEM)quantC(GEM[k]);CHEST.forEach(quantC);quantC(PURSE);buildCritters2();
  buildCharSprites('guard',SPEC.guard);buildCharSprites('lamp',SPEC.lamp);buildCharSprites('captain',SPEC.captain);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',SPEC.boss,false,1.4);
  SPR.eyeBase=paintEyeS();
 }

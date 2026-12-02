@@ -1,5 +1,5 @@
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
-// ================= Units in the spirit of 90s RTS (Warcraft II Remastered as a style reference only):
+// ================= Units in the 90s RTS spirit:
 // chunky proportions, big domed pauldrons, high 3/4 view, 4 tones per material lit from the top-left,
 // bold faction colours with gold trim. Canvas 17x25 (+outline), drawn at 2x.
 const T4=c=>[shadeHex(c,-0.55),shadeHex(c,-0.22),c,shadeHex(c,0.45)];
@@ -168,7 +168,7 @@ const BREEDS={
  hound:{coat:'#f0e6d4',saddle:'#8c4c1c',belly:'#fcf8f0',ears:'flop',collar:'#2e8b3a',tail:'thin',spots:1},
  mastiff:{coat:'#7c4c2c',saddle:'#4a2c1a',belly:'#a87048',ears:'flop',collar:'#7a3aa8',tail:'thin',spiked:1,big:1},
  wolf:{coat:'#8c8c98',saddle:'#4c4c58',belly:'#d8d8e0',ears:'up',collar:'#f0b020',tail:'bushy'}};
-function paintHound(B,pose,fr){
+function paintHound(B,pose,fr,raw){
  const W2=24,H2=17,c=mkC(W2,H2),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);
  const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',by=B.big?1:0;
  const leg=(X,ph,front)=>{// ph: -1 back, 0 down, 1 forward
@@ -200,19 +200,49 @@ function paintHound(B,pose,fr){
   P(C[0],6,6,10,7);P(C[1],6,6,9,6);P(C[2],7,6,6,3);P(S[1],8,6,5,2);head(13,8,true,false);P(S[2],5,4,2,2);P(C[1],6,5,2,2);P(S[2],4,3,2,2);
   leg(7,fr%2?1:-1,0);leg(11,fr%2?-1:1,1)}
  else if(pose==='sleep'){P(C[0],3,10,15,5);P(C[1],3,10,14,4);P(C[2],4,10,10,2);P(S[1],5,10,9,2);P(C[1],16,11,5,4);P(C[2],16,11,3,2);P(K,20,12,1,1);P(K,18,12,1,1);P(C[1],1,13,3,1);P(L[1],14,14,4,1)}
- return outline(c)}
-function paintHoundFB(B,dir,fr){// front (dir 0) and back (dir 1) views, 14x16
+ return raw?c:outline(c)}
+function paintHoundFB(B,dir,fr,raw){// front (dir 0) and back (dir 1) views, 14x16
  const c=mkC(14,17),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',a=fr%2;
  if(dir===0){P(C[0],3,6,8,7);P(C[1],3,6,7,6);P(L[2],5,7,4,5);P(C[1],4,12+a,2,4-a);P(K,4,15,2,1);P(C[1],8,12+(1-a),2,4-(1-a));P(K,8,15,2,1);
   P(C[0],3,0,8,7);P(C[1],3,0,7,6);P(C[2],4,0,4,3);P(C[3],4,0,1,1);P('#000',4,2,1,1);P('#000',8,2,1,1);P(L[2],5,4,4,3);P(K,6,4,2,1);
   if(B.ears==='up'){P(S[1],2,-1+1,2,3);P(S[1],10,0,2,3);P(S[2],2,0,1,1)}else{P(S[1],1,1,2,5);P(S[1],11,1,2,5)}P(B.collar,4,6,6,1)}
  else{P(C[0],3,3,8,9);P(C[1],3,3,7,8);P(S[1],4,3,6,5);P(S[2],5,3,3,2);P(C[1],4,12+a,2,4-a);P(K,4,15,2,1);P(C[1],8,12+(1-a),2,4-(1-a));P(K,8,15,2,1);
   P(C[1],4,0,6,4);P(C[2],5,0,3,2);if(B.ears==='up'){P(S[1],3,-1+1,2,2);P(S[1],9,0,2,2)}const t=a?1:-1;P(S[2],6+t,10,2,4);P(S[1],6+t*2,13,2,2)}
- return outline(c)}
+ return raw?c:outline(c)}
 function houndSet(breed){const key='hound_'+breed;if(SPR[key])return SPR[key];const B=BREEDS[breed],set={};
- const side=(pose,n)=>{const r=[];for(let f=0;f<n;f++)r.push(paintHound(B,pose,f));return r};
+ const up=c=>outline(scaleC(c,1.3));
+ const side=(pose,n)=>{const r=[];for(let f=0;f<n;f++)r.push(up(paintHound(B,pose,f,1)));return r};
  set.r={walk:side('walk',4),run:side('run',4),sniff:side('sniff',4),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
  set.l={};for(const k in set.r)set.l[k]=set.r[k].map(flipC);
- set.d=[paintHoundFB(B,0,0),paintHoundFB(B,0,1)];set.u=[paintHoundFB(B,1,0),paintHoundFB(B,1,1)];
+ set.d=[up(paintHoundFB(B,0,0,1)),up(paintHoundFB(B,0,1,1))];set.u=[up(paintHoundFB(B,1,0,1)),up(paintHoundFB(B,1,1,1))];
  set.shd=new Map();set.shadow=img=>{let s2=set.shd.get(img);if(!s2){s2=silC(img,'#000000');set.shd.set(img,s2)}return s2};
  SPR[key]=set;return set}
+// ---------- background animals, redrawn with 4-tone shading (side views face right)
+function buildCritters2(){
+ const one=(w,h,f)=>{const c=mkC(w,h),x=c.getContext('2d');f((col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1));return outline(c)};
+ const G=T4('#8c8c94'),Gm=T4('#a89078'),O=T4('#d87818'),Wt=T4('#ece8e0'),Pk=T4('#f0a0a8'),Bk=T4('#3a3a44'),Gr=T4('#4c9a2c'),Br=T4('#8c6a40');
+ // rat 9x5: plump grey body, pink ears and tail, 2 frames
+ CRIT.rat=[0,1].map(f=>one(9,5,P=>{P(G[1],2,1,5,3);P(G[2],2,1,4,2);P(G[3],3,1,2,1);P(G[0],2,3,5,1);P(G[1],6,1,2,2);P(G[2],6,1,1,1);P('#f0a0a8',8,2,1,1);P('#000',7,1,1,1);P('#f0a0a8',5,0,1,1);P(Pk[1],0,2+f,2,1);P(Pk[0],1,3-f,1,1);P(G[0],3+f,4,1,1);P(G[0],6-f,4,1,1)}));
+ CRIT.mouse=[0,1].map(f=>one(7,4,P=>{P(Gm[1],1,1,4,2);P(Gm[2],1,1,3,1);P(Gm[3],2,1,1,1);P(Gm[1],4,0,2,2);P('#000',5,1,1,1);P('#f0a0a8',6,1,1,1);P('#f0a0a8',4,0,1,1);P(Pk[1],0,1+f,1,1);P(Gm[0],2+f,3,1,1);P(Gm[0],4-f,3,1,1)}));
+ // cat 12x8 ginger tabby with stripes; sitting 9x10
+ CRIT.catW=[0,1,2,3].map(f=>one(12,8,P=>{const a=[0,1,0,-1][f];P(O[0],2,3,7,3);P(O[1],2,3,7,2);P(O[2],3,3,5,1);P(O[3],4,3,2,1);P(O[0],4,3,1,2);P(O[0],6,3,1,2);P(Wt[2],4,5,4,1);
+  P(O[1],8,1,3,3);P(O[2],8,1,2,2);P(O[3],8,1,1,1);P(O[1],8,0,1,1);P(O[1],10,0,1,1);P('#58d854',9,2,1,1);P('#f0a0a8',11,3,1,1);
+  P(O[1],0,1+(f%2),2,1);P(O[1],1,2,1,2);P(O[0],3+a,6,1,2);P(O[0],7-a,6,1,2);P(O[1],4-a,6,1,2);P(O[1],8+a,6,1,2)}));
+ CRIT.catS=one(9,10,P=>{P(O[0],1,5,6,5);P(O[1],1,5,5,4);P(O[2],2,5,3,2);P(O[0],2,6,1,1);P(O[0],4,7,1,1);P(Wt[2],3,7,2,3);P(O[0],2,9,1,1);P(O[0],5,9,1,1);
+  P(O[1],1,1,5,4);P(O[2],2,1,3,2);P(O[3],2,1,1,1);P(O[1],1,0,1,1);P(O[1],5,0,1,1);P('#f0a0a8',1,1,1,0);P('#58d854',2,2,1,1);P('#58d854',4,2,1,1);P('#f0a0a8',3,3,1,1);P(O[1],6,8,2,1);P(O[2],7,6,1,2);P(O[1],8,5,1,1)});
+ // sheep 14x10: lumpy wool, black face and legs
+ const wool=(P,dy)=>{P(Wt[0],1,2+dy,10,6);P(Wt[1],1,2+dy,10,5);P(Wt[2],2,2+dy,7,4);for(const [x,y] of [[2,1],[5,1],[8,1],[1,4],[10,4]])P(Wt[2],x,y+dy,2,1);P(Wt[3],3,2+dy,1,1);P(Wt[3],6,2+dy,1,1);P(Wt[3],4,4+dy,1,1);P(Wt[1],2,7+dy,8,1)};
+ CRIT.sheep=[0,1].map(f=>one(14,10,P=>{wool(P,0);P(Bk[1],10,2,3,3);P(Bk[2],10,2,2,1);P('#fcfcfc',11,3,1,1);P(Bk[1],9,2,1,1);P(Bk[0],3+f,8,1,2);P(Bk[0],5-f,8,1,2);P(Bk[0],7+f,8,1,2);P(Bk[0],9-f,8,1,2)}));
+ CRIT.sheepEat=one(14,10,P=>{wool(P,0);P(Bk[1],10,5,3,3);P(Bk[2],10,5,2,1);P(Gr[2],12,8,2,1);P(Bk[0],3,8,1,2);P(Bk[0],5,8,1,2);P(Bk[0],7,8,1,2);P(Bk[0],9,8,1,2)});
+ CRIT.shorn=[0,1].map(f=>one(14,10,P=>{P(Pk[0],2,3,8,4);P(Pk[1],2,3,8,3);P(Pk[2],3,3,5,1);P(Wt[2],2,3,1,1);P(Wt[2],6,4,1,1);P(Bk[1],10,2,3,3);P('#fcfcfc',11,3,1,1);P(Bk[0],3+f,7,1,3);P(Bk[0],5-f,7,1,3);P(Bk[0],7+f,7,1,3);P(Bk[0],9-f,7,1,3)}));
+ // pig 13x9
+ CRIT.pig=[0,1].map(f=>one(13,9,P=>{P(Pk[0],1,2,9,5);P(Pk[1],1,2,9,4);P(Pk[2],2,2,6,2);P(Pk[3],3,2,2,1);P(Pk[1],9,2,3,4);P(Pk[2],9,2,2,2);P(Pk[0],11,4,2,2);P('#a85060',12,4,1,1);P('#000',10,3,1,1);P(Pk[0],9,1,2,1);P(Pk[1],0,2+f,1,2);P(Pk[0],2+f,7,1,2);P(Pk[0],4-f,7,1,2);P(Pk[0],6+f,7,1,2);P(Pk[0],8-f,7,1,2)}));
+ // crow 9x7 glossy black; pigeon 8x7; sparrow 7x5
+ CRIT.crow=[0,1].map(f=>one(9,7,P=>{P(Bk[0],1,2,6,3);P(Bk[1],1,2,5,2);P('#5a5a8a',3,2,2,1);P(Bk[0],5,f?3:0,3,3);P(Bk[1],5,f?3:0,2,2);P('#f8d800',6,f?4:1,1,1);P('#e8b800',8,f?5:2,1,1);P(Bk[0],0,3,1,2);P('#202020',3,5,1,2);P('#202020',5,5,1,2)}));
+ const Pg=T4('#8c8ca4');
+ CRIT.pigeon=[0,1].map(f=>one(8,7,P=>{P(Pg[0],1,2,5,3);P(Pg[1],1,2,4,2);P(Pg[2],2,2,2,1);P(Wt[1],2,4,3,1);P(Pg[1],5,f?2:0,2,3);P('#58c898',5,f?4:2,1,1);P('#a878c8',6,f?4:2,1,1);P('#000',6,f?2:0,1,1);P('#f0a040',7,f?3:1,1,1);P(Pg[0],0,3,1,1);P('#f87858',2,5,1,2);P('#f87858',4,5,1,2)}));
+ CRIT.sparrow=[0,1].map(f=>one(7,5,P=>{P(Br[0],1,1,4,3);P(Br[1],1,1,3,2);P(Br[3],2,1,1,1);P('#f0e0c0',2,3,2,1);P(Br[1],4,f?1:0,2,2);P('#000',5,f?1:0,1,1);P('#3c3c3c',6,f?2:1,1,1);P(Br[0],0,1,1,2);P('#3c3c3c',2,4,1,1);P('#3c3c3c',3,4,1,1)}));
+ CRIT.frog=[one(7,4,P=>{P(Gr[0],0,1,7,3);P(Gr[1],0,1,6,2);P(Gr[2],1,1,4,1);P(Gr[3],2,1,1,1);P('#f8f070',1,0,1,1);P('#f8f070',4,0,1,1);P('#000',1,0,0,0);P('#e8e070',2,3,3,1)}),one(7,6,P=>{P(Gr[0],1,0,5,3);P(Gr[1],1,0,4,2);P(Gr[2],2,0,2,1);P('#f8f070',1,0,1,1);P('#f8f070',4,0,1,1);P(Gr[0],0,3,1,3);P(Gr[0],6,3,1,3);P(Gr[1],2,3,1,2);P(Gr[1],4,3,1,2)})];
+ CRIT.bird=[one(7,4,P=>{P(Bk[0],0,0,3,1);P(Bk[0],4,0,3,1);P(Bk[1],2,1,3,2);P(Bk[2],3,1,1,1)}),one(7,4,P=>{P(Bk[0],0,2,3,1);P(Bk[0],4,2,3,1);P(Bk[1],2,1,3,2);P(Bk[2],3,1,1,1)})];
+ const Bt=T4('#4a2c6a');CRIT.bat=[one(9,4,P=>{P(Bt[1],0,0,3,2);P(Bt[1],6,0,3,2);P(Bt[0],3,1,3,2);P(Bt[2],1,0,1,1);P('#f83800',4,1,1,1)}),one(9,4,P=>{P(Bt[1],0,2,3,1);P(Bt[1],6,2,3,1);P(Bt[0],3,1,3,2);P(Bt[1],2,1,5,1);P('#f83800',4,1,1,1)})];
+}

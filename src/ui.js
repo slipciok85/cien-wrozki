@@ -10,7 +10,7 @@ const modsHtml=m=>`<div class="mods">${Object.keys(m).map(k=>fmtMod(k,m[k])).joi
 let last=performance.now();
 function frame(t){let dt=(t-last)/1000;if(!(dt>0))dt=0;dt=Math.min(0.05,dt);last=Math.max(last,t);try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}render();document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
 function hideOv(){ov.className='hid';ov.innerHTML=''}
-function show(html,cls){ov.className=cls||'';ov.innerHTML=html;ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
+function show(html,cls){ov.className=cls||'';ov.innerHTML=html;trDom(ov);ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
 function loadBest(){try{return JSON.parse(localStorage.getItem('hf-best')||'{}')}catch(e){return{}}}
 function saveBest(win){try{const b=loadBest();b.wave=Math.max(b.wave||0,G.wave);b.gold=Math.max(b.gold||0,Math.round(G.tot.gold));b.cash=Math.max(b.cash||0,G.tot.best||0);if(win)b.wins=(b.wins||0)+1;localStorage.setItem('hf-best',JSON.stringify(b))}catch(e){}}
@@ -28,7 +28,7 @@ function startNight(){genNight();storyNight();G.hp=maxHp();for(const g of G.gadg
 }
 function endNightTrans(){if(mode!=='play')return;mode='trans';TR={k:'out',t:0,T:1.1,x:P.x,y:P.y,cb:endNight}}
 function togglePause(){if(mode==='play'){mode='pause';showPause()}else if(mode==='pause'){mode='play';hideOv();last=performance.now()}}
-function showPause(){show(`<div class="pn nar"><h2>Paused</h2><p class="sub">Night ${G.wave} · vault ${Math.floor(G.bank)}g · sack ${Math.floor(G.carried)}g × ${fmt2(G.mult)}</p>${howHtml(true)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="resume">Resume</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="sfx">${AU.sfxOn?'Sounds: on':'Sounds: off'}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="nes">${NESF?'Lighting: classic NES':'Lighting: modern'}</button><button class="btn" data-a="journal">Journal</button><button class="btn" data-a="quit">Abandon run</button></div></div>`)}
+function showPause(){show(`<div class="pn nar"><h2>Paused</h2><p class="sub">Night ${G.wave} · vault ${Math.floor(G.bank)}g · sack ${Math.floor(G.carried)}g × ${fmt2(G.mult)}</p>${howHtml(true)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="resume">Resume</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="sfx">${AU.sfxOn?'Sounds: on':'Sounds: off'}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="nes">${NESF?'Lighting: classic NES':'Lighting: modern'}</button><button class="btn" data-a="lang">Language: ${LANG==='pl'?'Polski':'English'}</button><button class="btn" data-a="journal">Journal</button><button class="btn" data-a="quit">Abandon run</button></div></div>`)}
 function endNight(){
  const w=G.wave;
  if(w===12){gameOver(false,'Dawn broke before you escaped with the Heart.');return}
@@ -60,7 +60,7 @@ function howHtml(short){return `<div class="how"><div><h3>Controls</h3><ul><li><
 function showTitle(){
  const b=loadBest();
  show(`<div class="pn ttl"><p class="kick">A dark-age stealth roguelite · twelve nights · one dawn</p><h1>Heist<br>Fever</h1><p class="lead">Thirty winters ago the sun went grey over Ashvale. The Order of Dawn locked its last ember in their cathedral and hangs anyone caught in the dark. You are a thief of the Hollow Hand. You only want to steal and survive the winter. Ashvale has other plans.</p>
- <div class="row" style="margin-top:20px"><button class="btn pri" data-a="chars">New heist</button><button class="btn" data-a="how">How to play</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="full">Fullscreen</button></div>
+ <div class="row" style="margin-top:20px"><button class="btn pri" data-a="chars">New heist</button><button class="btn" data-a="how">How to play</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="lang">Language: ${LANG==='pl'?'Polski':'English'}</button></div>
  <p class="legal">© 2026 slipciok85 · All rights reserved · Copying, modifying or redistributing this game is prohibited</p>
  ${b.wave?`<p class="best">Record: night ${b.wave} · ${b.gold||0}g · best stash ${b.cash||0}g · wins: ${b.wins||0}</p>`:''}</div>`,'clear');
 }
@@ -169,6 +169,7 @@ ov.addEventListener('click',e=>{
  else if(a==='gsell'){const g=G.gadgets[v];G.bank+=Math.round(gadPrice(g.id,g.t)*0.35);G.gadgets.splice(v,1);recalcSet();showShop()}
  else if(a==='go'){G.shopOpen=false;G.wave++;beginNight()}
  else if(a==='night')startNight();
+ else if(a==='lang'){setLang(LANG==='pl'?'en':'pl');if(mode==='pause')showPause();else showTitle()}
  else if(a==='choose')choose(b.dataset.v);
  else if(a==='journal')showJournal('pauseback');
  else if(a==='journal2')showJournal('shopback');
@@ -176,7 +177,7 @@ ov.addEventListener('click',e=>{
  else if(a==='shopback')showShop();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+window.__cw={trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sky=['#06062a','#0c0c3a','#16124c','#221a5c','#34226a'];sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*36,256,256-i*36)});
   let sd=7;const rn=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<40;i++){x.fillStyle=rn()<0.3?'#f8e8c0':'#fcfcfc';const s2=rn()<0.2?4:2;x.fillRect(rn()*256|0,rn()*150|0,s2,s2)}
   x.fillStyle='#e8e4c8';x.beginPath();x.arc(200,52,26,0,7);x.fill();x.fillStyle='#0c0c3a';x.beginPath();x.arc(212,44,23,0,7);x.fill();

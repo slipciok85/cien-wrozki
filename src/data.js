@@ -21,6 +21,7 @@ const GD={
  smoke:{n:'Smoke Bomb',cls:'zab',cd:[15,12,10,8],rad:[80,100,120,145],dur:[4,4.5,5,6],price:26,d:t=>`When pursuers get close, bursts into a smoke cloud (${GD.smoke.rad[t]}). Guards lose sight of you.`},
  dart:{n:'Sleep Dart',cls:'str',cd:[12,10,8,6],sl:[3,4,5.5,7.5],price:28,d:t=>`Shoots a guard who is chasing you — they nap for ${fmt(GD.dart.sl[t])} s.`},
  decoy:{n:'Decoy Illusion',cls:'zab',cd:[18,15,12,9],dur:[3,4,5,6.5],price:30,d:t=>`When chased, leaves an illusion the pursuers follow (${fmt(GD.decoy.dur[t])} s). You vanish for a moment.`},
+ bone:{n:'Juicy Bone',cls:'zab',cd:[14,11,9,7],dur:[5,7,9,12],price:20,d:t=>`When a hound picks up your trail or grows suspicious, tosses a bone away from you. The hound chews it for ${GD.bone.dur[t]} s and forgets all about you.`+(t>=2?' Works even on a chase.':'')},
  magnet:{n:'Thief Magnet',cls:'rek',passive:1,rad:[90,120,150,190],price:16,d:t=>`Pulls in loot within a radius of ${GD.magnet.rad[t]}.`},
 };
 const CLS={zab:'Tricks',str:'Arrows',rek:'Hands'};
@@ -112,7 +113,7 @@ const THEMES=[
 ];
 const GT={
  guard:{n:'Guard',r:13,fov:1.25,range:230,sp:52,sc:138,purse:1},
- dog:{n:'Hound',r:11,fov:1.7,range:150,sp:70,sc:190,smell:85},
+ dog:{n:'Hound',r:14,fov:1.7,range:150,sp:70,sc:190,smell:85},
  lamp:{n:'Lamplighter',r:13,fov:1.2,range:250,sp:48,sc:132,lantern:150,purse:1.4},
  eye:{n:'Watcher Eye',r:15,fov:.62,range:340},
  captain:{n:'Captain',r:16,fov:1.5,range:270,sp:58,sc:160,purse:3,shout:420},
