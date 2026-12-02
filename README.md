@@ -77,6 +77,8 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **Five endings and endless nights** — the faction you helped most decides who holds the Heart of Dawn; after a victory, keep going into endless nights.
 - **Living details** — wanted posters show your thief's face more clearly as notoriety grows, a cloak that flutters in the wind, windows to smash and lamps to knock over, and a hideout full of your companions behind the shop.
 - **Records** — a book of your best runs, fastest victory, favourite thief and the endings you have seen.
+- **Read the night at a glance** — a colour-coded rim shows how visible you are, guards carry an awareness meter, dotted rings mark where torchlight ends, and a prompt appears when a pocket is yours to pick.
+- **Art and music for every occasion** — painted cellars, bedrooms and rooftops, a hand-drawn map of Ashvale, detailed portraits, illustrated title and endings, and separate themes for market day, the festival, night bosses and the blood moon.
 - **English and Polish** — switch the language at any time from the title screen or the pause menu.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows and metal armour that glints in the torchlight, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
