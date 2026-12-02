@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <b>A stealth roguelite in 90s-RTS pixel art.</b><br>
-  The arena turned inside out: the guards hunt — you don't fight, you steal.
+  <b>A dark-age stealth roguelite in 90s-RTS pixel art.</b><br>
+  The sun is stolen. The night is hanged. You are the Hollow Hand.
 </p>
 
 <p align="center">
@@ -19,14 +19,22 @@
   <img src=".github/assets/gameplay.gif" alt="Gameplay: sneaking behind a guard, a knockout, stashing loot" width="640">
 </p>
 
-## About
+## The story
 
-Slip through the dark, pick the guards' pockets, douse the torches, build your **loot chain** and make it back to the hideout before dawn.
-Between nights you build up your thief with gadgets, items, charms and constellations. Twelve nights. One dawn. One Heart of Dawn to steal.
+> *Thirty winters ago the sun went grey over **Ashvale**.*
 
-| Pixie Garden | Merchant's Vault | Cathedral of Dawn |
+The harvests failed, the rivers froze, and the **Order of Dawn** rode into the city of **Varrowgate** promising light. From the old fae shrines of the Wildwood they tore the last ember of the sun, the **Heart of Dawn**, and locked it in their cathedral. Then came the **Lantern Law**: whoever walks the night without an Order lantern hangs at sunrise.
+
+In twelve nights comes the **Feast of Last Light**, when the Inquisitor will bind the Heart to the cathedral spire and the sun will rise for the Order alone.
+
+You are the **Hollow Hand**, the last thieves' guild in the Sumpways beneath the city. The dark is yours.
+
+| Chapter I · nights 1–4 | Chapter II · nights 5–8 | Chapter III · nights 9–12 |
 |---|---|---|
-| ![Pixie Garden](.github/assets/garden.png) | ![Merchant's Vault](.github/assets/vault.png) | ![Cathedral of Dawn](.github/assets/cathedral.png) |
+| ![Fae Gardens](.github/assets/garden.png) | ![Usurers' Vault](.github/assets/vault.png) | ![Cathedral of Dawn](.github/assets/cathedral.png) |
+| **The Fae Gardens** — the Lord-Regent keeps the last pixies of the Wildwood caged in lanterns, and his purses pay the Order's blades. | **The Usurers' Vault** — every tithe of a starving realm ends up here, along with the keys and plans you need for the cathedral. | **The Cathedral of Dawn** — candles that never go out, Watcher Eyes that see in the dark, and on the last night the Inquisitor himself. |
+
+Slip through the dark, pick the guards' pockets, douse the torches, build your **loot chain** and make it back to the hideout before dawn. Between nights, build up your thief with gadgets, items, charms and constellations.
 
 ## Features
 
@@ -34,9 +42,10 @@ Between nights you build up your thief with gadgets, items, charms and constella
 - **Thievery** — lift purses from behind, pick chest locks, grab gems from the torchlight.
 - **Loot chain** — your sack counts as chips, every theft raises the multiplier, and the hideout pays out chips × mult. Get spotted and the chain breaks.
 - **Run building** — level-ups, a fence's shop with mergeable gadget tiers, items, charms (5 slots), constellations, and a curse every third night.
+- **A world beyond the walls** — layered parallax skylines of Ashvale (the Regent's keep, the rooftops of Varrowgate, the cathedral with the Heart burning in its rose window) and illustrated chapter cards that tell the story.
 - **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, a cat, crows, frogs and bats, wind gusts that carry leaves across the map.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows, and an original NES-style chiptune soundtrack.
-- **The finale** — on night 12, steal the Heart of Dawn from the Inquisitor and run.
+- **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
 
 <p align="center"><img src=".github/assets/shop.png" alt="The Back-Alley Fence shop" width="720"></p>
 

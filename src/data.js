@@ -105,8 +105,8 @@ const CHARS=[
  {n:'Whisper',t:'Ghost',c:'#e8eef5',d:'Carries no gadgets. Every night without an alarm earns a triple Ghost bonus.',m:{stealth:18,silence:20},start:[],f:{noGadgets:1,ghostMul:3}},
 ];
 const THEMES=[
- {n:'Pixie Garden',ambient:'#0c1a1e',carpet:'moss',dark:[6,14,22]},
- {n:"Merchant's Vault",ambient:'#140e10',carpet:'rug',dark:[12,8,14]},
+ {n:'Fae Gardens',ambient:'#0c1a1e',carpet:'moss',dark:[6,14,22]},
+ {n:"Usurers' Vault",ambient:'#140e10',carpet:'rug',dark:[12,8,14]},
  {n:'Cathedral of Dawn',ambient:'#0e0c1c',carpet:'runner',dark:[8,8,20]},
 ];
 const GT={
@@ -127,3 +127,27 @@ const OBJ=[
  {id:'torch',f:()=>3,t:n=>`Douse ${n} torches`,v:()=>N.st.torches,need:'water'},
  {id:'kos',f:w=>2+Math.floor(w/4),t:n=>`Knock out ${n} guards`,v:()=>N.st.kos,need:'jack'},
 ];
+
+// ================= Lore: Ashvale, the land of the grey sun
+const LORE={
+ realm:'Ashvale',
+ chapters:{
+  1:{k:'Prologue · Chapter I',t:'The Fae Gardens',ti:0,p:[
+   'Thirty winters ago the sun went grey over <b>Ashvale</b>. The harvests failed, the rivers froze, and the <b>Order of Dawn</b> rode into <b>Varrowgate</b> promising light.',
+   'They kept their word, after a fashion. From the old fae shrines of the Wildwood they tore the last ember of the sun, the <b>Heart of Dawn</b>, and locked it in their cathedral. Then they passed the <b>Lantern Law</b>: whoever walks the night without an Order lantern hangs at sunrise.',
+   'In twelve nights comes the <b>Feast of Last Light</b>. The Inquisitor will bind the Heart to the cathedral spire, and the sun will rise for the Order alone.',
+   'You are the <b>Hollow Hand</b>, the last thieves\' guild in the Sumpways beneath the city. The dark is yours. First the gold: the Lord-Regent keeps the last pixies of the Wildwood caged in lanterns in his walled gardens, and his purses pay the Order\'s blades.']},
+  5:{k:'Chapter II',t:"The Usurers' Vault",ti:1,p:[
+   'The Regent\'s gardens are poorer now, and the whole of Varrowgate is whispering about a hand with no face.',
+   'Every tithe squeezed from a starving realm ends up in the <b>Gilded Counting-House</b> of the Usurers\' Guild. Somewhere among the coin are the keys, the bribes and the old builders\' plans you will need to get into the cathedral.',
+   'The usurers trust no one. They keep hounds, captains, and a great many locks.']},
+  9:{k:'Chapter III',t:'The Cathedral of Dawn',ti:2,p:[
+   'Its candles never go out. Its bells ring the curfew. Under its vaults the inquisitors pray to a sun they stole.',
+   'The <b>Cathedral of Dawn</b> is the Order\'s heart, and its Watcher Eyes see in the dark. Three nights to rob its reliquaries and learn the Inquisitor\'s path before the Feast.']},
+  12:{k:'The Feast of Last Light',t:'The Heart of Dawn',ti:2,p:[
+   'The bells are ringing. The <b>Inquisitor of Dawn</b> carries the Heart through the nave himself.',
+   'Lift it from him: three touches, from behind, unseen. Then run for the Sumpways before the sun is bound forever.']},
+ },
+ win:'On the thirteenth morning, for the first time in thirty winters, the sun rose whole and red over Ashvale. In the Sumpways they say a hand with no face put it back in the sky.',
+ lose:'Under the Lantern Law there is only one sentence. The Hollow Hand will remember you.'
+};

@@ -146,7 +146,7 @@ function collectLights(){
 }
 function renderLight(){
  const d=N.th.dark;
- lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VWW,VHH);lx.fillStyle=NESF?'#000000':`rgba(${d[0]},${d[1]},${d[2]},0.8)`;lx.fillRect(0,0,VWW,VHH);
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VWW,VHH);lx.fillStyle=NESF?'#000000':`rgba(${d[0]},${d[1]},${d[2]},0.8)`;lx.fillRect(0,0,VWW,VHH);{const x0=BX(0),y0=BY(0)-10,x1=BX(W),y1=BY(H);lx.clearRect(0,0,VWW,Math.max(0,y0));lx.clearRect(0,y1,VWW,VHH);lx.clearRect(0,0,Math.max(0,x0),VHH);lx.clearRect(x1,0,VWW,VHH)}
  for(const L of collectLights()){
   const sx=Math.round((L.x-cam.x)/2),sy=Math.round((L.y-cam.y)/2),sr=Math.round(L.rad/2);
   if(sx+sr<0||sy+sr<0||sx-sr>VWW||sy-sr>VHH)continue;
@@ -291,10 +291,10 @@ function render(){
  let cx=vw>=W?E2((W-vw)/2):clamp(E2(cam.fx-vw/2),0,W-vw),cy=vh>=H?E2((H-vh)/2):clamp(E2(cam.fy-vh/2),mode==='menu'?0:-116,H-vh+(mode==='menu'?0:(touchMode?130:56)));
  if(N.shake>0){cx+=E2(rnd(-N.shake,N.shake));cy+=E2(rnd(-N.shake,N.shake))}
  cam.x=cx;cam.y=cy;
- s.setTransform(1,0,0,1,0,0);s.fillStyle='#000000';s.fillRect(0,0,VWW,VHH);
+ s.setTransform(1,0,0,1,0,0);s.fillStyle='#000000';s.fillRect(0,0,VWW,VHH);drawParallax();
  s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawWorld();
  if(NESF){drawGlows();s.setTransform(1,0,0,1,0,0);if(N.dawn>0){s.fillStyle=`rgba(255,160,110,${N.dawn*0.12})`;s.fillRect(0,0,VWW,VHH)}renderLight();nesFilter(lerp(curse('full')?1.7:2.3,0.8,N.dawn))}
- else{s.setTransform(1,0,0,1,0,0);renderLightColor();s.globalCompositeOperation='multiply';s.drawImage(lc2,0,0);s.globalCompositeOperation='source-over';s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawGlows();
+ else{s.setTransform(1,0,0,1,0,0);renderLightColor();s.save();s.beginPath();s.rect(BX(0),BY(0)-10,BX(W)-BX(0),BY(H)-BY(0)+10);s.clip();s.globalCompositeOperation='multiply';s.drawImage(lc2,0,0);s.restore();s.globalCompositeOperation='source-over';s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawGlows();
   s.setTransform(1,0,0,1,0,0);const vg=s.createRadialGradient(VWW/2,VHH/2,Math.min(VWW,VHH)*0.45,VWW/2,VHH/2,Math.hypot(VWW,VHH)*0.62);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,10,0.5)');s.fillStyle=vg;s.fillRect(0,0,VWW,VHH)}
  s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawOverlays();
  s.setTransform(1,0,0,1,0,0);

@@ -95,3 +95,13 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 @media(max-width:900px){.shop{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.offers,.how{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard{width:100%}}
 @media(prefers-reduced-motion:reduce){.glowc{animation:none}.tcard{transition:none}}
+
+/* chapter cards */
+.lore .scene{margin:8px 0 12px;border:2px solid #000;outline:2px solid #7c7c7c;line-height:0}
+.lore .scene img{width:100%;height:auto;image-rendering:pixelated}
+.lore p{color:#e0d6bc;line-height:1.5;margin:0 0 10px;text-shadow:2px 2px 0 #000}
+.lore p b{color:var(--gold);font-weight:400}
+.lore h2+div+p::first-letter{font-size:200%;color:var(--gold);float:left;line-height:1;margin:2px 6px 0 0}
+.pn.nar.lore{width:min(900px,100%)}
+.lore .scene img{height:clamp(70px,19vh,190px);object-fit:cover}
+.ttl .kick{white-space:nowrap}

@@ -536,7 +536,7 @@ function updateMenu(dt){N.time+=dt;updateGuards(dt);for(const t of N.torches)if(
 
 // ================= speech bubbles, enemy health, melee hit, background life
 const LN={
- idle:['So boring…','Yaaawn…','Who ate my sandwich?','Three more hours of watch.','Nice night for a stroll.','Heard about the pixie thief?','The captain was yelling again.','I should oil this armor.','Was that a cat?','Dark as a pocket in here.','My stomach is growling.','How many torches are there?','Mom said: be a baker.','This helmet pinches.','Where did I leave my keys?','Left, right… left, right…'],
+ idle:['Lantern Law, lads. No light, no mercy.','Thirty winters without a proper sunrise…','Praise the Dawn. Or else.','So boring…','Yaaawn…','Who ate my sandwich?','Three more hours of watch.','Nice night for a stroll.','Heard about the pixie thief?','The captain was yelling again.','I should oil this armor.','Was that a cat?','Dark as a pocket in here.','My stomach is growling.','How many torches are there?','Mom said: be a baker.','This helmet pinches.','Where did I leave my keys?','Left, right… left, right…'],
  dog:['Woof!','Grrr…','*sniff sniff*','*scratches*','Woof woof!','*yawns*'],
  sus:['Huh?','Who goes there?','Show yourself!','I heard something…','Hello?','Come out!'],
  calm:['Just the wind.','Must have imagined it.','Back to my post.','Rats again…','Nothing here.'],

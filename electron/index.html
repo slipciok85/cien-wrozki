@@ -103,6 +103,16 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 @media(max-width:600px){.offers,.how{grid-template-columns:minmax(0,1fr)}.slots{grid-template-columns:repeat(2,minmax(0,1fr))}.tcard{width:100%}}
 @media(prefers-reduced-motion:reduce){.glowc{animation:none}.tcard{transition:none}}
 
+/* chapter cards */
+.lore .scene{margin:8px 0 12px;border:2px solid #000;outline:2px solid #7c7c7c;line-height:0}
+.lore .scene img{width:100%;height:auto;image-rendering:pixelated}
+.lore p{color:#e0d6bc;line-height:1.5;margin:0 0 10px;text-shadow:2px 2px 0 #000}
+.lore p b{color:var(--gold);font-weight:400}
+.lore h2+div+p::first-letter{font-size:200%;color:var(--gold);float:left;line-height:1;margin:2px 6px 0 0}
+.pn.nar.lore{width:min(900px,100%)}
+.lore .scene img{height:clamp(70px,19vh,190px);object-fit:cover}
+.ttl .kick{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -217,8 +227,8 @@ const CHARS=[
  {n:'Whisper',t:'Ghost',c:'#e8eef5',d:'Carries no gadgets. Every night without an alarm earns a triple Ghost bonus.',m:{stealth:18,silence:20},start:[],f:{noGadgets:1,ghostMul:3}},
 ];
 const THEMES=[
- {n:'Pixie Garden',ambient:'#0c1a1e',carpet:'moss',dark:[6,14,22]},
- {n:"Merchant's Vault",ambient:'#140e10',carpet:'rug',dark:[12,8,14]},
+ {n:'Fae Gardens',ambient:'#0c1a1e',carpet:'moss',dark:[6,14,22]},
+ {n:"Usurers' Vault",ambient:'#140e10',carpet:'rug',dark:[12,8,14]},
  {n:'Cathedral of Dawn',ambient:'#0e0c1c',carpet:'runner',dark:[8,8,20]},
 ];
 const GT={
@@ -239,6 +249,30 @@ const OBJ=[
  {id:'torch',f:()=>3,t:n=>`Douse ${n} torches`,v:()=>N.st.torches,need:'water'},
  {id:'kos',f:w=>2+Math.floor(w/4),t:n=>`Knock out ${n} guards`,v:()=>N.st.kos,need:'jack'},
 ];
+
+// ================= Lore: Ashvale, the land of the grey sun
+const LORE={
+ realm:'Ashvale',
+ chapters:{
+  1:{k:'Prologue · Chapter I',t:'The Fae Gardens',ti:0,p:[
+   'Thirty winters ago the sun went grey over <b>Ashvale</b>. The harvests failed, the rivers froze, and the <b>Order of Dawn</b> rode into <b>Varrowgate</b> promising light.',
+   'They kept their word, after a fashion. From the old fae shrines of the Wildwood they tore the last ember of the sun, the <b>Heart of Dawn</b>, and locked it in their cathedral. Then they passed the <b>Lantern Law</b>: whoever walks the night without an Order lantern hangs at sunrise.',
+   'In twelve nights comes the <b>Feast of Last Light</b>. The Inquisitor will bind the Heart to the cathedral spire, and the sun will rise for the Order alone.',
+   'You are the <b>Hollow Hand</b>, the last thieves\' guild in the Sumpways beneath the city. The dark is yours. First the gold: the Lord-Regent keeps the last pixies of the Wildwood caged in lanterns in his walled gardens, and his purses pay the Order\'s blades.']},
+  5:{k:'Chapter II',t:"The Usurers' Vault",ti:1,p:[
+   'The Regent\'s gardens are poorer now, and the whole of Varrowgate is whispering about a hand with no face.',
+   'Every tithe squeezed from a starving realm ends up in the <b>Gilded Counting-House</b> of the Usurers\' Guild. Somewhere among the coin are the keys, the bribes and the old builders\' plans you will need to get into the cathedral.',
+   'The usurers trust no one. They keep hounds, captains, and a great many locks.']},
+  9:{k:'Chapter III',t:'The Cathedral of Dawn',ti:2,p:[
+   'Its candles never go out. Its bells ring the curfew. Under its vaults the inquisitors pray to a sun they stole.',
+   'The <b>Cathedral of Dawn</b> is the Order\'s heart, and its Watcher Eyes see in the dark. Three nights to rob its reliquaries and learn the Inquisitor\'s path before the Feast.']},
+  12:{k:'The Feast of Last Light',t:'The Heart of Dawn',ti:2,p:[
+   'The bells are ringing. The <b>Inquisitor of Dawn</b> carries the Heart through the nave himself.',
+   'Lift it from him: three touches, from behind, unseen. Then run for the Sumpways before the sun is bound forever.']},
+ },
+ win:'On the thirteenth morning, for the first time in thirty winters, the sun rose whole and red over Ashvale. In the Sumpways they say a hand with no face put it back in the sky.',
+ lose:'Under the Lantern Law there is only one sentence. The Hollow Hand will remember you.'
+};
 
 // ================= GFX: procedural pixel art (3/4 view, inspired by 90s RTS games)
 const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c};
@@ -617,6 +651,110 @@ Object.assign(SFX,{
  blip:S((t,k)=>{const base=[330,523,880,220][k||0];for(let i=0;i<3;i++)tone(AU.sfx,k===3?'p50':'p12',base*(1+Math.random()*0.3),t+i*0.06,0.04,0.07)}),
 });
 
+// ================= Parallax: the land of Ashvale beyond the walls
+// Drawn in buffer pixels behind the world. Layers tile horizontally and move slower than the camera.
+const PLX_W=384;let PLX=null;
+function plxRng(seed){let s=seed>>>0;return()=>((s=(s*1664525+1013904223)>>>0)/4294967296)}
+function ridge(c,x,base,amp,seedA,col,rim){ // seamless ridge from integer-period sines
+ const g=c.getContext('2d');
+ for(let i=0;i<PLX_W;i++){const t=i/PLX_W*Math.PI*2;let h=0;for(const [k,a,p] of seedA)h+=Math.sin(t*k+p)*a;const y=Math.round(base-amp*(0.5+h*0.5));g.fillStyle=col;g.fillRect(i,y,1,c.height-y);if(rim){g.fillStyle=rim;g.fillRect(i,y,1,1)}}
+}
+function plxBuild(ti){
+ const r=plxRng(9001+ti*77),L={ti,stars:[],birds:[],clouds:[]};
+ const pal=[
+  {sky:['#02021a','#06062a','#0c0c3a','#16124c','#221a5c','#34226a'],far:'#2a2452',farRim:'#4c4488',mid:'#141030',near:'#07060e',win:'#f8b800',moon:'#e8e4c8',fog:'52,40,110'},
+  {sky:['#08030e','#12061a','#1e0a24','#2c1030','#3e1838','#582440'],far:'#301a34',farRim:'#5a3454',mid:'#180c1a',near:'#08050a',win:'#f8a040',moon:'#f0d8b0',fog:'110,50,60'},
+  {sky:['#000812','#02101e','#06182c','#0c2038','#182a44','#3a2a48'],far:'#1a2c40',farRim:'#3a5a78',mid:'#0c1422',near:'#04070c',win:'#f8d878',moon:'#d8f0f8',fog:'40,80,110'},
+ ][ti];L.pal=pal;
+ for(let i=0;i<150;i++)L.stars.push({x:r()*PLX_W*2,y:r(),s:r()<0.12?2:1,ph:r()*6,c:r()<0.2?'#bcbcff':r()<0.3?'#f8e8c0':'#fcfcfc'});
+ for(let i=0;i<5;i++)L.clouds.push({x:r()*PLX_W*2,y:0.15+r()*0.55,w:30+r()*50|0,sp:3+r()*5});
+ // far mountains
+ const far=mkC(PLX_W,70);ridge(far,0,68,30,[[1,0.5,r()*6],[3,0.3,r()*6],[7,0.15,r()*6],[13,0.07,r()*6]],pal.far,pal.farRim);
+ {const g=far.getContext('2d');g.fillStyle=pal.farRim;for(let i=0;i<PLX_W;i+=2){/* snow caps */}
+  for(let i=0;i<PLX_W;i++){const t=i/PLX_W*Math.PI*2;}}
+ // mid: theme silhouette
+ const mid=mkC(PLX_W,64),gm=mid.getContext('2d');ridge(mid,0,62,14,[[2,0.5,r()*6],[5,0.25,r()*6]],pal.mid);
+ const lit=[];const win=(x,y,w=1,h=2)=>{lit.push({x,y,w,h,ph:r()*6})};
+ const box=(x,y,w,h)=>{gm.fillStyle=pal.mid;gm.fillRect(x,y,w,h)};
+ const cone=(cx,top,w,h)=>{gm.fillStyle=pal.mid;for(let k=0;k<h;k++){const ww=Math.max(1,Math.round(w*k/h));gm.fillRect(cx-(ww>>1),top+k,ww,1)}};
+ const crenel=(x,y,w)=>{for(let i=0;i<w;i+=3)box(x+i,y-2,2,2)};
+ if(ti===0){ // the Regent's keep on a hill, windmill, forest edge
+  box(60,30,46,34);crenel(60,30,46);box(52,18,12,46);cone(58,6,14,12);box(100,14,12,50);cone(106,0,14,14);box(76,22,14,10);cone(83,12,16,10);
+  for(const [x,y] of [[66,38],[72,44],[94,36],[104,24],[56,26],[82,40]])win(x,y);
+  box(250,40,8,24);cone(254,30,12,10);gm.fillStyle=pal.mid;for(let a=0;a<4;a++){const an=a*Math.PI/2+0.4;for(let k=0;k<14;k++)gm.fillRect(254+Math.round(Math.cos(an)*k),36+Math.round(Math.sin(an)*k),2,2)}win(253,48);
+  for(let i=0;i<14;i++){const x=150+i*7+(r()*4|0),h=12+(r()*10|0);cone(x,64-h,8,h)}
+ }else if(ti===1){ // Varrowgate rooftops: gables, chimneys, a bell tower
+  let x=0;while(x<PLX_W-14){const w=14+(r()*16|0),h=14+(r()*22|0),top=62-h;box(x,top,w,h+2);cone(x+(w>>1),top-(w>>1)+1,w+2,w>>1);if(r()<0.6){box(x+2+(r()*(w-6)|0),top-(w>>1)-4,3,6)}
+   for(let k=0;k<3;k++)if(r()<0.55)win(x+2+(r()*(w-4)|0),top+3+(r()*(h-6)|0),2,2);x+=w+(r()*4|0)}
+  box(180,4,14,60);cone(187,-6,16,12);win(185,14,4,4);
+ }else{ // the Cathedral of Dawn on the far hill, the Heart burning in its rose window
+  box(140,24,90,40);for(const sx of [140,222])box(sx,2,10,62);cone(145,-12,10,16);cone(227,-12,10,16);box(178,8,14,20);cone(185,-10,10,20);
+  for(let i=0;i<5;i++)box(150+i*15,20,3,6);cone(185,16,40,10);
+  for(let i=0;i<6;i++){const x=40+i*14;box(x,52-(i%2)*4,2,12);box(x-2,55-(i%2)*4,6,2)} // graveyard crosses
+  for(const [x,y] of [[144,30],[226,30],[150,44],[220,44],[164,40],[206,40]])win(x,y,2,3);
+  L.rose={x:185,y:34};
+ }
+ L.lit=lit;
+ // near layer
+ const near=mkC(PLX_W,40),gn=near.getContext('2d');ridge(near,0,38,8,[[3,0.5,r()*6],[8,0.3,r()*6]],pal.near);
+ gn.fillStyle=pal.near;
+ if(ti===0){for(let i=0;i<PLX_W;i+=6+(r()*6|0)){const h=14+(r()*18|0);for(let k=0;k<h;k++){const w=Math.max(1,Math.round(9*k/h));gn.fillRect(i-(w>>1),38-h+k,w,1)}}}
+ else if(ti===1){for(let i=0;i<PLX_W;i+=4)gn.fillRect(i,24,3,4);gn.fillRect(0,28,PLX_W,12);for(let i=20;i<PLX_W;i+=64){gn.fillRect(i,12,8,16);gn.fillRect(i-1,10,10,3)}}
+ else{for(let i=0;i<PLX_W;i+=30+(r()*30|0)){gn.fillRect(i,16,3,24);for(let b=0;b<4;b++){const by=18+b*4,dir=b%2?1:-1;for(let k=0;k<6;k++)gn.fillRect(i+1+dir*k,by-(k>>1),1,1)}}}
+ L.far=quantC(far);L.mid=quantC(mid);L.near=quantC(near);
+ for(let i=0;i<4;i++)L.birds.push({x:r()*800,y:0.2+r()*0.4,v:12+r()*14,ph:r()*6});
+ return L;
+}
+function plxTile(img,ox,y){const w=img.width;let x=((ox%w)+w)%w-w;for(;x<VWW;x+=w)s.drawImage(img,x,y)}
+function drawParallax(){
+ if(!N)return;if(!PLX||PLX.ti!==N.ti)PLX=plxBuild(N.ti);const L=PLX,p=L.pal,t=N.time;
+ const topY=BY(0),botY=BY(H),camX=cam.x/2;
+ const dawn=N.dawn||0;
+ // sky in flat bands (dithered seams)
+ const hz=topY-2,bandH=Math.max(8,Math.round((hz+40)/6));
+ const sky=p.sky.map((c,i)=>dawn>0?mixHex(c,['#2a1c4a','#4a2a5a','#7a3a5a','#b0504c','#e07840','#f8b060'][i],dawn):c);
+ s.fillStyle=sky[0];s.fillRect(0,0,VWW,VHH);
+ for(let i=1;i<6;i++){const y=hz-(6-i)*bandH;s.fillStyle=sky[i];s.fillRect(0,y,VWW,VHH-y);for(let x=(i&1);x<VWW;x+=2)s.fillRect(x,y-1,1,1)}
+ // stars
+ const sOx=-camX*0.04;for(const st of L.stars){const y=Math.round(st.y*(hz-10));if(y>hz-6)continue;const x=Math.round(((st.x+sOx)%(PLX_W*2)+PLX_W*2)%(PLX_W*2));if(x>=VWW)continue;const tw2=Math.sin(t*2+st.ph);if(tw2<-0.7)continue;s.globalAlpha=(1-dawn)*(tw2>0.6?1:0.6);s.fillStyle=st.c;s.fillRect(x,y,st.s,st.s);if(st.s>1&&tw2>0.9){s.fillRect(x-1,y,4,1);s.fillRect(x,y-1,1,4)}}
+ s.globalAlpha=1;
+ // moon
+ const mx=Math.round(VWW*0.78-camX*0.05),my=Math.round(hz-bandH*4.2);
+ s.fillStyle=`rgba(${p.fog},0.25)`;s.beginPath();s.arc(mx,my,16,0,TAU);s.fill();
+ s.fillStyle=p.moon;s.beginPath();s.arc(mx,my,9,0,TAU);s.fill();s.fillStyle=sky[Math.min(5,Math.max(0,2))];s.beginPath();s.arc(mx+4,my-2,8,0,TAU);s.fill();
+ // clouds drifting with the wind
+ for(const c of L.clouds){c.x+=(c.sp+(typeof wind==='function'?wind(0)*20:0))*(1/60);const x=Math.round(((c.x-camX*0.1)%(VWW+200)+VWW+200)%(VWW+200)-100),y=Math.round(c.y*(hz-30));s.fillStyle=`rgba(${p.fog},0.35)`;s.fillRect(x,y,c.w,3);s.fillRect(x+6,y-2,c.w-14,2);s.fillRect(x+12,y-4,c.w-28>0?c.w-28:4,2);s.fillStyle=`rgba(${p.fog},0.18)`;s.fillRect(x-4,y+3,c.w+8,1)}
+ // birds / bats
+ for(const b of L.birds){b.x+=b.v/60;const x=Math.round(((b.x-camX*0.2)%(VWW+60)+VWW+60)%(VWW+60)-30),y=Math.round(b.y*(hz-20)+Math.sin(t*1.5+b.ph)*3),f=Math.sin(t*9+b.ph)>0;s.fillStyle=p.near;s.fillRect(x,y,1,1);s.fillRect(x-2,y-(f?1:-1),2,1);s.fillRect(x+1,y-(f?1:-1),2,1)}
+ // mountains, silhouettes, near layer
+ // each layer stands on the horizon (the north wall); nearer layers sit lower
+ const farY=topY-L.far.height-4,midY=topY-L.mid.height+2,mOx=-camX*0.35;
+ plxTile(L.far,-camX*0.15,farY);
+ {const g=s.createLinearGradient(0,topY-34,0,topY);g.addColorStop(0,`rgba(${p.fog},0)`);g.addColorStop(1,`rgba(${p.fog},0.35)`);s.fillStyle=g;s.fillRect(0,topY-34,VWW,34)}
+ plxTile(L.mid,mOx,midY);
+ for(const w of L.lit){const on=Math.sin(t*0.7+w.ph)>-0.85;if(!on)continue;for(let x0=((mOx%PLX_W)+PLX_W)%PLX_W-PLX_W;x0<VWW;x0+=PLX_W){s.fillStyle=p.win;s.globalAlpha=0.8+0.2*Math.sin(t*6+w.ph);s.fillRect(Math.round(x0+w.x),midY+w.y,w.w,w.h);s.globalAlpha=0.18;s.fillRect(Math.round(x0+w.x)-1,midY+w.y-1,w.w+2,w.h+2)}}
+ s.globalAlpha=1;
+ if(L.rose){for(let x0=((mOx%PLX_W)+PLX_W)%PLX_W-PLX_W;x0<VWW;x0+=PLX_W){const rx=Math.round(x0+L.rose.x),ry=midY+L.rose.y,k=0.6+0.4*Math.sin(t*1.7);s.fillStyle=`rgba(248,120,60,${0.25*k})`;s.beginPath();s.arc(rx,ry,10,0,TAU);s.fill();s.fillStyle='#f8b800';s.fillRect(rx-2,ry-2,4,4);s.fillStyle='#fce0a8';s.fillRect(rx-1,ry-1,2,2)}}
+ const nY=topY-L.near.height+6;plxTile(L.near,-camX*0.6,nY);
+ s.fillStyle=p.near;s.fillRect(0,nY+L.near.height,VWW,VHH);
+ // mist over the horizon
+
+ // the moat below the south wall
+ if(botY<VHH){s.fillStyle='#04060e';s.fillRect(0,botY,VWW,VHH-botY);
+  for(let y=botY+3;y<VHH;y+=3){const k=(y-botY)/40;for(let x=((Math.round(t*6+y*7)%23)-23);x<VWW;x+=23){s.fillStyle=`rgba(${p.fog},${Math.max(0.05,0.35-k*0.25)})`;s.fillRect(x,y,6+((y*13)%5),1)}}
+  const rx=Math.round(VWW*0.78-camX*0.05);for(let y=botY+2;y<VHH;y+=2){const w=Math.max(2,6-Math.round((y-botY)/8));s.fillStyle=p.moon;s.globalAlpha=0.35*Math.max(0,1-(y-botY)/60);s.fillRect(rx-w+Math.round(Math.sin(t*3+y)*2),y,w*2,1)}s.globalAlpha=1}
+}
+function mixHex(a,b,k){const pa=parseInt(a.slice(1),16),pb=parseInt(b.slice(1),16);const m=(s2)=>Math.round(((pa>>s2)&255)*(1-k)+((pb>>s2)&255)*k);return `rgb(${m(16)},${m(8)},${m(0)})`}
+// A still of a land's skyline, for chapter cards
+function plxScene(ti){const L=plxBuild(ti),p=L.pal,c=mkC(PLX_W,104),g=c.getContext('2d');
+ const bh=14;g.fillStyle=p.sky[0];g.fillRect(0,0,PLX_W,104);for(let i=1;i<6;i++){g.fillStyle=p.sky[i];const y=100-(6-i)*bh;g.fillRect(0,y,PLX_W,104-y);for(let x=i&1;x<PLX_W;x+=2)g.fillRect(x,y-1,1,1)}
+ for(const st of L.stars){const x=Math.round(st.x)%PLX_W,y=Math.round(st.y*70);g.fillStyle=st.c;g.fillRect(x,y,st.s,st.s)}
+ g.fillStyle=p.moon;g.beginPath();g.arc(318,22,9,0,Math.PI*2);g.fill();g.fillStyle=p.sky[1];g.beginPath();g.arc(322,20,8,0,Math.PI*2);g.fill();
+ g.drawImage(L.far,0,104-L.far.height-14);g.drawImage(L.mid,0,104-L.mid.height-4);
+ for(const w of L.lit){g.fillStyle=p.win;g.fillRect(w.x,104-L.mid.height-4+w.y,w.w,w.h)}
+ if(L.rose){g.fillStyle='#f8b800';g.fillRect(L.rose.x-2,104-L.mid.height-4+L.rose.y-2,4,4)}
+ g.drawImage(L.near,0,104-L.near.height+2);return c.toDataURL()}
+
 // ================= RENDER: console resolution, NES palette, 1 pixel = 2 world units
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),ov=document.getElementById('ov');
 const scr=mkC(10,10),s=scr.getContext('2d',{willReadFrequently:true});
@@ -765,7 +903,7 @@ function collectLights(){
 }
 function renderLight(){
  const d=N.th.dark;
- lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VWW,VHH);lx.fillStyle=NESF?'#000000':`rgba(${d[0]},${d[1]},${d[2]},0.8)`;lx.fillRect(0,0,VWW,VHH);
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VWW,VHH);lx.fillStyle=NESF?'#000000':`rgba(${d[0]},${d[1]},${d[2]},0.8)`;lx.fillRect(0,0,VWW,VHH);{const x0=BX(0),y0=BY(0)-10,x1=BX(W),y1=BY(H);lx.clearRect(0,0,VWW,Math.max(0,y0));lx.clearRect(0,y1,VWW,VHH);lx.clearRect(0,0,Math.max(0,x0),VHH);lx.clearRect(x1,0,VWW,VHH)}
  for(const L of collectLights()){
   const sx=Math.round((L.x-cam.x)/2),sy=Math.round((L.y-cam.y)/2),sr=Math.round(L.rad/2);
   if(sx+sr<0||sy+sr<0||sx-sr>VWW||sy-sr>VHH)continue;
@@ -910,10 +1048,10 @@ function render(){
  let cx=vw>=W?E2((W-vw)/2):clamp(E2(cam.fx-vw/2),0,W-vw),cy=vh>=H?E2((H-vh)/2):clamp(E2(cam.fy-vh/2),mode==='menu'?0:-116,H-vh+(mode==='menu'?0:(touchMode?130:56)));
  if(N.shake>0){cx+=E2(rnd(-N.shake,N.shake));cy+=E2(rnd(-N.shake,N.shake))}
  cam.x=cx;cam.y=cy;
- s.setTransform(1,0,0,1,0,0);s.fillStyle='#000000';s.fillRect(0,0,VWW,VHH);
+ s.setTransform(1,0,0,1,0,0);s.fillStyle='#000000';s.fillRect(0,0,VWW,VHH);drawParallax();
  s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawWorld();
  if(NESF){drawGlows();s.setTransform(1,0,0,1,0,0);if(N.dawn>0){s.fillStyle=`rgba(255,160,110,${N.dawn*0.12})`;s.fillRect(0,0,VWW,VHH)}renderLight();nesFilter(lerp(curse('full')?1.7:2.3,0.8,N.dawn))}
- else{s.setTransform(1,0,0,1,0,0);renderLightColor();s.globalCompositeOperation='multiply';s.drawImage(lc2,0,0);s.globalCompositeOperation='source-over';s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawGlows();
+ else{s.setTransform(1,0,0,1,0,0);renderLightColor();s.save();s.beginPath();s.rect(BX(0),BY(0)-10,BX(W)-BX(0),BY(H)-BY(0)+10);s.clip();s.globalCompositeOperation='multiply';s.drawImage(lc2,0,0);s.restore();s.globalCompositeOperation='source-over';s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawGlows();
   s.setTransform(1,0,0,1,0,0);const vg=s.createRadialGradient(VWW/2,VHH/2,Math.min(VWW,VHH)*0.45,VWW/2,VHH/2,Math.hypot(VWW,VHH)*0.62);vg.addColorStop(0,'rgba(0,0,10,0)');vg.addColorStop(1,'rgba(0,0,10,0.5)');s.fillStyle=vg;s.fillRect(0,0,VWW,VHH)}
  s.setTransform(0.5,0,0,0.5,-cx/2,-cy/2);drawOverlays();
  s.setTransform(1,0,0,1,0,0);
@@ -1467,7 +1605,7 @@ function updateMenu(dt){N.time+=dt;updateGuards(dt);for(const t of N.torches)if(
 
 // ================= speech bubbles, enemy health, melee hit, background life
 const LN={
- idle:['So boring…','Yaaawn…','Who ate my sandwich?','Three more hours of watch.','Nice night for a stroll.','Heard about the pixie thief?','The captain was yelling again.','I should oil this armor.','Was that a cat?','Dark as a pocket in here.','My stomach is growling.','How many torches are there?','Mom said: be a baker.','This helmet pinches.','Where did I leave my keys?','Left, right… left, right…'],
+ idle:['Lantern Law, lads. No light, no mercy.','Thirty winters without a proper sunrise…','Praise the Dawn. Or else.','So boring…','Yaaawn…','Who ate my sandwich?','Three more hours of watch.','Nice night for a stroll.','Heard about the pixie thief?','The captain was yelling again.','I should oil this armor.','Was that a cat?','Dark as a pocket in here.','My stomach is growling.','How many torches are there?','Mom said: be a baker.','This helmet pinches.','Where did I leave my keys?','Left, right… left, right…'],
  dog:['Woof!','Grrr…','*sniff sniff*','*scratches*','Woof woof!','*yawns*'],
  sus:['Huh?','Who goes there?','Show yourself!','I heard something…','Hello?','Come out!'],
  calm:['Just the wind.','Must have imagined it.','Back to my post.','Rats again…','Nothing here.'],
@@ -1582,7 +1720,13 @@ function show(html,cls){ov.className=cls||'';ov.innerHTML=html;ov.scrollTop=0;co
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
 function loadBest(){try{return JSON.parse(localStorage.getItem('hf-best')||'{}')}catch(e){return{}}}
 function saveBest(win){try{const b=loadBest();b.wave=Math.max(b.wave||0,G.wave);b.gold=Math.max(b.gold||0,Math.round(G.tot.gold));b.cash=Math.max(b.cash||0,G.tot.best||0);if(win)b.wins=(b.wins||0)+1;localStorage.setItem('hf-best',JSON.stringify(b))}catch(e){}}
-function startRun(ci){auInit();tipsSeen={};G=makeG(ci);recalcSet();G.hp=maxHp();startNight()}
+function startRun(ci){auInit();tipsSeen={};G=makeG(ci);recalcSet();G.hp=maxHp();beginNight()}
+// Chapter cards before nights 1, 5, 9 and 12
+const SCENE={};
+let SKIPLORE=false;
+function beginNight(){const ch=LORE.chapters[G.wave];if(SKIPLORE||!ch||(G.seenCh||{})[G.wave]){startNight();return}(G.seenCh=G.seenCh||{})[G.wave]=1;mode='between';
+ const img=SCENE[ch.ti]||(SCENE[ch.ti]=plxScene(ch.ti));
+ show(`<div class="pn nar lore"><p class="kick">${ch.k}</p><h2>${ch.t}</h2><div class="scene">${IMG(img,384,104)}</div>${ch.p.map(x=>`<p>${x}</p>`).join('')}<div class="row" style="margin-top:14px"><button class="btn pri" data-a="night">Into the night</button></div></div>`)}
 function startNight(){genNight();G.hp=maxHp();for(const g of G.gadgets)g.cd=1+R();sneakToggle=false;hideOv();N.calmT=0;
  mode='trans';musPlay('start');
  TR={k:'in',t:0,T:1.6,x:P.x,y:P.y,title:G.wave===12?'Night 12 · Inquisitor of Dawn':`Night ${G.wave} · ${N.th.n}`,sub:N.curse?`Curse: ${CU[N.curse].n} — ${CU[N.curse].d}`:N.obj?`Contract: ${N.obj.o.t(N.obj.n)}`:'',subc:N.curse?'#c38bff':'#7ff5d2',cb:()=>{mode='play';last=performance.now()}};
@@ -1612,7 +1756,7 @@ function gameOver(win,why){
  if(win){G.bank+=G.carried*G.mult;G.carried=0}
  musPlay(win?'win':'over');
  const rank=win?(G.tot.spotted<=3?'Legend of Shadows':G.tot.spotted<=12?'Master Thief':'Loud but effective'):'';
- show(`<div class="pn nar"><p class="kick">${win?'Victory':'Run over'}</p><h2>${win?'The Heart of Dawn is yours':'Caught'}</h2><div class="hd" style="margin:6px 0 12px">${IMG(sprURL(heroSprites(G.ci,G.ch.c)[win?'d':'u'][0],3),72,102)}<p class="sub" style="margin:0">${win?`Rank: <b class="gold">${rank}</b>. The Pixie Arena has lost its greatest treasure, and nobody knows who took it.`:why+` You reached night ${G.wave}.`}</p></div>
+ show(`<div class="pn nar"><p class="kick">${win?'Victory':'Run over'}</p><h2>${win?'The Heart of Dawn is yours':'Caught'}</h2><div class="hd" style="margin:6px 0 12px">${IMG(sprURL(heroSprites(G.ci,G.ch.c)[win?'d':'u'][0],3),72,102)}<p class="sub" style="margin:0">${win?`Rank: <b class="gold">${rank}</b>. `+'<br><br><i>'+LORE.win+'</i>':why+` You reached night ${G.wave}.<br><br><i>${LORE.lose}</i>`}</p></div>
  <table><tr><td>Thief</td><td>${G.ch.n} · ${G.ch.t}</td></tr><tr><td>Total gold stolen</td><td>${Math.round(G.tot.gold)}g</td></tr><tr><td>Best single stash</td><td>${G.tot.best||0}g</td></tr><tr><td>Pickpockets</td><td>${G.tot.picks}</td></tr><tr><td>Guards knocked out</td><td>${G.tot.kos}</td></tr><tr><td>Times spotted</td><td>${G.tot.spotted}</td></tr><tr><td>Ghost nights</td><td>${G.tot.ghosts}</td></tr><tr><td>Record: furthest night</td><td>${b.wave||G.wave}</td></tr></table>
  <div class="row"><button class="btn pri" data-a="again">Play again</button><button class="btn" data-a="menu">Main menu</button></div></div>`);
 }
@@ -1620,11 +1764,11 @@ function nextStep(){if(G.pendingLv>0)showLevel();else if(G.crates.length)showCra
 function howHtml(short){return `<div class="how"><div><h3>Controls</h3><ul><li><kbd>WASD</kbd> / arrows — move</li><li><kbd>Shift</kbd> (hold) or <kbd>C</kbd> — sneak</li><li><kbd>Space</kbd> — dodge</li><li><kbd>E</kbd> — hit (from behind: 2 damage and a knockout, from the front: 1 and an alarm)</li><li><kbd>P</kbd>/<kbd>Esc</kbd> pause · <kbd>F</kbd> fullscreen · <kbd>M</kbd> mute · <kbd>N</kbd> classic NES lighting</li><li>Gamepad: left stick, <kbd>A</kbd> dodge, <kbd>X</kbd> hit, <kbd>B</kbd>/trigger sneak, <kbd>Start</kbd> pause</li></ul>${short?'':`<h3>The loot chain</h3><ul><li>Loot in your sack counts as chips. Every pickpocket, gem, chest and knockout raises your <b class="red">mult</b>.</li><li>In the hideout your sack turns into gold: chips × mult. Getting spotted breaks the chain.</li><li>Stash it now, or risk a bigger mult? Your call.</li></ul>`}</div><div><h3>Rules of the trade</h3><ul><li>You carry no weapon. Gadgets fire on their own: they distract, douse lights and put guards to sleep.</li><li>The gem at the bottom shows how visible you are. Light gives you away; darkness and bushes protect you.</li><li>Running makes noise (rings). Gravel is loud, moss and rugs muffle your steps.</li><li>Sneak up behind a guard with a gold purse to steal it. Stand by a chest to pick the lock.</li><li>Guards have health (hearts above their heads). A beaten guard sleeps until morning and drops their purse — but a found body raises the alarm.</li><li>Get caught and you lose 30% of your sack. Dawn outside the hideout takes 40%.</li><li>Every third night is cursed — survive it for a reward.</li></ul></div></div>`}
 function showTitle(){
  const b=loadBest();
- show(`<div class="pn ttl"><p class="kick">Stealth roguelite · twelve nights · one dawn</p><h1>Heist<br>Fever</h1><p class="lead">In the Pixie Arena nobody fights this time. You steal. Slip through the dark, pick the guards' pockets, douse the torches, build your loot chain and make it back to the hideout before dawn.</p>
+ show(`<div class="pn ttl"><p class="kick">A dark-age stealth roguelite · twelve nights · one dawn</p><h1>Heist<br>Fever</h1><p class="lead">Thirty winters ago the sun went grey over Ashvale. The Order of Dawn locked its last ember in their cathedral and hangs anyone caught in the dark. You are the Hollow Hand. The dark is yours.</p>
  <div class="row" style="margin-top:20px"><button class="btn pri" data-a="chars">New heist</button><button class="btn" data-a="how">How to play</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="full">Fullscreen</button></div>
  ${b.wave?`<p class="best">Record: night ${b.wave} · ${b.gold||0}g · best stash ${b.cash||0}g · wins: ${b.wins||0}</p>`:''}</div>`,'clear');
 }
-function showHow(){show(`<div class="pn"><h2>How to play</h2><p class="sub">An arena turned inside out: the guards hunt, you avoid the fight and steal. Between nights you build up your thief, wave-survivor style.</p>${howHtml(false)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="chars">Choose a thief</button><button class="btn" data-a="menu">Back</button></div></div>`)}
+function showHow(){show(`<div class="pn"><h2>How to play</h2><p class="sub">Under the Lantern Law the guards hunt and you never fight fair: you slip past, pick pockets and steal. Between nights you build up your thief at the Back-Alley Fence.</p>${howHtml(false)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="chars">Choose a thief</button><button class="btn" data-a="menu">Back</button></div></div>`)}
 function showChars(){
  show(`<div class="pn"><h2>Choose your thief</h2><p class="sub">Each one breaks a different rule.</p><div class="grid">${CHARS.map((c,i)=>`<div class="card pickable" data-a="pick" data-v="${i}" tabindex="0" role="button"><div class="hd">${IMG(sprURL(heroSprites(i,c.c).d[0],3),72,102,'av')}<div><div class="ti" style="color:${c.c}">${c.n}</div><div class="tg">${c.t}</div></div></div><p class="grow">${c.d}</p>${modsHtml(c.m)}<div class="tg">Starts with: ${c.start.length?c.start.map(s2=>GD[s2].n).join(', '):'no gadgets'}</div></div>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn" data-a="menu">Back</button></div></div>`);
 }
@@ -1717,10 +1861,11 @@ ov.addEventListener('click',e=>{
  else if(a==='reroll'){const rc=G.freeRoll?0:G.reroll;if(G.bank>=rc){if(G.freeRoll)G.freeRoll=false;else{G.bank-=rc;G.reroll+=Math.ceil(G.wave/2)+1}rollShop();SFX.card();showShop()}}
  else if(a==='merge'){const g=G.gadgets[v],j=G.gadgets.findIndex((o,k)=>k!==v&&o.id===g.id&&o.t===g.t);if(j>=0){g.t++;G.gadgets.splice(j,1);recalcSet();SFX.lvl();showShop()}}
  else if(a==='gsell'){const g=G.gadgets[v];G.bank+=Math.round(gadPrice(g.id,g.t)*0.35);G.gadgets.splice(v,1);recalcSet();showShop()}
- else if(a==='go'){G.shopOpen=false;G.wave++;startNight()}
+ else if(a==='go'){G.shopOpen=false;G.wave++;beginNight()}
+ else if(a==='night')startNight();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={art:()=>({SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#202048';x.fillRect(0,0,256,256);x.fillStyle='#000';x.fillRect(0,0,256,10);x.fillRect(0,246,256,10);x.fillRect(0,0,10,256);x.fillRect(246,0,10,256);x.fillStyle='#f8d878';x.fillRect(10,10,236,4);x.fillRect(10,10,4,236);x.fillStyle='#00a800';x.fillRect(14,190,232,56);x.fillStyle='#007800';for(let i=14;i<246;i+=12)x.fillRect(i,190,6,6);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(80,214,96,16);const k=12;x.drawImage(sp,128-sp.width*k/2,226-sp.height*k,sp.width*k,sp.height*k);return c.toDataURL()},get G(){return G},get N(){return N},get P(){return P},get mode(){return mode},startRun,endNight,update,showShop,gameOver,setMode:m=>{mode=m},get TR(){return TR},skipTR:()=>{if(TR){const cb=TR.cb;TR=null;cb&&cb()}}};
+window.__cw={skipLore:()=>{SKIPLORE=true},art:()=>({SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.fillStyle='#202048';x.fillRect(0,0,256,256);x.fillStyle='#000';x.fillRect(0,0,256,10);x.fillRect(0,246,256,10);x.fillRect(0,0,10,256);x.fillRect(246,0,10,256);x.fillStyle='#f8d878';x.fillRect(10,10,236,4);x.fillRect(10,10,4,236);x.fillStyle='#00a800';x.fillRect(14,190,232,56);x.fillStyle='#007800';for(let i=14;i<246;i+=12)x.fillRect(i,190,6,6);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(80,214,96,16);const k=12;x.drawImage(sp,128-sp.width*k/2,226-sp.height*k,sp.width*k,sp.height*k);return c.toDataURL()},get G(){return G},get N(){return N},get P(){return P},get mode(){return mode},startRun,endNight,update,showShop,gameOver,setMode:m=>{mode=m},get TR(){return TR},skipTR:()=>{if(TR){const cb=TR.cb;TR=null;cb&&cb()}}};
 // boot
 function fontUnit(){const d=window.devicePixelRatio||1,dev=Math.max(1,Math.round(2*d)),uu=dev/d;document.documentElement.style.setProperty('--u',uu+'px');document.documentElement.style.setProperty('--h1k',innerWidth<620?24:innerWidth<1000?32:40)}
 addEventListener('resize',fontUnit);fontUnit();
