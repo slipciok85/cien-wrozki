@@ -1,8 +1,8 @@
 {
-  "name": "cien-wrozki",
-  "productName": "Cień Wróżki",
-  "version": "2.1.0",
-  "description": "Skradankowy roguelite w pixel arcie",
+  "name": "heist-fever",
+  "productName": "Heist Fever",
+  "version": "3.0.0",
+  "description": "A stealth roguelite in NES-style pixel art",
   "author": "slipciok85",
   "main": "main.js",
   "scripts": {
@@ -15,15 +15,15 @@
     "electron-builder": "^25.0.0"
   },
   "build": {
-    "appId": "pl.cienwrozki.gra",
-    "productName": "Cien Wrozki",
+    "appId": "io.github.slipciok85.heistfever",
+    "productName": "Heist Fever",
     "files": ["index.html", "main.js", "icon.png"],
     "win": { "target": "portable", "icon": "icon.png" },
     "linux": {
       "target": "AppImage",
       "icon": "icon.png",
       "category": "Game",
-      "artifactName": "Cien-Wrozki-${version}-${arch}.AppImage"
+      "artifactName": "Heist-Fever-${version}-${arch}.AppImage"
     },
     "directories": { "output": "release" }
   }

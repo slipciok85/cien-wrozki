@@ -1,42 +1,65 @@
-// ================= SPRITE'Y W ROZMIARZE NES (1 piksel = 2 jednostki świata)
-// Kolory zbliżone do palety NES 2C02
+// ================= NES-SIZED SPRITES (1 pixel = 2 world units)
+// Colors close to the NES 2C02 palette
 const NC={blk:'#000000',dk:'#242424',g1:'#7c7c7c',g2:'#bcbcbc',g3:'#f8f8f8',wh:'#fcfcfc',skin:'#fcb8a0',skinD:'#c87850',brn:'#881400',brn2:'#ac7c00',brn3:'#503000',tan:'#f8b800',gold:'#f8d878',blu:'#0058f8',bluD:'#0000bc',bluL:'#6888fc',red:'#a81000',redL:'#f83800',grn:'#00a800',grnD:'#005800',grnL:'#58d854',teal:'#008888',pur:'#6844fc',purD:'#4428bc',pink:'#f878f8',cyan:'#3cbcfc',mint:'#58f898',org:'#e45c10',yel:'#f8b800',crm:'#fce0a8'};
+// Postać w stylu RTS z lat 90.: 17x25 (+obrys), 3-4 tony na materiał
 function paintHumanS(S,dir,fr){
- const c=mkC(13,17),x=c.getContext('2d');const P=(col,X,Y,W,H)=>px(x,col,X,Y+1,W,H);
+ const c=mkC(17,25),x=c.getContext('2d');const P=(col,X,Y,W,H)=>col&&px(x,col,X,Y+3,W||1,H||1);
  const lA=fr===1?-1:0,lB=fr===3?-1:0,a=fr===1?1:fr===3?-1:0;
- const bd=S.body,bD=S.bodyD||shadeHex(bd,-0.4),bL=S.bodyL||shadeHex(bd,0.35),sk=S.skin||NC.skin,skD=NC.skinD;
- const hood=S.hood,hoodD=hood?shadeHex(hood,-0.4):null;
+ const bd=S.body,bD=S.bodyD||shadeHex(bd,-0.45),bL=S.bodyL||shadeHex(bd,0.4),sk=S.skin||NC.skin,skD=NC.skinD;
+ const mt=S.helm||'#bcbcbc',mtL=shadeHex(mt,0.5),mtD=shadeHex(mt,-0.45),tr=S.trim||NC.gold,lg=S.legs,lgD=shadeHex(lg,-0.4),bo=S.boots,boL=shadeHex(bo,0.35);
+ const hood=S.hood,hoodD=hood?shadeHex(hood,-0.45):null,hoodL=hood?shadeHex(hood,0.3):null;
  if(dir===2){
-  if(S.robe){P(bD,3,11,6,4);P(bd,4,11,4,4);P(S.boots,4+(fr===1?1:0),14,3,1)}
-  else{const f=fr===1?2:fr===3?-2:0;P(shadeHex(S.legs,-0.3),5-f,11,2,3);P(S.boots,5-f,13,3,1);P(S.legs,5+f,11,2,3);P(S.boots,5+f,13,3,1)}
-  if(S.cape)P(S.cape,2,6,2,6);
-  P(bd,4,6,4,5);P(bL,4,6,1,5);P(bD,7,6,1,5);if(S.belt)P(S.belt,4,9,4,1);
-  const ax=fr===1?7:fr===3?3:5;P(bD,ax,7,2,3);P(sk,ax,10,2,1);
-  P(sk,4,1,5,5);P(skD,4,1,1,5);
-  if(hood){P(hood,3,0,4,5);P(hood,3,0,6,1);P(hoodD,3,1,1,4);P('#100810',7,2,2,3);P(S.eyes,8,3,1,1)}
-  else{P(NC.blk,7,3,1,1);P(skD,9,4,1,1);if(S.hair)P(S.hair,4,1,4,2)}
-  if(S.helm){P(S.helm,3,0,6,3);P(shadeHex(S.helm,0.4),4,0,3,1);P(shadeHex(S.helm,-0.4),3,2,6,1);if(S.plume)P(S.plume,4,-1,3,1)}
-  if(S.mitre){P(S.mitre,4,-1,4,3);P(S.trim,5,-1,1,3)}
-  if(S.weapon==='spear'){P(NC.brn2,10,0,1,14);P(NC.wh,10,-1,1,1);P(NC.g3,9,0,3,1)}
-  if(S.weapon==='lantern'){P(NC.gold,9,9,3,3);P(NC.wh,10,10,1,1)}
-  if(S.weapon==='staff'){P(NC.brn,10,-1,1,16);P(NC.gold,9,-1,3,2)}
+  // nogi (krok)
+  const f=fr===1?2:fr===3?-2:0;
+  if(S.robe){P(bD,4,14,8,7);P(bd,5,14,6,7);P(bL,5,14,1,7);P(tr,4,20,8,1);P(bo,6+(fr===1?1:0),21,3,1)}
+  else{P(lgD,6-f,15,3,4);P(bo,6-f,19,4,2);P(lg,7+f,15,3,4);P(shadeHex(lg,0.25),7+f,15,1,3);P(bo,7+f,19,4,2);P(boL,7+f,19,3,1)}
+  if(S.cape){P(S.cape,3,7,3,12);P(shadeHex(S.cape,-0.3),3,15,3,4)}
+  if(S.shield){P(mtD,4,9,3,6);P(S.shield,4,9,2,5)}
+  // tułów + tabard
+  P(bd,6,8,6,7);P(bL,6,8,2,7);P(bD,11,8,1,7);if(!S.robe){P(bd,6,14,6,2);P(tr,6,15,6,1)}
+  if(S.belt){P(S.belt,6,13,6,1);P(NC.gold,9,13,1,1);if(S.pouch)P(NC.brn2,10,13,2,2)}
+  // naramiennik
+  if(S.pauldron){P(mtD,6,7,5,3);P(mt,6,7,4,2);P(mtL,7,7,2,1)}
+  // ręka
+  const ax=fr===1?10:fr===3?6:8;P(bD,ax,9,2,4);P(bd,ax,9,1,3);P(S.glove||sk,ax,13,2,1);
+  // głowa
+  P(sk,6,1,6,6);P(skD,6,1,1,6);P(skD,6,6,6,1);
+  if(hood){P(hood,5,0,6,7);P(hoodL,6,0,4,1);P(hoodD,5,2,1,5);P(hood,6,-1,3,1);P('#100810',9,2,3,4);P(S.eyes,10,3,1,1);P(hoodD,5,7,6,1)}
+  else{P(NC.blk,10,3,1,1);P(skD,12,4,1,1);P(sk,11,4,1,1);if(S.beard){P(S.beard,8,5,4,2)}}
+  if(S.helm&&!hood){P(mtD,5,0,7,4);P(mt,5,0,7,3);P(mtL,6,0,3,1);P(mtD,11,3,2,1);P(mtD,5,3,1,3);if(S.visor)P(NC.blk,9,2,3,1);if(S.plume){P(S.plume,6,-2,3,2);P(shadeHex(S.plume,0.4),6,-2,2,1);P(S.plume,4,-1,2,2)}}
+  if(S.mitre){P(S.mitre,6,-3,5,4);P(shadeHex(S.mitre,-0.3),9,-3,2,4);P(tr,8,-3,1,4);P(tr,6,0,5,1)}
+  if(S.weapon==='spear'){P(NC.brn,13,-2,1,21);P(NC.brn2,13,-2,1,10);P(mtD,12,-3,3,1);P('#bcbcbc',13,-5,1,3);P('#fcfcfc',13,-5,1,1)}
+  if(S.weapon==='lantern'){P(NC.dk,12,10,1,2);P(NC.dk,11,12,4,1);P(NC.gold,11,13,4,3);P('#fcfcfc',12,14,2,1);P(NC.dk,11,16,4,1)}
+  if(S.weapon==='staff'){P(NC.brn,13,-3,1,23);P(NC.gold,12,-5,3,3);P('#fcfcfc',13,-4,1,1)}
+  if(S.weapon==='dagger'){P('#bcbcbc',ax+2,11,1,3);P('#fcfcfc',ax+2,11,1,1);P(NC.brn,ax+1,13,2,1)}
  }else{
-  if(S.robe){P(bD,2,11,8,4);P(bd,3,11,6,4);P(bL,3,11,1,4);P(S.boots,3,14,2,1);P(S.boots,7,14,2,1)}
-  else{P(S.legs,3,11+lA,2,3);P(S.boots,3,13+lA,2,1);P(S.legs,7,11+lB,2,3);P(S.boots,7,13+lB,2,1)}
-  if(S.cape&&dir===0){P(S.cape,1,6,1,6);P(S.cape,10,6,1,6)}
-  P(bd,2,6,8,5);P(bL,2,6,1,5);P(bD,9,6,1,5);
-  if(S.belt){P(S.belt,2,9,8,1);P(NC.gold,5,9,2,1)}
-  if(S.trim&&dir===0)P(S.trim,5,6,2,4);
-  P(bD,1,6+a,1,4);P(sk,1,10+a,1,1);P(bD,10,6-a,1,4);P(sk,10,10-a,1,1);
-  if(S.cape&&dir===1){P(S.cape,2,6,8,6);P(shadeHex(S.cape,0.3),2,6,1,5)}
-  P(sk,3,1,6,5);P(skD,8,1,1,5);
-  if(hood){P(hood,2,0,8,5);P(hoodD,8,1,2,4);P(hood,5,-1,2,1);if(dir===0){P('#100810',4,2,4,3);P(S.eyes,4,3,1,1);P(S.eyes,7,3,1,1)}}
-  else{if(dir===0){P(NC.blk,4,3,1,1);P(NC.blk,7,3,1,1)}else P(S.hair||skD,3,1,6,4)}
-  if(S.helm){P(S.helm,2,0,8,3);P(shadeHex(S.helm,0.4),3,0,3,1);P(shadeHex(S.helm,-0.4),2,2,8,1);if(dir===0)P(S.helm,5,3,2,1);else P(S.helm,3,3,6,2);if(S.plume)P(S.plume,5,-1,2,1)}
-  if(S.mitre){P(S.mitre,3,-1,6,3);P(S.trim,5,-1,2,3)}
-  if(S.weapon==='spear'){P(NC.brn2,11,0,1,14);P(NC.wh,11,-1,1,1);P(NC.g3,10,0,3,1)}
-  if(S.weapon==='lantern'&&dir===0){P(NC.gold,10,10,3,3);P(NC.wh,11,11,1,1)}
-  if(S.weapon==='staff'){P(NC.brn,11,-1,1,16);P(NC.gold,10,-1,3,2)}
+  // nogi
+  if(S.robe){P(bD,3,14,10,7);P(bd,4,14,8,7);P(bL,4,14,2,7);P(tr,3,20,10,1);if(dir===0)P(tr,7,14,2,6);P(bo,4,21,3,1);P(bo,9,21,3,1)}
+  else{P(lg,4,15+lA,3,4);P(shadeHex(lg,0.25),4,15+lA,1,3);P(bo,4,19+lA,3,2);P(boL,4,19+lA,2,1);P(lg,9,15+lB,3,4);P(lgD,11,15+lB,1,4);P(bo,9,19+lB,3,2);P(boL,9,19+lB,2,1)}
+  if(S.cape&&dir===0){P(S.cape,2,8,1,10);P(S.cape,13,8,1,10)}
+  // tułów
+  P(bd,3,8,10,7);P(bL,3,8,2,7);P(bD,11,8,2,7);
+  if(dir===0){if(S.chest){P(S.chest,5,9,6,4);P(shadeHex(S.chest,0.35),5,9,6,1)}if(S.emblem){P(S.emblem,7,10,2,2)}if(!S.robe){P(bd,4,14,8,2);P(bD,10,14,2,2);P(tr,4,15,8,1)}}
+  else if(!S.robe){P(bd,4,14,8,2);P(tr,4,15,8,1)}
+  if(S.belt){P(S.belt,3,13,10,1);if(dir===0)P(NC.gold,7,13,2,1);if(S.pouch){P(NC.brn2,3,13,2,2);P(NC.brn2,11,13,2,2);P(NC.tan,3,13,1,1)}}
+  // ramiona i dłonie
+  P(bD,1,9+a,2,5);P(bd,1,9+a,1,4);P(S.glove||sk,1,14+a,2,1);P(bD,13,9-a,2,5);P(bd,13,9-a,1,4);P(S.glove||sk,13,14-a,2,1);
+  if(S.pauldron){P(mtD,0,7,4,3);P(mt,0,7,4,2);P(mtL,1,7,2,1);P(mtD,12,7,4,3);P(mt,12,7,4,2);P(mtL,13,7,2,1)}
+  if(S.cape&&dir===1){P(S.cape,3,8,10,11);P(shadeHex(S.cape,0.25),3,8,2,10);P(shadeHex(S.cape,-0.3),7,10,1,8);P(shadeHex(S.cape,-0.3),10,10,1,8);P(shadeHex(S.cape,-0.35),3,18,10,1)}
+  // szyja i głowa
+  P(skD,6,7,4,1);P(sk,4,1,8,6);P(skD,11,1,1,6);P(skD,4,6,8,1);
+  if(hood){P(hood,3,0,10,8);P(hoodL,4,0,6,1);P(hoodD,11,1,2,7);P(hood,6,-1,4,1);if(dir===0){P('#100810',5,2,6,5);P(S.eyes,6,4,1,1);P(S.eyes,9,4,1,1);P(hoodD,3,7,10,1)}else{P(hoodD,5,3,6,4)}}
+  else if(dir===0){P(NC.blk,6,4,1,1);P(NC.blk,9,4,1,1);P(skD,7,5,2,1);if(S.beard)P(S.beard,5,6,6,2)}
+  else P(S.hair||skD,4,1,8,6);
+  if(S.helm&&!hood){P(mtD,3,0,10,4);P(mt,3,0,10,3);P(mtL,4,0,4,1);P(mtL,4,1,1,1);P(mtD,3,3,10,1);if(dir===0){P(mt,7,3,2,2);if(S.visor){P(NC.blk,5,2,2,1);P(NC.blk,9,2,2,1)}P(mtD,3,4,1,2);P(mtD,12,4,1,2)}else P(mt,4,3,8,3);if(S.plume){P(S.plume,6,-2,4,2);P(shadeHex(S.plume,0.4),7,-2,2,1)}}
+  if(S.mitre){P(S.mitre,5,-4,6,5);P(shadeHex(S.mitre,-0.3),9,-4,2,5);P(tr,7,-4,2,5);P(tr,5,0,6,1)}
+  // broń i tarcza
+  if(S.weapon==='spear'){P(NC.brn,15,-2,1,21);P(NC.brn2,15,-2,1,10);P(mtD,14,-3,3,1);P('#bcbcbc',15,-5,1,3);P('#fcfcfc',15,-5,1,1)}
+  if(S.weapon==='lantern'&&dir===0){P(NC.dk,14,13,1,1);P(NC.dk,13,14,4,1);P(NC.gold,13,15,4,3);P('#fcfcfc',14,16,2,1);P(NC.dk,13,18,4,1)}
+  if(S.weapon==='staff'){P(NC.brn,15,-3,1,23);P(NC.gold,14,-6,3,3);P('#fcfcfc',15,-5,1,1)}
+  if(S.weapon==='dagger'&&dir===0){P('#bcbcbc',14,11-a,1,3);P('#fcfcfc',14,11-a,1,1)}
+  if(S.shield&&dir===0){P(mtD,0,9+a,4,6);P(S.shield,0,9+a,3,5);P(shadeHex(S.shield,0.35),0,9+a,1,4);P(S.emblem||NC.gold,1,11+a,1,2)}
+  if(S.shield&&dir===1){P(mtD,12,9,4,6);P(S.shield,12,9,3,5)}
  }
  return outline(c);
 }
@@ -48,22 +71,22 @@ function paintDogS(S,dir,fr){
 }
 function paintEyeS(){const c=mkC(11,15),x=c.getContext('2d'),P=(col,X,Y,W,H)=>px(x,col,X,Y,W,H);P(NC.g1,2,6,7,8);P(NC.g2,2,6,2,8);P(NC.dk,7,6,2,8);P(NC.g2,1,5,9,2);P(NC.dk,1,13,9,2);disc(x,5,3,3,NC.dk);disc(x,5,3,2,NC.wh);return outline(c)}
 const SPEC={
- guard:{body:NC.blu,legs:NC.g1,boots:NC.brn3,helm:NC.g3,belt:NC.brn,weapon:'spear',cape:NC.bluD},
- lamp:{body:NC.brn2,legs:NC.g1,boots:NC.brn3,helm:NC.g2,belt:NC.brn3,weapon:'lantern'},
- captain:{body:NC.red,legs:NC.dk,boots:NC.blk,helm:NC.tan,plume:NC.redL,belt:NC.blk,weapon:'spear',cape:NC.brn,trim:NC.gold},
- boss:{body:NC.wh,bodyD:NC.g3,legs:NC.wh,boots:NC.brn3,mitre:NC.wh,trim:NC.yel,robe:1,weapon:'staff',cape:NC.red},
+ guard:{body:NC.blu,legs:'#7c7c7c',boots:NC.brn3,helm:'#bcbcbc',visor:1,pauldron:1,chest:'#0000bc',emblem:NC.gold,belt:NC.brn,weapon:'spear',shield:NC.blu,cape:NC.bluD,trim:NC.gold,glove:'#7c7c7c'},
+ lamp:{body:NC.brn2,legs:NC.brn3,boots:NC.blk,helm:'#7c7c7c',belt:NC.brn3,weapon:'lantern',trim:NC.tan,beard:NC.brn,pouch:1,glove:NC.brn},
+ captain:{body:NC.red,legs:'#7c7c7c',boots:NC.blk,helm:NC.tan,visor:1,plume:NC.redL,pauldron:1,chest:NC.brn,emblem:NC.gold,belt:NC.blk,weapon:'spear',shield:NC.red,cape:NC.brn,trim:NC.gold,glove:NC.tan},
+ boss:{body:NC.wh,bodyD:'#bcbcbc',legs:NC.wh,boots:NC.brn3,mitre:NC.wh,trim:NC.yel,robe:1,weapon:'staff',cape:NC.red,chest:NC.gold,emblem:NC.redL,pauldron:1,helm:NC.gold},
  dog:{body:NC.brn2,collar:NC.redL},
 };
-function heroSpec(col){return{body:shadeHex(col,-0.45),legs:NC.g1,boots:NC.brn3,hood:shadeHex(col,-0.15),eyes:NC.wh,belt:NC.brn,cape:shadeHex(col,-0.55)}}
+function heroSpec(col){return{body:shadeHex(col,-0.3),legs:'#503000',boots:NC.blk,hood:shadeHex(col,-0.1),eyes:NC.wh,belt:NC.brn,cape:shadeHex(col,-0.55),pouch:1,weapon:'dagger',glove:NC.brn,trim:shadeHex(col,0.2)}}
 const SPR={};
 function scaleC(c,k){const o=mkC(Math.round(c.width*k),Math.round(c.height*k)),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,o.width,o.height);return o}
 function buildCharSprites(key,spec,dog,k){
  const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=dog?paintDogS:paintHumanS;
- for(let f=0;f<4;f++){let d=fn(spec,0,f),u=fn(spec,1,f),r=fn(spec,2,f);if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
- set.ko=rotC(set.r[0]);set.sil=silC(set.d[0],'#58f898');{const c=silC(set.d[0],'#58f898'),x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height);for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if((i+y)&1)id.data[(y*c.width+i)*4+3]=0;x.putImageData(id,0,0);set.silS=c}set.white=silC(set.d[0],'#fcfcfc');
+ for(let f=0;f<4;f++){let d=quantC(fn(spec,0,f)),u=quantC(fn(spec,1,f)),r=quantC(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
+ set.ko=rotC(set.r[0]);set.sil=silC(set.d[0],'#58f898');set.shd={};for(const k of ['d','u','r','l'])set.shd[k]=set[k].map(c=>silC(c,'#000000'));{const c=silC(set.d[0],'#58f898'),x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height);for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if((i+y)&1)id.data[(y*c.width+i)*4+3]=0;x.putImageData(id,0,0);set.silS=c}set.white=silC(set.d[0],'#fcfcfc');
  SPR[key]=set;return set;
 }
-// ---------- ogień, łupy, skrzynie
+// ---------- fire, loot, chests
 const FIRE=[],COIN=[],GEM={},SPARK=[];let CHEST=null,PURSE=null,HEART=null,HEARTE=null;
 function buildFire(){for(let f=0;f<4;f++){SEED=7+f*13;const c=mkC(5,8),x=c.getContext('2d');const sh=[[2,0],[1,1],[1,2],[0,3],[0,4],[0,5],[0,6],[1,7]];
  for(let y=0;y<8;y++){const w=[1,1,3,3,5,5,5,3][y],o=Math.round((srnd()-0.5)*(y<4?1.6:0.6));const X=Math.max(0,Math.min(5-w,((5-w)>>1)+o));for(let i=0;i<w;i++){const e=Math.abs(i-(w-1)/2)/Math.max(1,(w-1)/2);px(x,y<2?NC.redL:e>0.7?NC.redL:e>0.3||y<4?NC.org:NC.gold,X+i,y)}}if(srnd()<0.5)px(x,NC.wh,2,5);FIRE.push(c)}}
@@ -80,7 +103,7 @@ function buildMisc(){CHEST=[paintChestS(false),paintChestS(true)];
  {const c=mkC(5,6),x=c.getContext('2d');px(x,NC.brn2,0,2,5,4);px(x,NC.tan,0,2,2,3);px(x,NC.brn3,1,0,3,2);px(x,NC.gold,2,1,1,1);PURSE=outline(c)}
  const hp=(col)=>{const c=mkC(7,6),x=c.getContext('2d');px(x,col,0,1,3,2);px(x,col,4,1,3,2);px(x,col,1,0,2,1);px(x,col,4,0,2,1);px(x,col,1,3,5,1);px(x,col,2,4,3,1);px(x,col,3,5,1,1);px(x,col===NC.redL?NC.wh:col,1,1,1,1);return outline(c)};HEART=hp(NC.redL);HEARTE=hp(NC.dk);
 }
-// ---------- zwierzęta (tło)
+// ---------- critters (background life)
 const CRIT={};
 function buildCritters(){
  const one=(w,h,f)=>{const c=mkC(w,h),x=c.getContext('2d');f((col,X,Y,W,H)=>px(x,col,X,Y,W,H));return outline(c)};
@@ -89,17 +112,22 @@ function buildCritters(){
  CRIT.catS=one(7,7,P=>{P(NC.org,1,3,4,4);P(NC.tan,2,4,2,3);P(NC.org,1,0,4,3);P(NC.org,1,0,1,1);P(NC.org,4,0,1,1);P(NC.mint,2,1,1,1);P(NC.mint,4,1,1,1);P(NC.org,5,5,2,1)});
  CRIT.bird=[one(5,3,P=>{P(NC.dk,0,0,2,1);P(NC.dk,3,0,2,1);P(NC.dk,2,1,1,2)}),one(5,3,P=>{P(NC.dk,0,2,2,1);P(NC.dk,3,2,2,1);P(NC.dk,1,1,3,1)})];
  CRIT.bat=[one(7,3,P=>{P(NC.purD,0,0,3,1);P(NC.purD,4,0,3,1);P(NC.dk,3,0,1,2);P(NC.redL,3,1,1,1)}),one(7,3,P=>{P(NC.purD,0,2,3,1);P(NC.purD,4,2,3,1);P(NC.purD,1,1,5,1);P(NC.dk,3,0,1,2)})];
+ CRIT.sheep=[0,1].map(f=>one(11,8,P=>{P('#fcfcfc',1,1,8,5);P('#bcbcbc',1,5,8,1);P('#f8f8f8',2,0,6,1);P('#bcbcbc',3,2,1,1);P('#bcbcbc',6,3,1,1);P('#242424',8,1,3,3);P('#fcfcfc',8,0,2,1);P('#000',9,2,1,1);P('#242424',2+f,6,1,2);P('#242424',7-f,6,1,2);P('#242424',4-f,6,1,2);P('#242424',5+f,6,1,2)}));
+ CRIT.sheepEat=one(11,8,P=>{P('#fcfcfc',1,1,8,5);P('#bcbcbc',1,5,8,1);P('#242424',8,3,3,3);P('#242424',2,6,1,2);P('#242424',7,6,1,2)});
+ CRIT.shorn=[0,1].map(f=>one(11,8,P=>{P('#f8b8f8',2,2,6,3);P('#f878f8',2,4,6,1);P('#242424',8,1,3,3);P('#000',9,2,1,1);P('#242424',2+f,5,1,3);P('#242424',7-f,5,1,3)}));
+ CRIT.pig=[0,1].map(f=>one(10,7,P=>{P('#f8b8f8',1,1,7,4);P('#f878f8',1,4,7,1);P('#f8b8f8',7,1,3,3);P('#f878f8',9,2,1,1);P('#000',8,1,1,1);P('#f878f8',0,1,1,1);P('#f878f8',2+f,5,1,2);P('#f878f8',6-f,5,1,2)}));
+ CRIT.crow=[one(6,5,P=>{P('#242424',1,1,4,3);P('#545454',2,1,2,1);P('#000',4,0,2,2);P('#f8b800',5,1,1,1);P('#000',2,4,1,1);P('#000',3,4,1,1)}),one(6,5,P=>{P('#242424',1,2,4,2);P('#000',3,3,2,1);P('#f8b800',5,3,1,1);P('#000',2,4,1,1);P('#000',3,4,1,1)})];
  CRIT.frog=[one(5,3,P=>{P(NC.grn,0,1,5,2);P(NC.grnL,1,1,3,1);P(NC.blk,1,0,1,1);P(NC.blk,3,0,1,1)}),one(5,4,P=>{P(NC.grn,0,0,5,2);P(NC.grnL,1,0,3,1);P(NC.grn,0,2,1,2);P(NC.grn,4,2,1,2)})];
 }
-// ---------- kafle 16x16 (1 kafel = 32 jednostki świata)
-function tileGrass(x,ox,oy,v){for(let y=0;y<16;y++)for(let i=0;i<16;i++){const r=srnd();px(x,r<0.07?'#007800':r<0.985?'#00a800':'#58d854',ox+i,oy+y)}for(let k=0;k<3;k++){const X=ox+(srnd()*14|0),Y=oy+(srnd()*14|0);px(x,'#58d854',X,Y,1,1);px(x,'#58d854',X+2,Y,1,1);px(x,'#006800',X+1,Y+1,1,1)}if(v<0.07){const X=ox+3+(srnd()*10|0),Y=oy+3+(srnd()*10|0),c=[NC.yel,NC.pink,NC.wh,NC.cyan][srnd()*4|0];px(x,c,X,Y,1,1);px(x,c,X-1,Y+1,3,1);px(x,c,X,Y+2,1,1)}}
-function tileDirt(x,ox,oy){for(let y=0;y<16;y++)for(let i=0;i<16;i++){const r=srnd();px(x,r<0.15?'#881400':r<0.9?'#ac7c00':'#e45c10',ox+i,oy+y)}for(let k=0;k<2;k++)px(x,NC.g2,ox+(srnd()*15|0),oy+(srnd()*15|0),1,1)}
-function tileWood(x,ox,oy){for(let p=0;p<4;p++){const y0=oy+p*4;px(x,'#ac7c00',ox,y0,16,4);px(x,'#503000',ox,y0+3,16,1);const cut=ox+((p*7+(srnd()*6|0))%14)+1;px(x,'#503000',cut,y0,1,3);if(srnd()<0.5)px(x,'#881400',ox+(srnd()*12|0),y0+1,2,1)}}
-function tileSlab(x,ox,oy,dark){const b='#7c7c7c';px(x,b,ox,oy,16,16);px(x,dark?'#6844fc':'#bcbcbc',ox,oy,16,1);px(x,dark?'#6844fc':'#bcbcbc',ox,oy,1,16);px(x,'#000000',ox,oy+15,16,1);px(x,'#000000',ox+15,oy,1,16);if(srnd()<0.2){let X=ox+3+(srnd()*8|0),Y=oy+3;for(let k=0;k<5;k++){px(x,'#000000',X,Y);X+=srnd()<0.5?1:0;Y++}}}
+// ---------- 16x16 tiles (1 tile = 32 world units)
+function tileGrass(x,ox,oy,v){px(x,'#00a800',ox,oy,16,16);for(let k=0;k<3;k++){const X=ox+(srnd()*15|0),Y=oy+(srnd()*15|0);px(x,'#007800',X,Y,2,1)}if(false)for(let k=0;k<3;k++){const X=ox+(srnd()*14|0),Y=oy+(srnd()*14|0);px(x,'#58d854',X,Y,1,1);px(x,'#58d854',X+2,Y,1,1);px(x,'#006800',X+1,Y+1,1,1)}if(v<0.07){const X=ox+3+(srnd()*10|0),Y=oy+3+(srnd()*10|0),c=[NC.yel,NC.pink,NC.wh,NC.cyan][srnd()*4|0];px(x,c,X,Y,1,1);px(x,c,X-1,Y+1,3,1);px(x,c,X,Y+2,1,1)}}
+function tileDirt(x,ox,oy){px(x,'#ac7c00',ox,oy,16,16);for(let k=0;k<4;k++)px(x,'#881400',ox+(srnd()*15|0),oy+(srnd()*15|0),2,1)}
+function tileWood(x,ox,oy){for(let p=0;p<2;p++){const y0=oy+p*8;px(x,'#ac7c00',ox,y0,16,8);px(x,'#881400',ox,y0+7,16,1);const cut=ox+((p*9+(srnd()*6|0))%14)+1;px(x,'#881400',cut,y0,1,7);if(srnd()<0.4)px(x,'#881400',ox+(srnd()*10|0),y0+3,3,1)}}
+function tileSlab(x,ox,oy,dark){const b='#7c7c7c';px(x,b,ox,oy,16,16);px(x,'#bcbcbc',ox,oy,16,1);px(x,'#bcbcbc',ox,oy,1,16);px(x,'#545454',ox,oy+15,16,1);px(x,'#545454',ox+15,oy,1,16);if(srnd()<0.1){let X=ox+3+(srnd()*8|0),Y=oy+3;for(let k=0;k<5;k++){px(x,'#000000',X,Y);X+=srnd()<0.5?1:0;Y++}}}
 function tileStone(x,ox,oy){px(x,'#7c7c7c',ox,oy,16,16);for(let y=0;y<16;y+=4){px(x,'#000000',ox,oy+y+3,16,1);const off=(y/4)%2?4:0;for(let i=off;i<16;i+=8)px(x,'#000000',ox+i,oy+y,1,3);px(x,'#bcbcbc',ox,oy+y,16,1)}}
 function brickFace(x,X,Y,W,Hh,base,mortar){px(x,base,X,Y,W,Hh);for(let yy=0;yy<Hh;yy+=3){px(x,mortar,X,Y+yy+2,W,1);const off=(yy/3)%2?2:0;for(let xx=off;xx<W;xx+=5)px(x,mortar,X+xx,Y+yy,1,2)}px(x,shadeHex(base,0.25),X,Y,W,1)}
 function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px(x,'#000000',X+(srnd()*W|0),Y+(srnd()*H|0),1,1);px(x,shadeHex(base,0.3),X,Y,W,1);px(x,shadeHex(base,0.15),X,Y,1,H)}
-// ---------- przeszkody (pół-rozdzielczość): zwraca {c,dx,dy} w jednostkach świata
+// ---------- obstacles (half resolution): returns {c,dx,dy} in world units
 function paintObstacle(o,ti){
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
@@ -138,8 +166,8 @@ function decor(x,X,Y,ti){X>>=1;Y>>=1;const r=srnd();
  else if(ti===1){if(r<0.3){px(x,NC.crm,X,Y,2,2)}else if(r<0.6){px(x,NC.brn2,X,Y,3,1)}else if(r<0.8){px(x,NC.org,X,Y,2,1);px(x,NC.brn,X+1,Y+1,1,1)}else px(x,NC.tan,X,Y,3,1)}
  else{if(r<0.35){px(x,NC.wh,X,Y,2,2);px(x,NC.blk,X,Y,1,1)}else if(r<0.6){px(x,NC.g3,X,Y,3,1)}else px(x,NC.dk,X,Y,2,1)}
 }
-function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();
- buildCharSprites('guard',SPEC.guard);buildCharSprites('lamp',SPEC.lamp);buildCharSprites('captain',SPEC.captain);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',SPEC.boss,false,1.5);
+function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();FIRE.forEach(quantC);COIN.forEach(quantC);for(const k in GEM)quantC(GEM[k]);CHEST.forEach(quantC);quantC(PURSE);for(const k in CRIT)(Array.isArray(CRIT[k])?CRIT[k]:[CRIT[k]]).forEach(quantC);
+ buildCharSprites('guard',SPEC.guard);buildCharSprites('lamp',SPEC.lamp);buildCharSprites('captain',SPEC.captain);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',SPEC.boss,false,1.4);
  SPR.eyeBase=paintEyeS();
 }
 function heroSprites(ci,col){const k='hero'+ci;if(!SPR[k])buildCharSprites(k,heroSpec(col));return SPR[k]}

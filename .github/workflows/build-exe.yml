@@ -1,4 +1,4 @@
-name: Zbuduj grę (Windows .exe + Linux AppImage)
+name: Build game (Windows .exe + Linux AppImage)
 
 on:
   workflow_dispatch:
@@ -14,16 +14,16 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - name: Złóż grę
+      - name: Bundle the game
         run: python build.py
-      - name: Zbuduj przenośny .exe
+      - name: Build portable .exe
         working-directory: electron
         run: |
           npm install
           npm run dist
       - uses: actions/upload-artifact@v4
         with:
-          name: cien-wrozki-windows
+          name: heist-fever-windows
           path: electron/release/*.exe
 
   linux:
@@ -34,14 +34,14 @@ jobs:
         with: { python-version: '3.12' }
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - name: Złóż grę
+      - name: Bundle the game
         run: python build.py
-      - name: Zbuduj AppImage (Bazzite, SteamOS, inne Linuksy)
+      - name: Build AppImage (Bazzite, SteamOS, other Linux)
         working-directory: electron
         run: |
           npm install
           npm run dist:linux
       - uses: actions/upload-artifact@v4
         with:
-          name: cien-wrozki-linux
+          name: heist-fever-linux
           path: electron/release/*.AppImage

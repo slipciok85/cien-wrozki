@@ -1,71 +1,104 @@
-# Cień Wróżki
+<p align="center">
+  <img src=".github/assets/banner.png" alt="Heist Fever — Steal. Sneak. Stash it all before dawn." width="100%">
+</p>
 
-Skradankowy roguelite w pixel arcie w stylu NES. Odwrócona arena: strażnicy polują, a ty nie walczysz — kradniesz.
-Przemykaj w mroku, okradaj strażników z sakiewek, gaś pochodnie, buduj łańcuch łupów i wracaj do kryjówki przed świtem.
-Między nocami rozwijasz złodzieja: gadżety, przedmioty, talizmany i konstelacje. Dwanaście nocy, jeden świt.
+<p align="center">
+  <b>A stealth roguelite in 90s-RTS pixel art.</b><br>
+  The arena turned inside out: the guards hunt — you don't fight, you steal.
+</p>
 
-## Zagraj
-- **W przeglądarce:** otwórz `docs/index.html` (działa offline, jeden plik).
-- **Jako program:** zakładka *Actions* → *Zbuduj grę (Windows .exe + Linux AppImage)* → *Run workflow*. Gotowe pliki pobierzesz z artefaktów: `cien-wrozki-windows` (.exe) i `cien-wrozki-linux` (.AppImage). Workflow uruchamia się też po wypchnięciu tagu `v*`.
+<p align="center">
+  <img alt="Platforms" src="https://img.shields.io/badge/platforms-Windows%20%7C%20Linux%20%7C%20Browser-2f7a1e?style=flat-square">
+  <img alt="Bazzite ready" src="https://img.shields.io/badge/Bazzite%20%2F%20Steam%20Deck-ready-6844fc?style=flat-square">
+  <img alt="Offline" src="https://img.shields.io/badge/runs-offline-ac7c00?style=flat-square">
+  <img alt="Gamepad" src="https://img.shields.io/badge/gamepad-supported-0058f8?style=flat-square">
+</p>
 
-## Bazzite (i SteamOS / Steam Deck)
-Gra działa na Bazzite jako AppImage — nic nie instalujesz w systemie, więc pasuje do niezmiennego (atomic) systemu.
+<p align="center">
+  <img src=".github/assets/gameplay.gif" alt="Gameplay: sneaking behind a guard, a knockout, stashing loot" width="640">
+</p>
 
-**Pulpit (KDE/GNOME):**
-1. Pobierz `Cien-Wrozki-…-x86_64.AppImage` z artefaktu `cien-wrozki-linux`.
-2. Nadaj prawo uruchamiania: prawy klik → *Właściwości* → *Uprawnienia* → *Wykonywalny*, albo w terminalu `chmod +x Cien-Wrozki-*.AppImage`.
-3. Uruchom dwuklikiem. Opcjonalnie dodaj do menu aplikacji przez **Gear Lever** (dostępny w Bazzite przez Bazaar/Flathub).
+## About
 
-**Tryb gry Steam (Game Mode):**
-1. Na pulpicie otwórz Steam → *Gry* → *Dodaj grę spoza Steam* → wskaż plik AppImage.
-2. Przełącz się do trybu gry — gra startuje od razu na pełnym ekranie (wykrywa gamescope/Steam).
-3. Sterowanie padem działa od razu (układ Xbox: A — skok, X — cios, B/spust — skradanie, Start — pauza; krzyżak i A w menu). Kursor myszy chowa się podczas gry.
+Slip through the dark, pick the guards' pockets, douse the torches, build your **loot chain** and make it back to the hideout before dawn.
+Between nights you build up your thief with gadgets, items, charms and constellations. Twelve nights. One dawn. One Heart of Dawn to steal.
 
-Własne uruchamianie na pełnym ekranie poza trybem gry: dodaj opcję `--fullscreen` (we właściwościach skrótu w Steam: *Opcje uruchamiania*).
-
-## Najważniejsze mechaniki
-- **Skradanie:** światło i cień (klejnot widoczności), hałas kroków (żwir głośny, mech i dywany ciche), stożki wzroku, podejrzliwość i pościg.
-- **Kradzież:** sakiewki zza pleców strażników, skrzynie z zamkami, klejnoty w blasku pochodni.
-- **Łańcuch łupów:** worek (żetony) × mnożnik — wnosisz go do kryjówki; wykrycie zrywa łańcuch.
-- **Rozwój między nocami:** awanse, sklep z gadżetami (łączenie poziomów), przedmioty, talizmany (5 miejsc), konstelacje, klątwy co trzecią noc.
-- **Żywy świat:** strażnicy z życiem i dymkami (rozmowy, drzemki, potknięcia), szczury, kot, ćmy, ptaki, nietoperze, żaby.
-- **Finał:** noc 12 — ukradnij Inkwizytorowi Serce Świtu i ucieknij.
-
-## Sterowanie
-| Akcja | Klawiatura | Pad |
+| Pixie Garden | Merchant's Vault | Cathedral of Dawn |
 |---|---|---|
-| Ruch | WASD / strzałki | lewa gałka, krzyżak |
-| Skradanie | Shift (trzymaj) lub C | B / spust |
-| Skok | Spacja | A |
-| Cios | E | X |
-| Pauza | P / Esc | Start |
-| Pełny ekran · cisza · filtr NES | F · M · N | — |
+| ![Pixie Garden](.github/assets/garden.png) | ![Merchant's Vault](.github/assets/vault.png) | ![Cathedral of Dawn](.github/assets/cathedral.png) |
 
-Na ekranach dotykowych: lewa część ekranu to drążek, przyciski po prawej.
+## Features
 
-## Budowanie
-Wymagany Python 3. Po zmianach w `src/`:
+- **Stealth that reads at a glance** — a visibility gem, torchlight and real cast shadows, noisy gravel and silent moss, vision cones, suspicion and chases.
+- **Thievery** — lift purses from behind, pick chest locks, grab gems from the torchlight.
+- **Loot chain** — your sack counts as chips, every theft raises the multiplier, and the hideout pays out chips × mult. Get spotted and the chain breaks.
+- **Run building** — level-ups, a fence's shop with mergeable gadget tiers, items, charms (5 slots), constellations, and a curse every third night.
+- **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, a cat, crows, frogs and bats, wind gusts that carry leaves across the map.
+- **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows, and an original NES-style chiptune soundtrack.
+- **The finale** — on night 12, steal the Heart of Dawn from the Inquisitor and run.
+
+<p align="center"><img src=".github/assets/shop.png" alt="The Back-Alley Fence shop" width="720"></p>
+
+## Play
+
+- **Browser:** open `docs/index.html` — a single offline file.
+- **Desktop app:** *Actions* → *Build game (Windows .exe + Linux AppImage)* → *Run workflow*, then download `heist-fever-windows` (.exe) or `heist-fever-linux` (.AppImage) from the run's artifacts. Pushing a `v*` tag builds them too.
+
+### Bazzite, SteamOS and Steam Deck
+
+The game ships as an AppImage, so nothing is installed into the system — a good fit for atomic distros.
+
+1. Download `Heist-Fever-…-x86_64.AppImage` from the `heist-fever-linux` artifact.
+2. Make it executable: right-click → *Properties* → *Permissions* → *Executable*, or `chmod +x Heist-Fever-*.AppImage`.
+3. Run it. To add it to your app menu, use **Gear Lever** (Bazaar / Flathub).
+4. For **Game Mode**: in Steam on the desktop choose *Games* → *Add a Non-Steam Game* → pick the AppImage. In Game Mode it starts fullscreen and the gamepad works out of the box.
+
+Add `--fullscreen` to the launch options to force fullscreen outside Game Mode.
+
+## Controls
+
+| Action | Keyboard | Gamepad |
+|---|---|---|
+| Move | WASD / arrows | left stick, D-pad |
+| Sneak | Shift (hold) or C | B / trigger |
+| Dodge | Space | A |
+| Hit | E | X |
+| Pause | P / Esc | Start |
+| Fullscreen · mute · classic NES lighting | F · M · N | — |
+
+On touch screens the left half of the screen is a joystick, with buttons on the right.
+
+## Building
+
+Python 3 is required. After changing anything in `src/`:
+
 ```
 python build.py
 ```
-Powstają `docs/index.html` i `electron/index.html`.
 
-Lokalnie jako program (wymagany Node.js 18+):
+This writes `docs/index.html` and `electron/index.html`.
+
+To run or package the desktop app locally (Node.js 18+):
+
 ```
 cd electron
 npm install
-npm start        # okno gry
-npm run dist        # przenośny .exe w electron/release/
-npm run dist:linux  # AppImage w electron/release/ (budować na Linuksie)
+npm start            # play in a window
+npm run dist         # portable .exe in electron/release/
+npm run dist:linux   # AppImage in electron/release/ (build on Linux)
 ```
 
-## Struktura
-| Plik | Zawartość |
+## Project layout
+
+| Path | Contents |
 |---|---|
-| `src/data.js` | balans i zawartość: postacie, gadżety, przedmioty, talizmany, konstelacje, klątwy |
-| `src/gfx_*.js` | proceduralny pixel art: sprite'y, kafle, ikony |
-| `src/audio.js` | chiptune w stylu NES: sekwencer, utwory, efekty |
-| `src/render.js` | renderowanie w rozdzielczości konsolowej, paleta NES, światło |
-| `src/game.js` | logika: poziomy, AI strażników, gadżety, zwierzęta |
-| `src/ui.js` | menu, sklep, przepływ gry |
-| `tools/mkfont.py` | generator pikselowego fontu z polskimi znakami (fontTools) |
+| `src/data.js` | balance and content: thieves, gadgets, items, charms, constellations, curses |
+| `src/gfx_*.js` | procedural pixel art: characters, critters, tiles, obstacles, icons |
+| `src/audio.js` | NES-style chiptune: sequencer, songs, sound effects |
+| `src/render.js` | console-resolution renderer, NES palette, colored lighting, HUD |
+| `src/game.js` | game logic: level generation, guard AI, gadgets, wind, critters |
+| `src/ui.js` | menus, shop and game flow |
+| `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
+| `electron/` | desktop wrapper for Windows and Linux |
+
+<p align="center"><img src=".github/assets/icon.png" alt="" width="96"></p>

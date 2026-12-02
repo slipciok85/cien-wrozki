@@ -1,4 +1,4 @@
-// ================= AUDIO: chiptune w stylu NES (2x pulse, triangle, noise)
+// ================= AUDIO: NES-style chiptune (2x pulse, triangle, noise)
 const AU={ctx:null,master:null,mus:null,sfx:null,waves:{},noise:null,noise2:null,song:null,songName:'',nextT:0,step:0,timer:null,active:[],musicOn:true,sfxOn:true};
 try{const s=JSON.parse(localStorage.getItem('cw2-audio')||'{}');if(s.m===false)AU.musicOn=false;if(s.s===false)AU.sfxOn=false}catch(e){}
 function auSave(){try{localStorage.setItem('cw2-audio',JSON.stringify({m:AU.musicOn,s:AU.sfxOn}))}catch(e){}}
@@ -7,14 +7,14 @@ function auInit(){
  try{AU.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
  const c=AU.ctx;
  AU.master=c.createGain();AU.master.gain.value=0.55;
- // lekki filtr imitujący wyjście konsoli
+ // light filtering, like a console output stage
  const hp=c.createBiquadFilter();hp.type='highpass';hp.frequency.value=40;
  const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=9000;
  AU.master.connect(hp);hp.connect(lp);lp.connect(c.destination);
  AU.mus=c.createGain();AU.mus.gain.value=AU.musicOn?0.34:0;AU.mus.connect(AU.master);
  AU.sfx=c.createGain();AU.sfx.gain.value=AU.sfxOn?0.5:0;AU.sfx.connect(AU.master);
  for(const d of [0.125,0.25,0.5]){const n=48,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++){re[k]=(2/(k*Math.PI))*Math.sin(k*Math.PI*d)}AU.waves['p'+Math.round(d*100)]=c.createPeriodicWave(re,im)}
- // trójkąt NES (schodkowy, 16 poziomów)
+ // NES triangle (stepped, 16 levels)
  {const n=32,re=new Float32Array(n),im=new Float32Array(n);const N=256,smp=[];for(let i=0;i<N;i++){const ph=i/N;let v=ph<0.5?ph*4-1:3-ph*4;v=Math.round(v*7.5)/7.5;smp.push(v)}for(let k=1;k<n;k++){let a=0,b=0;for(let i=0;i<N;i++){a+=smp[i]*Math.cos(2*Math.PI*k*i/N);b+=smp[i]*Math.sin(2*Math.PI*k*i/N)}re[k]=a*2/N;im[k]=b*2/N}AU.waves.tri=c.createPeriodicWave(re,im)}
  const mk=(hold)=>{const len=c.sampleRate;const b=c.createBuffer(1,len,c.sampleRate);const d=b.getChannelData(0);let v=0;for(let i=0;i<len;i++){if(i%hold===0)v=Math.random()*2-1;d[i]=v}return b};
  AU.noise=mk(1);AU.noise2=mk(14);
@@ -24,7 +24,7 @@ function auToggleMusic(){AU.musicOn=!AU.musicOn;if(AU.mus)AU.mus.gain.value=AU.m
 function auToggleSfx(){AU.sfxOn=!AU.sfxOn;if(AU.sfx)AU.sfx.gain.value=AU.sfxOn?0.5:0;auSave()}
 const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
 function nf(s){const m=/^([A-G][#b]?)(\d)$/.exec(s);if(!m)return 0;const n=NOTE[m[1]]+(+m[2]+1)*12;return 440*Math.pow(2,(n-69)/12)}
-// --- odtwarzanie pojedynczych nut (wspólne dla muzyki i efektów)
+// --- single note playback (shared by music and sound effects)
 function tone(dest,wave,f,t,d,v,o){
  const c=AU.ctx;if(!c)return;o=o||{};
  const osc=c.createOscillator(),g=c.createGain();
@@ -45,7 +45,7 @@ function noiseHit(dest,t,d,v,o){
  s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);s.__end=t+d+0.05;
  if(dest===AU.mus)AU.active.push(s);
 }
-// --- sekwencer
+// --- sequencer
 function barTok(s){return s.trim().split(/\s+/)}
 function arpBar(ch,steps){const o=[];for(let i=0;i<(steps||16);i++)o.push(ch[i%ch.length]);return o.join(' ')}
 function parseTrack(bars){const tk=bars.flatMap(barTok);const ev=[];for(let i=0;i<tk.length;i++){const t=tk[i];if(t==='.'||t==='-')continue;let l=1;while(i+l<tk.length&&tk[i+l]==='-')l++;ev.push({s:i,l,n:t})}return{ev,len:tk.length}}
@@ -95,7 +95,7 @@ function auTick(){
   AU.nextT+=sd;AU.step++;
  }
 }
-// --- efekty dźwiękowe (NES)
+// --- sound effects (NES style)
 const SFX={};
 function sfxT(){return AU.ctx?AU.ctx.currentTime:0}
 const S=(f)=>(...a)=>{if(!AU.ctx||!AU.sfxOn)return;try{f(sfxT(),...a)}catch(e){}};

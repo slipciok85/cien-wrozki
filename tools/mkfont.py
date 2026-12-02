@@ -1,11 +1,11 @@
-# Generuje pikselowy font TTF (5px szerokości, wersaliki 7px, z polskimi znakami).
+# Generates a pixel TTF font (5 px wide, 7 px caps, with Polish diacritics).
 import base64, sys
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-U = 128  # jednostek na piksel; unitsPerEm=1024 -> przy 8px jeden piksel = 1px
+U = 128  # units per pixel; unitsPerEm=1024 -> at 8px one font pixel = 1px
 
-# Wiersze od 6 (góra wersalików) do -2 (dół ogonków), 9 wierszy. Krótsze listy dopełniane pustymi.
+# Rows from 6 (top of caps) to -2 (bottom of descenders), 9 rows. Shorter lists are padded.
 G = {}
 def g(ch, *rows):
     G[ch] = list(rows) + ['.....'] * (9 - len(rows))
@@ -112,7 +112,7 @@ g('★','..#..','..#..','#####','.###.','.#.#.','#...#','.....')
 g('▲','..#..','.###.','#####','.....','.....','.....','.....')
 g('▼','#####','.###.','..#..','.....','.....','.....','.....')
 
-# Polskie znaki: litera bazowa + akcent nad (2 wiersze) / ogonek pod
+# Diacritics: base letter + accent above (2 rows) / ogonek below
 EXTRA = {}  # ch -> (base, accent rows over, ogonek)
 def acc(ch, base, kind):
     rows = G[base][:]
@@ -134,7 +134,7 @@ for base, up, kind in [('A','Ą','ogonek'),('E','Ę','ogonek'),('a','ą','ogonek
 for base, up in [('C','Ć'),('N','Ń'),('O','Ó'),('S','Ś'),('Z','Ź')]:
     acc(up, base, 'acute')
 acc('Ż','Z','dot')
-# małe z akcentem: akcent na wierszach 6-5 (puste dla liter o wysokości x)
+# lowercase with accent: accent on rows 6-5 (empty for x-height letters)
 def lacc(ch, base, kind):
     rows = G[base][:]
     w = len(rows[0])

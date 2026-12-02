@@ -1,5 +1,5 @@
-# Składa grę w jeden plik HTML (offline: font, grafika i muzyka są wbudowane).
-# Wynik: docs/index.html (GitHub Pages) oraz electron/index.html (wersja .exe).
+# Bundles the game into a single HTML file (offline: font, graphics and music are embedded).
+# Output: docs/index.html (GitHub Pages) and electron/index.html (desktop build).
 import os, shutil
 d = os.path.dirname(os.path.abspath(__file__))
 src = lambda f: open(os.path.join(d, 'src', f), encoding='utf-8').read()
@@ -10,4 +10,4 @@ html = src('template.html').replace('__CSS__', css).replace('__JS__', js)
 for out in ['docs', 'electron']:
     os.makedirs(os.path.join(d, out), exist_ok=True)
     open(os.path.join(d, out, 'index.html'), 'w', encoding='utf-8').write(html)
-print('Zbudowano:', len(html), 'bajtów')
+print('Built:', len(html), 'bytes')

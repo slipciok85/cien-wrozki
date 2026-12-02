@@ -1,4 +1,4 @@
-// ================= GFX: proceduralny pixel art (styl 3/4, inspirowany grami RTS z lat 90.)
+// ================= GFX: procedural pixel art (3/4 view, inspired by 90s RTS games)
 const mkC=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,w|0);c.height=Math.max(1,h|0);return c};
 const hexRGB=h=>{h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return[(n>>16)&255,(n>>8)&255,n&255]};
 const shadeHex=(h,f)=>{const[r,g,b]=hexRGB(h);const k=v=>Math.max(0,Math.min(255,Math.round(f>0?v+(255-v)*f:v*(1+f))));return '#'+[k(r),k(g),k(b)].map(v=>v.toString(16).padStart(2,'0')).join('')};

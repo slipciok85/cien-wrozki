@@ -1,4 +1,4 @@
-// ================= STAN
+// ================= STATE
 let mode='menu',G=null,N=null,P=null,tipsSeen={},TR=null;
 const cam={x:0,y:0,fx:0,fy:0};
 const st=k=>(G.stats[k]||0)+((G.setB&&G.setB[k])||0);
@@ -32,7 +32,7 @@ function makeG(ci){
 }
 function recalcSet(){G.setB={};const c={};for(const g of G.gadgets){const k=GD[g.id].cls;c[k]=(c[k]||0)+1}for(const k in c){const lv=c[k]>=4?1:c[k]>=2?0:-1;if(lv>=0)for(const s in SETB[k][lv])G.setB[s]=(G.setB[s]||0)+SETB[k][lv][s]}G.setC=c}
 
-// ================= geometria
+// ================= geometry
 function segRect(x1,y1,x2,y2,o){
  if(Math.max(x1,x2)<o.x||Math.min(x1,x2)>o.x+o.w||Math.max(y1,y2)<o.y||Math.min(y1,y2)>o.y+o.h)return -1;
  const dx=x2-x1,dy=y2-y1;let t0=0,t1=1,p,q,t;
@@ -47,7 +47,7 @@ function ptBlocked(x,y,m){if(x<BW+m||y<BW+m||x>W-BW-m||y>H-BW-m)return true;for(
 function rectOv(a,b,m){return a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y}
 function collide(e){const r=e.r;for(const o of N.obs){const cx=clamp(e.x,o.x,o.x+o.w),cy=clamp(e.y,o.y,o.y+o.h);const dx=e.x-cx,dy=e.y-cy,d2=dx*dx+dy*dy;if(d2<r*r){if(d2>1e-4){const d=Math.sqrt(d2);e.x=cx+dx/d*r;e.y=cy+dy/d*r}else{const l=e.x-o.x,rr=o.x+o.w-e.x,t=e.y-o.y,b=o.y+o.h-e.y,m=Math.min(l,rr,t,b);if(m===l)e.x=o.x-r;else if(m===rr)e.x=o.x+o.w+r;else if(m===t)e.y=o.y-r;else e.y=o.y+o.h+r}}}e.x=clamp(e.x,BW+r,W-BW-r);e.y=clamp(e.y,BW+r,H-BW-r)}
 
-// ================= ścieżki
+// ================= pathfinding
 const NB=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
 const cellAt=(x,y)=>clamp(Math.floor(y/CELL),0,GH-1)*GW+clamp(Math.floor(x/CELL),0,GW-1);
 function nearFree(c){if(!N.grid[c])return c;const cx=c%GW,cy=(c/GW)|0;for(let r=1;r<6;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const i=ny*GW+nx;if(!N.grid[i])return i}return -1}
@@ -70,12 +70,12 @@ function findPath(sx,sy,tx,ty){
 }
 function randomFreePoint(near,maxD){for(let i=0;i<40;i++){const c=pick(N.free);const x=(c%GW)*CELL+CELL/2+rnd(-8,8),y=((c/GW)|0)*CELL+CELL/2+rnd(-8,8);if(!near||D(x,y,near.x,near.y)<maxD)return{x,y}}return near?{x:near.x,y:near.y}:{x:W/2,y:H/2}}
 
-// ================= generowanie nocy
+// ================= night generation
 function mkGuard(type,x,y){const t=GT[type];return{type,x,y,r:t.r,fov:t.fov,range:t.range,sp:t.sp||0,sc:t.sc||0,smell:t.smell||0,lantern:t.lantern||0,shout:t.shout||220,purse:t.purse?Math.round(t.purse*(6+G.wave*1.6)):0,dir:R()*TAU,wantDir:0,state:'patrol',sus:0,path:null,wait:rnd(0,1.5),ko:0,sleep:0,hitCd:0,seenT:9,lastSeen:{x,y},pick:0,pickCd:0,repT:0,iconT:0,icon:'',stun:0,baseDir:R()*TAU,lookBase:0,ph:R()*10,boss:type==='boss',stuck:0,searchT:0,susT:0,inv:{x,y},lure:null,found:false,coolT:0,anim:0,mv:false,px:x,py:y,maxHp:{guard:3,dog:2,lamp:3,eye:0,captain:5,boss:10}[type],hp:{guard:3,dog:2,lamp:3,eye:0,captain:5,boss:10}[type],doze:0,trip:0,spin:0,flash:0,sayT:rnd(4,14),down:false,chat:null}}
 function waveGuards(w){const L=[];const n=Math.min(13,3+Math.floor(w*0.85))+(G.f.extraGuard||0);const dogP=curse('dogs')?0.5:0.2;for(let i=0;i<n;i++){let t='guard';const r=R();if((w>=2||curse('dogs'))&&r<dogP)t='dog';else if(w>=3&&r<dogP+0.25)t='lamp';L.push(t)}if(w>=5)L.push('eye');if(w>=8)L.push('eye');if(w>=6)L.push('captain');if(w>=10)L.push('captain');if(w===12)L.push('boss');return L}
 function genNight(){
  const w=G.wave,ti=w<=4?0:w<=8?1:2,th=THEMES[ti];
- N={th,ti,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4};
+ N={th,ti,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
  N.curse=G.curses[w]||null;
  N.dur=w===12?130:Math.round((Math.min(42+w*3,72)+5*ic('hourglass'))*(curse('short')?0.75:1));
  const HC=[[44,44],[W-154,44],[44,H-154],[W-154,H-154]];const hc=pick(HC);N.hide={x:hc[0],y:hc[1],w:110,h:110};
@@ -90,14 +90,14 @@ function genNight(){
  }
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1}
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs)o.spr=paintObstacle(o,ti);
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);quantC(o.spr.c)}
  const tor=[];
  for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}
  for(let y=rnd(200,300);y<H-140;y+=rnd(260,380)){tor.push({x:BW+8,y});tor.push({x:W-BW-8,y:y+rnd(-40,40)})}
  for(const p of tor.sort(()=>R()-.5)){if(N.torches.length>=13)break;if(D(p.x,p.y,hcx,hcy)<230)continue;if(N.torches.some(q=>D(p.x,p.y,q.x,q.y)<170))continue;N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(175,235),out:0,ph:R()*10,wall:!!p.wall})}
  const nb=[13,6,7][ti]+ri(0,3);tries=0;
- while(N.bushes.length<nb&&tries++<400){const b={x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=paintBush(b,ti);b.sway=R()*6;N.bushes.push(b)}
+ while(N.bushes.length<nb&&tries++<400){const b={x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
  for(let i=0,n=ri(3,6);i<n;i++)N.patches.push({k:'gravel',x:rnd(120,W-120)|0,y:rnd(120,H-120)|0,r:rnd(55,95)|0});
  for(let i=0,n=ri(2,3);i<n;i++){const w2=rnd(120,240)|0,h2=rnd(70,130)|0;N.patches.push({k:'carpet',x:rnd(100,W-100-w2)|0,y:rnd(100,H-100-h2)|0,w:w2,h:h2})}
  N.grid=new Uint8Array(GW*GH);
@@ -114,6 +114,9 @@ function genNight(){
  for(let i=0;i<18;i++)spawnCoin();
  for(let i=0;i<ri(3,5);i++){const p=randomFreePoint(null);N.crit.push({k:'rat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,3),vx:0,anim:0,r:3,sayT:rnd(5,20)})}
  if(ti<2){const p=randomFreePoint(null);N.crit.push({k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:2,vx:0,anim:0,r:5,sit:0,follow:0,sayT:rnd(6,15)})}
+ for(let i=0;i<340;i++){const x=rnd(BW+10,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(!ptBlocked(x,y,10))N.tufts.push({x,y,h:ri(2,4),ph:R()*6})}
+ const pet=ti===0?'sheep':ti===1?'pig':null;if(pet)for(let i=0;i<ri(2,3);i++){const p=randomFreePoint(null);N.crit.push({k:pet,x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,3),vx:0,anim:0,r:7,eat:0,sayT:rnd(6,20),shorn:0,run:0})}
+ for(let i=0;i<(ti===2?4:ti===0?2:0);i++){const p=randomFreePoint(null);N.crit.push({k:'crow',x:p.x,y:p.y,r:3,peck:0,sayT:rnd(8,20)})}
  if(ti===0)for(let i=0;i<3;i++){const p=randomFreePoint(null);N.crit.push({k:'frog',x:p.x,y:p.y,wait:rnd(1,4),hop:0,hx:0,hy:0,r:3,sayT:rnd(8,25)})}
  if(ic('eclipse'))for(const t of N.torches)t.out=12;
  const pool=OBJ.filter(o=>!o.need||G.gadgets.some(g=>g.id===o.need));
@@ -125,14 +128,35 @@ function genNight(){
 }
 function spawnCoin(){const c=pick(N.free);if(c===undefined)return;const silver=hasT('moon')&&(++N.coinN%8===0);N.loot.push({k:silver?'silver':'coin',v:(1+Math.floor(G.wave/4)+lvC('coin'))*(silver?5:1),x:(c%GW)*CELL+CELL/2+rnd(-14,14),y:((c/GW)|0)*CELL+CELL/2+rnd(-14,14),t:0,vx:0,vy:0,r:4,ph:R()*4})}
 function spawnGem(){const lit=N.torches.filter(t=>t.out===0);if(!lit.length||N.loot.filter(l=>l.k==='gem').length>=10)return;for(let k=0;k<12;k++){const t=pick(lit),a=R()*TAU,d=rnd(26,90);const x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;if(!ptBlocked(x,y,8)){N.loot.push({k:'gem',v:4+G.wave+3*lvC('gem'),x,y,t:0,vx:0,vy:0,r:4,hue:pick([NC.mint,NC.pink,NC.cyan,NC.gold]),ph:R()*4});return}}}
+function mkNoise(seed){const T=new Float32Array(4096);let sd=seed||1;for(let i=0;i<4096;i++){sd=(sd*16807)%2147483647;T[i]=sd/2147483647}const h=(a,b)=>T[((a*73856093)^(b*19349663))&4095];return(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);return lerp(lerp(h(xi,yi),h(xi+1,yi),u),lerp(h(xi,yi+1),h(xi+1,yi+1),u),v)}}
 function buildFloor(){
- const c=mkC(W/2,H/2),f=c.getContext('2d'),ti=N.ti;SEED=G.wave*977+13;
- const dirt=new Set();
- if(ti===0){const walk=(x,y,tx,ty)=>{for(let i=0;i<200;i++){dirt.add(x+','+y);dirt.add((x+1)+','+y);if(x===tx&&y===ty)break;if(srnd()<0.6)x+=Math.sign(tx-x);else y+=Math.sign(ty-y)||(srnd()<0.5?1:-1);y=clamp(y,1,29);x=clamp(x,1,48)}};walk(1,15,48,16);walk(25,1,24,30)}
- for(let j=0;j<Math.ceil(H/32);j++)for(let i=0;i<W/32;i++){const v=srnd();
-  if(ti===0){if(dirt.has(i+','+j))tileDirt(f,i*16,j*16);else tileGrass(f,i*16,j*16,v)}
-  else if(ti===1){if(i<2||j<2||i>W/32-3||j>Math.ceil(H/32)-3)tileStone(f,i*16,j*16);else tileWood(f,i*16,j*16)}
-  else tileSlab(f,i*16,j*16,(i+j)%2===0)}
+ const FW=W/2,FH=H/2,c=mkC(FW,FH),f=c.getContext('2d'),ti=N.ti;SEED=G.wave*977+13;
+ const nz=mkNoise(G.wave*131+7),nz2=mkNoise(G.wave*71+3),id=f.createImageData(FW,FH),d=id.data;
+ const fbm=(x,y)=>nz(x/38,y/38)*0.55+nz(x/13,y/13)*0.3+nz2(x/4.5,y/4.5)*0.15;
+ const put=(i,c)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
+ if(ti===0){
+  // ścieżki: łamane między bramami + plamy ziemi, z poszarpanym brzegiem
+  const paths=[];const way=(x0,y0,x1,y1)=>{let x=x0,y=y0;const pts=[[x,y]];for(let i=0;i<14;i++){x=lerp(x0,x1,(i+1)/14)+(srnd()-0.5)*60;y=lerp(y0,y1,(i+1)/14)+(srnd()-0.5)*60;pts.push([x,y])}paths.push(pts)};
+  way(0,FH/2,FW,FH/2);way(FW/2,0,FW/2,FH);
+  const segD=(px2,py2,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy;let t=((px2-a[0])*dx+(py2-a[1])*dy)/l2;t=clamp(t,0,1);return Math.hypot(px2-a[0]-dx*t,py2-a[1]-dy*t)};
+  const mask=new Uint8Array(FW*FH);
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){let dm=1e9;for(const p of paths)for(let k=0;k<p.length-1;k++){const dd=segD(x,y,p[k],p[k+1]);if(dd<dm)dm=dd;if(dm<4)break}const blob=nz(x/60+9,y/60+9)*0.7+nz2(x/18,y/18)*0.3;const edge=nz2(x/3,y/3)*5;if(dm<9+edge||blob>0.66)mask[y*FW+x]=1}
+  const GD0=[[24,82,18],[36,108,26],[50,128,34]],GB=[90,168,56],GDk=[18,66,14],DB=[[104,66,30],[132,88,42],[156,108,54]];
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,t=fbm(x,y),r=srnd();
+   if(mask[y*FW+x]){let nb=0;for(const [ox,oy] of [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const xx=x+ox,yy=y+oy;if(xx>=0&&yy>=0&&xx<FW&&yy<FH&&!mask[yy*FW+xx])nb++}
+    if(nb>0&&r<0.55)put(i,r<0.25?GB:GD0[1]);else if(nb>0)put(i,[70,42,18]);else put(i,r<0.015?[190,170,140]:r<0.03?[60,36,16]:DB[t<0.45?0:t<0.6?1:2])}
+   else put(i,r<0.035?GB:r<0.06?GDk:GD0[t<0.44?0:t<0.6?1:2])}
+ }else if(ti===1){
+  // bruk z pęknięciami (Voronoi)
+  const CS=9,cg=[];for(let j=0;j<=FH/CS+1;j++)for(let i=0;i<=FW/CS+1;i++)cg.push([i*CS+srnd()*CS,j*CS+srnd()*CS,[[110,78,50],[96,68,44],[122,88,56],[88,62,40]][srnd()*4|0]]);const CW=Math.floor(FW/CS)+2;
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,ci=Math.floor(x/CS),cj=Math.floor(y/CS);let d1=1e9,d2=1e9,best=null;for(let oj=-1;oj<=1;oj++)for(let oi=-1;oi<=1;oi++){const k=(cj+oj)*CW+(ci+oi);const p=cg[k];if(!p)continue;const dd=Math.hypot(x-p[0],y-p[1]);if(dd<d1){d2=d1;d1=dd;best=p}else if(dd<d2)d2=dd}
+   const mud=nz(x/30,y/30)>0.66,t=fbm(x,y);if(d2-d1<1.1)put(i,[46,30,18]);else{const b=best[2],k=1+(t-0.5)*0.25-(d1>CS*0.55?0.08:0);let col=[b[0]*k,b[1]*k,b[2]*k];if(mud)col=[col[0]*0.7,col[1]*0.7,col[2]*0.65];if(d2-d1<2.2&&y%2)col=[col[0]*0.85,col[1]*0.85,col[2]*0.85];put(i,col.map(Math.round))}}
+ }else{
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,sx=Math.floor(x/16),sy=Math.floor(y/12),ox=(sy%2)*8,mx=(x+ox)%16,my=y%12,t=fbm(x,y);
+   const seam=mx===0||my===0;const tint=((sx*7+sy*13)%5)/5;
+   if(seam)put(i,nz(x/9,y/9)>0.62?[48,86,40]:[34,34,44]);else{const base=[96+tint*16,100+tint*14,116+tint*10],k=0.86+t*0.3-(mx===15||my===11?0.12:0)+(mx===1||my===1?0.08:0);put(i,base.map(v=>Math.round(v*k)))}}
+ }
+ f.putImageData(id,0,0);
  for(const p of N.patches){
   const X=p.x>>1,Y=p.y>>1;
   if(p.k==='carpet'){const w=p.w>>1,h=p.h>>1;
@@ -140,7 +164,7 @@ function buildFloor(){
    else{const base=ti===1?'#a81000':'#4428bc',bord=ti===1?'#f8b800':'#f8d878';px(f,'#000000',X-1,Y-1,w+2,h+2);px(f,base,X,Y,w,h);px(f,bord,X+2,Y+2,w-4,1);px(f,bord,X+2,Y+h-3,w-4,1);px(f,bord,X+2,Y+2,1,h-4);px(f,bord,X+w-3,Y+2,1,h-4);for(let x=X+5;x<X+w-5;x+=5)for(let y=Y+5;y<Y+h-5;y+=5){px(f,shadeHex(base,0.3),x,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y,1,1);px(f,shadeHex(base,0.3),x+2,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y+2,1,1)}for(let x=X;x<X+w;x+=2){px(f,'#fce0a8',x,Y-2,1,1);px(f,'#fce0a8',x,Y+h+1,1,1)}}
   }else{const r=p.r>>1;for(let k=0;k<r*5;k++){const a=srnd()*TAU,d=Math.sqrt(srnd())*r;const x=X+Math.cos(a)*d|0,y=Y+Math.sin(a)*d|0;px(f,'#242424',x,y+1,2,1);px(f,['#7c7c7c','#bcbcbc','#545454'][srnd()*3|0],x,y,2,1)}}
  }
- for(let i=0;i<300;i++){const x=rnd(BW+6,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(ptBlocked(x,y,6)||(x>N.hide.x-10&&x<N.hide.x+N.hide.w+10&&y>N.hide.y-10&&y<N.hide.y+N.hide.h+10))continue;decor(f,x,y,ti)}
+ for(let i=0;i<110;i++){const x=rnd(BW+6,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(ptBlocked(x,y,6)||(x>N.hide.x-10&&x<N.hide.x+N.hide.w+10&&y>N.hide.y-10&&y<N.hide.y+N.hide.h+10))continue;decor(f,x,y,ti)}
  if(ti===2)for(let i=0;i<14;i++){const x=rnd(BW+20,W-BW-20)|0,y=rnd(BW+40,H-BW-20)|0;if(!ptBlocked(x,y,10)&&D(x,y,N.hide.x+55,N.hide.y+55)>150){N.candles.push({x:x&~1,y:y&~1,n:ri(1,3),ph:R()*6})}}
  const wallB=ti===0?'#7c7c7c':ti===1?'#ac7c00':'#6888fc',wallM=ti===1?'#503000':ti===2?'#4428bc':'#242424',b2=BW>>1;
  brickFace(f,0,0,W/2,b2,wallB,wallM);for(let x=0;x<W/2;x+=8){px(f,shadeHex(wallB,0.3),x,0,4,2);px(f,'#000000',x+4,0,4,2)}
@@ -152,7 +176,7 @@ function buildFloor(){
  N.floorCv=c;
 }
 
-// ================= wejście (klawiatura, dotyk, gamepad)
+// ================= input (keyboard, touch, gamepad)
 const keys={};let sneakToggle=false,touchMode=false,padPrev={};
 const touch={id:null,ox:0,oy:0,x:0,y:0};
 addEventListener('keydown',e=>{
@@ -164,7 +188,7 @@ addEventListener('keydown',e=>{
  if(e.code==='KeyF'||e.code==='F11'){e.preventDefault();toggleFull()}
  if(e.code==='KeyC'&&mode==='play')sneakToggle=!sneakToggle;
  if((e.code==='KeyE'||e.code==='KeyJ')&&mode==='play')tryHit();
- if(e.code==='KeyN'){NESF=!NESF;try{localStorage.setItem('cw2-nes',NESF?'1':'0')}catch(err){}}
+ if(e.code==='KeyN'){NESF=!NESF;try{localStorage.setItem('hf-classic',NESF?'1':'0')}catch(err){}}
 });
 addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(mode==='play')togglePause()});
@@ -203,7 +227,7 @@ function inputVec(){let x=0,y=0;if(keys.KeyA||keys.ArrowLeft)x--;if(keys.KeyD||k
  if(touch.id!==null){const dx=touch.x-touch.ox,dy=touch.y-touch.oy,l=Math.hypot(dx,dy);if(l>8){x=dx/Math.max(l,50);y=dy/Math.max(l,50)}}
  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return{x,y}}
 
-// ================= efekty
+// ================= effects
 function txt(x,y,s,c,big){N.texts.push({x,y,s,c:c||'#ece6d8',t:0,big:!!big})}
 function banner(s,c,t){N.msg={s,c:c||'#f0e6c8',t:t||2.2,T:t||2.2}}
 function tip(id,s){if(G.wave>2||tipsSeen[id]||mode!=='play')return;tipsSeen[id]=1;N.tip={s,t:6}}
@@ -212,7 +236,7 @@ function parts(x,y,n,c,sp,life,o){o=o||{};for(let i=0;i<n;i++){const a=R()*TAU,s
 function proj(k,x0,y0,x1,y1,T,cb){N.proj.push({k,x0,y0,x1,y1,t:0,T,cb})}
 function makeNoise(x,y,r,kind){N.noises.push({x,y,r,t:0,kind});for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye')continue;if(D(x,y,g.x,g.y)<r)hear(g,x,y,kind)}}
 function hear(g,x,y,kind){
- if(g.doze>0){g.doze=0;g.wait=0.3;say(g,pick(['Hę?! Nie spałem!','Co?! Kto?!','Ja tylko… mrugałem.']),2)}
+ if(g.doze>0){g.doze=0;g.wait=0.3;say(g,pick(['Huh?! I was not asleep!','What?! Who?!','I was just… blinking.']),2)}
  if(g.state==='alert')return;
  if(kind==='distract')g.sus=Math.max(0,g.sus-0.25);
  g.sus=Math.max(g.sus,kind==='distract'?0.35:0.42);
@@ -221,17 +245,17 @@ function hear(g,x,y,kind){
 }
 function addAlarm(v){if(mode!=='play')return;N.alarm=Math.min(100,N.alarm+v*(G.f.alarmMul||1));checkAlarm()}
 function checkAlarm(){N.alv=alvNow();if(N.alv>N.alvMax){for(let l=N.alvMax+1;l<=N.alv;l++)reinforce(l===3?2:1);N.alvMax=N.alv}}
-function reinforce(n){const doors=[{x:W/2,y:BW+22},{x:W/2,y:H-BW-22},{x:BW+22,y:H/2},{x:W-BW-22,y:H/2}].sort((a,b)=>D(b.x,b.y,P.x,P.y)-D(a.x,a.y,P.x,P.y));for(let i=0;i<n;i++){let p=doors[i%2];if(ptBlocked(p.x,p.y,14))p=randomFreePoint(p,220);const g=mkGuard(G.wave>=3&&R()<.4?'dog':'guard',p.x,p.y);g.purse=0;g.state='search';g.searchT=8;g.lastSeen={x:P.x,y:P.y};g.path=findPath(g.x,g.y,P.x,P.y);g.sus=0.7;g.wait=0;N.guards.push(g);parts(p.x,p.y,12,'#8a8a8a',60,0.6)}banner('Alarm! Posiłki w drodze','#ff5a4e',2.5);SFX.bell()}
-// --- łańcuch mnożnika (Balatro)
+function reinforce(n){const doors=[{x:W/2,y:BW+22},{x:W/2,y:H-BW-22},{x:BW+22,y:H/2},{x:W-BW-22,y:H/2}].sort((a,b)=>D(b.x,b.y,P.x,P.y)-D(a.x,a.y,P.x,P.y));for(let i=0;i<n;i++){let p=doors[i%2];if(ptBlocked(p.x,p.y,14))p=randomFreePoint(p,220);const g=mkGuard(G.wave>=3&&R()<.4?'dog':'guard',p.x,p.y);g.purse=0;g.state='search';g.searchT=8;g.lastSeen={x:P.x,y:P.y};g.path=findPath(g.x,g.y,P.x,P.y);g.sus=0.7;g.wait=0;N.guards.push(g);parts(p.x,p.y,12,'#8a8a8a',60,0.6)}banner('Alarm! Reinforcements coming','#ff5a4e',2.5);SFX.bell()}
+// --- loot chain multiplier
 function addMult(v,x,y){if(mode!=='play'||v<=0)return;G.mult+=v;N.st.bestMult=Math.max(N.st.bestMult,G.mult);txt(x,y-24,'+'+fmt2(v)+' ×','#ff6b5b');SFX.mult(Math.round((G.mult-1)*4))}
-function breakChain(why){if(G.mult<=baseMult()+0.01)return;if(hasT('prayer')&&!N.prayerUsed){N.prayerUsed=true;txt(P.x,P.y-40,'Cicha Modlitwa chroni łańcuch','#e8e0f0');return}G.mult=baseMult();txt(P.x,P.y-36,why||'Łańcuch zerwany!','#ff6b5b');SFX.deny()}
+function breakChain(why){if(G.mult<=baseMult()+0.01)return;if(hasT('prayer')&&!N.prayerUsed){N.prayerUsed=true;txt(P.x,P.y-40,'Silent Prayer saves your chain','#e8e0f0');return}G.mult=baseMult();txt(P.x,P.y-36,why||'Chain broken!','#ff6b5b');SFX.deny()}
 function cashIn(){
  if(G.carried<0.5)return;const chips=G.carried;let m=G.mult;if(hasT('heart'))m+=Math.floor(chips/100);
  const total=chips*m;G.carried=0;G.bank+=total;N.st.banked+=total;N.st.bestMult=Math.max(N.st.bestMult,m);G.tot.best=Math.max(G.tot.best,Math.round(total));
- N.cash={chips,m,total,t:0};if(m>=2)say(P,pick(['Do sejfu!','Piękny łup!','Tak się to robi.']),1.4);G.mult=baseMult();SFX.cash(Math.round(m*2));parts(P.x,P.y-8,20,'#ffd84a',90,0.8,{up:-40});
+ N.cash={chips,m,total,t:0};if(m>=2)say(P,pick(['Into the vault!','Lovely haul!','That is how it is done.']),1.4);G.mult=baseMult();SFX.cash(Math.round(m*2));parts(P.x,P.y-8,20,'#ffd84a',90,0.8,{up:-40});
 }
 
-// ================= gracz
+// ================= player
 function tryDash(){
  if(mode!=='play'||P.dashCd>0)return;
  const v=inputVec();let dx=v.x,dy=v.y;if(!dx&&!dy){dx=Math.cos(P.face);dy=Math.sin(P.face)}const l=Math.hypot(dx,dy)||1;
@@ -263,10 +287,10 @@ function updatePlayer(dt){
  const h=N.hide;P.inHide=P.x>h.x&&P.x<h.x+h.w&&P.y>h.y&&P.y<h.y+h.h;
  if(P.inHide&&G.carried>0.5&&!N.cash)cashIn();
  if(!P.inHide&&P.wasHide)G.mult=Math.max(G.mult,baseMult());P.wasHide=P.inHide;
- if(st('regen')>0&&G.hp<maxHp()){P.regAcc+=dt*st('regen')/14;if(P.regAcc>=1){P.regAcc-=1;G.hp=Math.min(maxHp(),G.hp+1);txt(P.x,P.y-22,'+1 życia','#8ff0a8')}}
+ if(st('regen')>0&&G.hp<maxHp()){P.regAcc+=dt*st('regen')/14;if(P.regAcc>=1){P.regAcc-=1;G.hp=Math.min(maxHp(),G.hp+1);txt(P.x,P.y-22,'+1 health','#8ff0a8')}}
  // Kocie Ucho
  if(hasT('ear')&&P.inBush&&N.earT<1.5&&awake().some(g=>g.type!=='eye'&&g.state!=='alert'&&D(g.x,g.y,P.x,P.y)<140)){const a=Math.min(0.1*dt,1.5-N.earT);N.earT+=a;G.mult+=a;if(Math.floor(N.earT*10)!==Math.floor((N.earT-a)*10))SFX.mult(Math.round((G.mult-1)*4))}
- // kradzież z kieszeni
+ // pickpocketing
  let tg=null;
  for(const g of N.guards){
   if(g.type==='eye'||g.type==='dog'||g.state==='alert')continue;
@@ -283,43 +307,43 @@ function updatePlayer(dt){
  P.light=lightAt(P.x,P.y,true)+(G.ci===0?0.07:0);
  P.vis=clamp(P.light,0.06,1)*visMul()*(P.inBush?0.3:1)*(P.sneak?0.8:1);
  if(P.invis>0||P.inHide)P.vis=0;
- if(P.light>0.55&&!P.inHide)tip('light','Stoisz w świetle — klejnot na dole błyszczy. Uciekaj w mrok albo w krzaki.');
- if(G.carried>25)tip('bank','Worek pełny. Wnieś łup do kryjówki — mnożnik ×'+fmt2(G.mult)+' pomnoży go.');
- for(const g of N.guards)if(g.purse>0&&D(P.x,P.y,g.x,g.y)<170){tip('purse','Strażnik ze złotą sakiewką! Zajdź go od tyłu i postój chwilę.');break}
- if(N.chests.some(c=>!c.open&&D(P.x,P.y,c.x,c.y)<120))tip('chest','Postój przy skrzyni, by otworzyć zamek. Wytrych cicho klika.');
+ if(P.light>0.55&&!P.inHide)tip('light','You are in the light — the gem below is shining. Get into the dark or a bush.');
+ if(G.carried>25)tip('bank','Sack is full. Stash it in the hideout — your x'+fmt2(G.mult)+' mult will multiply it.');
+ for(const g of N.guards)if(g.purse>0&&D(P.x,P.y,g.x,g.y)<170){tip('purse','A guard with a gold purse! Sneak up behind and stay a moment.');break}
+ if(N.chests.some(c=>!c.open&&D(P.x,P.y,c.x,c.y)<120))tip('chest','Stand by a chest to pick the lock. The lockpick clicks quietly.');
 }
 function steal(g){
  SFX.pick();N.st.picks++;G.tot.picks++;
- if(ic('amulet')&&G.hp<maxHp()){G.hp=Math.min(maxHp(),G.hp+ic('amulet'));txt(P.x,P.y-34,'+1 życia','#8ff0a8')}
+ if(ic('amulet')&&G.hp<maxHp()){G.hp=Math.min(maxHp(),G.hp+ic('amulet'));txt(P.x,P.y-34,'+1 health','#8ff0a8')}
  if(g.boss){
   N.heart++;g.pickCd=5;give(30+G.wave*5,g.x,g.y,'#ff6b5b');addMult(1,g.x,g.y-8);g.sus=Math.min(0.95,g.sus+0.45);g.state='sus';g.inv={x:P.x,y:P.y};g.susT=0.25;g.path=null;setIcon(g,'?');
-  if(N.heart>=3){N.hasHeart=true;banner('Serce Świtu jest twoje! Uciekaj!','#ff6b5b',4);N.alarm=100;checkAlarm();for(const o of awake()){if(o.type==='eye')continue;o.state='alert';o.sus=1;o.lastSeen={x:P.x,y:P.y};o.seenT=0;o.path=null;o.repT=0;setIcon(o,'!')}N.dur=Math.max(N.dur,N.time+40);SFX.alert();musPlay('chase')}
-  else banner(`Fragment Serca ${N.heart}/3`,'#ff6b5b',2);
+  if(N.heart>=3){N.hasHeart=true;banner('The Heart of Dawn is yours! Run!','#ff6b5b',4);N.alarm=100;checkAlarm();for(const o of awake()){if(o.type==='eye')continue;o.state='alert';o.sus=1;o.lastSeen={x:P.x,y:P.y};o.seenT=0;o.path=null;o.repT=0;setIcon(o,'!')}N.dur=Math.max(N.dur,N.time+40);SFX.alert();musPlay('chase')}
+  else banner(`Heart shard ${N.heart}/3`,'#ff6b5b',2);
   return;
  }
- if(R()<0.35)say(P,pick(['Dzięki!','Moje!','Hehe.','Lekka kieszeń, lekkie serce.']),1.4);
+ if(R()<0.35)say(P,pick(['Thanks!','Mine!','Hehe.','Light pockets, light heart.']),1.4);
  const third=hasT('raven')&&N.st.picks%3===0;
  let v=(g.purse*(1+(G.f.pickBonus||0))*(1+0.3*lvC('purse'))+4*ic('teeth'))*(g.type==='captain'&&hasT('fish')?3:1)*(third?2:1);g.purse=0;
  give(v,g.x,g.y,'#ffd36b');addMult(0.25+0.1*lvC('purse')+(third?0.5:0),g.x,g.y);parts(g.x,g.y-10,10,'#ffd36b',80,0.6);
- if(third)txt(g.x,g.y-44,'Kruk! ×2','#c38bff');
+ if(third)txt(g.x,g.y-44,'Raven! ×2','#c38bff');
  if(g.ko<=0&&g.sleep<=0)g.sus=Math.min(0.9,g.sus+0.12);
 }
-function openChest(c){c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));txt(c.x,c.y-36,'Przedmiot po nocy!','#f878f8');say(P,'Ooo, błyskotki!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
+function openChest(c){c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
 function give(v,x,y,c){const a=v*greedMul()*riskMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');return a}
-function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;G.stats.maxHp+=1;G.hp+=1;SFX.lvl();banner(`Poziom ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
+function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;G.stats.maxHp+=1;G.hp+=1;SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
 function hurt(g){
  g.hitCd=1.3;g.stun=0.45;
- if(R()<Math.min(0.6,st('dodge')/100)){txt(P.x,P.y-24,'Wyrwany!','#7ff5d2');P.inv=0.7;return}
+ if(R()<Math.min(0.6,st('dodge')/100)){txt(P.x,P.y-24,'Slipped free!','#7ff5d2');P.inv=0.7;return}
  const base=1+Math.floor(G.wave/4)+(g.type==='captain'?1:0)+(g.boss?2:0);
  const a=Math.max(0,st('armor'));const dmg=Math.max(0.5,base*(1-a/(a+6)));
  G.hp-=dmg;P.inv=1.1;N.shake=8;SFX.hurt();txt(P.x,P.y-24,'−'+fmt(dmg),'#ff5a4e',true);
  const ang=Math.atan2(P.y-g.y,P.x-g.x);P.kx=Math.cos(ang)*420;P.ky=Math.sin(ang)*420;
- if(!ic('deep')&&G.carried>1){const amt=G.carried*0.3;G.carried-=amt;const n=Math.min(10,Math.max(1,Math.ceil(amt/3)));for(let i=0;i<n;i++){const b=R()*TAU,s=rnd(120,260);N.loot.push({k:'coin',raw:1,v:amt/n,x:P.x,y:P.y,vx:Math.cos(b)*s,vy:Math.sin(b)*s,t:0,r:4,ph:R()*4})}txt(P.x,P.y-40,'Wysypało się z worka!','#ffd36b')}
+ if(!ic('deep')&&G.carried>1){const amt=G.carried*0.3;G.carried-=amt;const n=Math.min(10,Math.max(1,Math.ceil(amt/3)));for(let i=0;i<n;i++){const b=R()*TAU,s=rnd(120,260);N.loot.push({k:'coin',raw:1,v:amt/n,x:P.x,y:P.y,vx:Math.cos(b)*s,vy:Math.sin(b)*s,t:0,r:4,ph:R()*4})}txt(P.x,P.y-40,'Loot spilled from the sack!','#ffd36b')}
  breakChain();
- if(G.hp<=0){if(ic('second')&&!N.swUsed){N.swUsed=true;G.hp=1;P.inv=2.5;txt(P.x,P.y-50,'Drugi oddech!','#7ff5d2')}else{gameOver(false,`Złapał cię ${GT[g.type].n.toLowerCase()}.`)}}
+ if(G.hp<=0){if(ic('second')&&!N.swUsed){N.swUsed=true;G.hp=1;P.inv=2.5;txt(P.x,P.y-50,'Second wind!','#7ff5d2')}else{gameOver(false,`Caught by a ${GT[g.type].n.toLowerCase()}.`)}}
 }
 
-// ================= strażnicy
+// ================= guards
 function turn(g,dt,rate){g.dir+=clamp(angD(g.dir,g.wantDir),-rate*dt,rate*dt)}
 function followPath(g,spd,dt){
  if(!g.path||!g.path.length)return true;
@@ -330,8 +354,8 @@ function followPath(g,spd,dt){
  if(moved<s*0.3){g.stuck+=dt;if(g.stuck>0.7){g.stuck=0;g.path=null;return true}}else g.stuck=0;
  return false;
 }
-function wake(g,byFriend){if(g.down)return;g.ko=0;g.sleep=0;g.state='search';g.searchT=4;g.sus=0.5;g.lastSeen={x:g.x,y:g.y};g.wait=1;g.lookBase=g.dir;g.path=null;setIcon(g,'?');say(g,byFriend?'Wstawaj, leniu!':pick(LN.wake),2);if(!byFriend)addAlarm(5)}
-function onSpotted(){N.st.spotted++;G.tot.spotted++;breakChain();if(ic('invis')&&G.cloakCd<=0){P.invis=2.5;G.cloakCd=20;txt(P.x,P.y-26,'Peleryna!','#7ff5d2');parts(P.x,P.y-10,20,'#7ff5d2',100,0.7)}}
+function wake(g,byFriend){if(g.down)return;g.ko=0;g.sleep=0;g.state='search';g.searchT=4;g.sus=0.5;g.lastSeen={x:g.x,y:g.y};g.wait=1;g.lookBase=g.dir;g.path=null;setIcon(g,'?');say(g,byFriend?'Get up, lazybones!':pick(LN.wake),2);if(!byFriend)addAlarm(5)}
+function onSpotted(){N.st.spotted++;G.tot.spotted++;breakChain();if(ic('invis')&&G.cloakCd<=0){P.invis=2.5;G.cloakCd=20;txt(P.x,P.y-26,'Cloak!','#7ff5d2');parts(P.x,P.y-10,20,'#7ff5d2',100,0.7)}}
 function goAlert(g){
  g.state='alert';g.sus=1;g.repT=0;g.path=null;g.seenT=0;g.lure=null;setIcon(g,'!');SFX.alert();addAlarm(16);N.shake=Math.max(N.shake,3);onSpotted();
  for(const o of N.guards){if(o===g||o.ko>0||o.sleep>0||o.type==='eye'||o.state==='alert')continue;if(D(o.x,o.y,g.x,g.y)<g.shout){o.state='search';o.searchT=6;o.lastSeen={x:P.x,y:P.y};o.sus=Math.max(o.sus,0.7);o.path=findPath(o.x,o.y,P.x,P.y);o.wait=0;setIcon(o,'?')}}
@@ -344,7 +368,7 @@ function updEye(g,dt,seen){
  if(g.sus>=1){g.state='alert';g.coolT=3;SFX.alert();setIcon(g,'!');addAlarm(20);onSpotted();
   const near=N.guards.filter(o=>o.type!=='eye'&&o.ko<=0&&o.sleep<=0&&o.state!=='alert').sort((a,b)=>D(a.x,a.y,g.x,g.y)-D(b.x,b.y,g.x,g.y)).slice(0,3);
   for(const o of near){o.state='search';o.searchT=7;o.lastSeen={x:P.x,y:P.y};o.sus=0.75;o.path=findPath(o.x,o.y,P.x,P.y);o.wait=0;setIcon(o,'?')}
-  say(g,'Intruz!',2)}
+  say(g,'Intruder!',2)}
 }
 function updateGuards(dt){
  const boost=1+0.08*N.alv,dawnB=1+N.dawn*0.3,spdA=1+0.05*N.alv,play=mode==='play';
@@ -358,10 +382,10 @@ function updateGuards(dt){
   const d=D(g.x,g.y,P.x,P.y),rng=g.range*boost*dawnB;let seen=0;
   if(play&&P.vis>0&&d<rng&&!(g.lure&&d>60)){const a=Math.atan2(P.y-g.y,P.x-g.x);if(Math.abs(angD(g.dir,a))<g.fov/2&&los(g.x,g.y,P.x,P.y,true)){seen=P.vis*(1.15-d/rng);if(d<48)seen+=0.55*(P.inBush?0.35:1)}}
   if(play&&g.smell&&!P.inHide&&P.invis<=0&&d<g.smell*visMul()*(P.sneak?0.75:1))seen=Math.max(seen,0.45);
-  if(g.doze>0){g.doze-=dt;seen*=0.15;if(g.doze<=0){g.wait=0.4;say(g,pick(['Ziewww…','Co ja… a, warta.']),1.6)}}
+  if(g.doze>0){g.doze-=dt;seen*=0.15;if(g.doze<=0){g.wait=0.4;say(g,pick(['Yaaawn…','What… oh, right, the watch.']),1.6)}}
   if(seen>0.015){g.sus+=seen*2.4*dt*susMul();g.lastSeen={x:P.x,y:P.y};g.seenT=0}else g.seenT+=dt;
   if(g.type==='eye'){updEye(g,dt,seen);continue}
-  if(g.state!=='alert'&&g.type!=='dog'){for(const b of N.guards){if(b===g||b.found||!(b.ko>0||b.sleep>0))continue;if(D(g.x,g.y,b.x,b.y)<rng*0.8){const a=Math.atan2(b.y-g.y,b.x-g.x);if(Math.abs(angD(g.dir,a))<g.fov/2&&los(g.x,g.y,b.x,b.y,true)){b.found=true;g.state='sus';g.inv={x:b.x,y:b.y};g.body=b;g.susT=0.4;g.path=null;g.sus=Math.max(g.sus,0.6);setIcon(g,'?');addAlarm(8);say(g,'Ktoś tu leży!',2);SFX.sus()}}}}
+  if(g.state!=='alert'&&g.type!=='dog'){for(const b of N.guards){if(b===g||b.found||!(b.ko>0||b.sleep>0))continue;if(D(g.x,g.y,b.x,b.y)<rng*0.8){const a=Math.atan2(b.y-g.y,b.x-g.x);if(Math.abs(angD(g.dir,a))<g.fov/2&&los(g.x,g.y,b.x,b.y,true)){b.found=true;g.state='sus';g.inv={x:b.x,y:b.y};g.body=b;g.susT=0.4;g.path=null;g.sus=Math.max(g.sus,0.6);setIcon(g,'?');addAlarm(8);say(g,'Someone is down!',2);SFX.sus()}}}}
   if(g.state!=='alert'){
    if(g.sus>=1&&play)goAlert(g);
    else if(seen>0.015&&g.sus>0.3&&g.state!=='sus'){g.state='sus';g.inv={x:g.lastSeen.x,y:g.lastSeen.y};g.susT=0.6;g.path=null;g.body=null;setIcon(g,'?');SFX.sus();if(R()<0.6)say(g,pick(g.type==='dog'?LN.dog:LN.sus),1.6)}
@@ -372,11 +396,11 @@ function updateGuards(dt){
    if(g.wait>0){g.wait-=dt;if(g.doze<=0)g.wantDir=g.lookBase+Math.sin(N.time*1.4+g.ph)*0.9;if(g.wait<=0){const p=randomFreePoint(g,520);g.path=findPath(g.x,g.y,p.x,p.y)}}
    else if(!g.path||!g.path.length){const p=randomFreePoint(g,520);g.path=findPath(g.x,g.y,p.x,p.y);if(!g.path.length){g.wait=1;g.lookBase=g.dir}}
    else if(followPath(g,g.sp*spdA,dt)){g.wait=rnd(0.8,2.4);g.lookBase=g.dir;idleEvent(g)}
-   if(g.mv&&play&&surfaceAt(g.x,g.y)>1.5&&R()<dt*0.25){g.trip=0.9;g.path=null;say(g,pick(['Ups!','Auć! Głupi żwir!','Kto tu rozsypał kamienie?!']),2);parts(g.x,g.y,6,'#bcbcbc',40,0.4)}
+   if(g.mv&&play&&surfaceAt(g.x,g.y)>1.5&&R()<dt*0.25){g.trip=0.9;g.path=null;say(g,pick(['Oops!','Ow! Stupid gravel!','Who spilled these pebbles?!']),2);parts(g.x,g.y,6,'#bcbcbc',40,0.4)}
   }else if(g.state==='sus'){
    if(g.susT>0){g.susT-=dt;g.wantDir=Math.atan2(g.inv.y-g.y,g.inv.x-g.x);if(g.susT<=0){g.path=findPath(g.x,g.y,g.inv.x,g.inv.y);g.repT=0.5}}
    else{g.repT-=dt;if(seen>0.015&&g.repT<=0){g.path=findPath(g.x,g.y,g.inv.x,g.inv.y);g.repT=0.5}
-    if(!g.path||!g.path.length||D(g.x,g.y,g.inv.x,g.inv.y)<22){if(g.body){if(g.body.down)say(g,pick(['Śpi jak kamień…','Chrapie. Niech śpi.']),2.2);else wake(g.body,true);g.body=null}g.state='search';g.searchT=3.5;g.lastSeen={x:g.inv.x,y:g.inv.y};g.wait=1.2;g.lookBase=g.dir;g.path=null}
+    if(!g.path||!g.path.length||D(g.x,g.y,g.inv.x,g.inv.y)<22){if(g.body){if(g.body.down)say(g,pick(['Out cold…','Snoring. Let him sleep.']),2.2);else wake(g.body,true);g.body=null}g.state='search';g.searchT=3.5;g.lastSeen={x:g.inv.x,y:g.inv.y};g.wait=1.2;g.lookBase=g.dir;g.path=null}
     else followPath(g,g.sp*1.15*spdA,dt)}
   }else if(g.state==='search'){
    g.searchT-=dt;
@@ -401,7 +425,7 @@ function updateGuards(dt){
  for(let i=0;i<gs.length;i++)for(let j=i+1;j<gs.length;j++){const a=gs[i],b=gs[j];if(a.type==='eye'||b.type==='eye')continue;const dd=D(a.x,a.y,b.x,b.y),m=a.r+b.r;if(dd<m&&dd>0.01){const p=(m-dd)/2,ux=(b.x-a.x)/dd,uy=(b.y-a.y)/dd;a.x-=ux*p;a.y-=uy*p;b.x+=ux*p;b.y+=uy*p;collide(a);collide(b)}}
 }
 
-// ================= gadżety
+// ================= gadgets
 function magnetR(){let r=0;for(const g of G.gadgets)if(g.id==='magnet')r=Math.max(r,GD.magnet.rad[g.t]);return r*rngMul()}
 function fire(gd){
  const t=gd.t,rm=rngMul();
@@ -422,7 +446,7 @@ function fire(gd){
  if(gd.id==='moss'){if(!P.moving||P.sneak||P.inHide||surfaceAt(P.x,P.y)<0.9)return false;if(!awake().some(g=>D(g.x,g.y,P.x,P.y)<420))return false;N.moss.push({x:P.x,y:P.y+4,r:GD.moss.rad[t]*rm,t:10,T:10,seed:R()*1000|0});parts(P.x,P.y,12,'#6fbf6a',70,0.5);return true}
  if(gd.id==='jack'){
   for(const g of awake()){if(g.type==='eye'||g.boss||g.state==='alert')continue;if(g.type==='captain'&&t<1)continue;const d=D(P.x,P.y,g.x,g.y);if(d>g.r+P.r+14+t*5)continue;const a=Math.atan2(P.y-g.y,P.x-g.x);if(Math.abs(angD(g.dir,a))<1.9)continue;
-   dmgGuard(g,2);if(!g.down)g.ko=GD.jack.ko[t];g.found=false;g.path=null;g.state='patrol';g.sus=0;g.pick=0;g.lure=null;N.st.kos++;G.tot.kos++;SFX.thud();makeNoise(g.x,g.y,55*noiseMul(),'thud');txt(g.x,g.y-26,'Bum!','#c38bff');parts(g.x,g.y-14,12,'#ffd84a',70,0.5);N.shake=Math.max(N.shake,2);
+   dmgGuard(g,2);if(!g.down)g.ko=GD.jack.ko[t];g.found=false;g.path=null;g.state='patrol';g.sus=0;g.pick=0;g.lure=null;N.st.kos++;G.tot.kos++;SFX.thud();makeNoise(g.x,g.y,55*noiseMul(),'thud');txt(g.x,g.y-26,'Bonk!','#c38bff');parts(g.x,g.y-14,12,'#ffd84a',70,0.5);N.shake=Math.max(N.shake,2);
    addMult(0.15+0.1*lvC('ko')+(g.type==='captain'&&hasT('fish')?1:0),g.x,g.y);
    if(g.purse>0){N.loot.push({k:'purse',v:g.purse*(1+0.3*lvC('purse'))*(g.type==='captain'&&hasT('fish')?3:1),x:g.x,y:g.y,vx:rnd(-80,80),vy:rnd(-80,80),t:0,r:5,ph:0});g.purse=0}
    return true}
@@ -445,19 +469,19 @@ function fire(gd){
   const du=GD.decoy.dur[t],a=Math.atan2(P.y-ch[0].y,P.x-ch[0].x)+Math.PI/2*(R()<.5?1:-1);
   const dc={x:P.x,y:P.y,vx:Math.cos(a)*130,vy:Math.sin(a)*130,r:10,t:du,T:du,anim:0};N.decoys.push(dc);
   for(const g of ch){g.lure=dc;g.path=null;g.repT=0}
-  P.invis=Math.max(P.invis,0.8);txt(P.x,P.y-26,'Iluzja!','#7ff5d2');parts(P.x,P.y-10,14,'#7ff5d2',80,0.6);SFX.blink();
+  P.invis=Math.max(P.invis,0.8);txt(P.x,P.y-26,'Decoy!','#7ff5d2');parts(P.x,P.y-10,14,'#7ff5d2',80,0.6);SFX.blink();
   return true;
  }
  return false;
 }
 function updGadgets(dt){if(G.f.noGadgets)return;for(const gd of G.gadgets){const d=GD[gd.id];if(d.passive)continue;gd.cd-=dt;gd.flash=Math.max(0,(gd.flash||0)-dt);if(gd.cd>0)continue;if(fire(gd)){gd.cd=d.cd[gd.t]*cdMul();gd.flash=0.35}else gd.cd=0.15}}
 
-// ================= pętla aktualizacji
+// ================= update loop
 function update(dt){
  N.time+=dt;N.shake=Math.max(0,N.shake-dt*20);
  const left=N.dur-N.time;N.dawn=clamp((10-left)/10,0,1);
- if(left<10&&!N.bell){N.bell=true;SFX.bell();banner(G.wave===12&&!N.hasHeart?'Świta! Serce wciąż u Inkwizytora…':'Świta! Wracaj do kryjówki','#ffcf5a',3);tip('dawn','O świcie tracisz 40% worka, jeśli nie stoisz w kryjówce.')}
- if(N.time<0.1)tip('start',touchMode?'Przycisk Skradanie wycisza kroki. Bieg hałasuje — widać to po kręgach.':'Przytrzymaj Shift, by się skradać. Bieg hałasuje — widać to po kręgach.');
+ if(left<10&&!N.bell){N.bell=true;SFX.bell();banner(G.wave===12&&!N.hasHeart?'Dawn! The Heart is still with the Inquisitor…':'Dawn! Back to the hideout','#ffcf5a',3);tip('dawn','At dawn you lose 40% of your sack unless you are in the hideout.')}
+ if(N.time<0.1)tip('start',touchMode?'The Sneak button muffles footsteps. Running makes noise — watch the rings.':'Hold Shift to sneak. Running makes noise — watch the rings.');
  updatePlayer(dt);if(mode!=='play')return;
  updGadgets(dt);updateGuards(dt);if(mode!=='play')return;
  N.coinT-=dt;if(N.coinT<=0){N.coinT=1/(1.1+G.wave*0.06);if(N.loot.filter(l=>l.k==='coin'||l.k==='silver').length<45)spawnCoin()}
@@ -473,7 +497,7 @@ function update(dt){
    else if(l.k==='purse'){give(l.v,l.x,l.y);SFX.pick()}
    else{give(l.v,l.x,l.y,l.k==='silver'?'#e8eef8':null);SFX.coin();N.parts.push({x:l.x,y:l.y-4,vx:0,vy:-20,t:0,T:0.3,c:'#fff6c0',s:1})}}
  }
- if(ic('rat')){N.ratT-=dt;if(N.ratT<=0){N.ratT=9;const c=awake().filter(g=>g.type!=='eye'&&g.state!=='alert');if(c.length){const g=pick(c);const a=g.dir+Math.PI+rnd(-.5,.5);const tx=clamp(g.x+Math.cos(a)*110,BW+10,W-BW-10),ty=clamp(g.y+Math.sin(a)*110,BW+10,H-BW-10);proj('rat',P.x,P.y,tx,ty,0.9,()=>{makeNoise(tx,ty,140,'distract');txt(tx,ty-14,'pisk!','#d9b38c')})}}}
+ if(ic('rat')){N.ratT-=dt;if(N.ratT<=0){N.ratT=9;const c=awake().filter(g=>g.type!=='eye'&&g.state!=='alert');if(c.length){const g=pick(c);const a=g.dir+Math.PI+rnd(-.5,.5);const tx=clamp(g.x+Math.cos(a)*110,BW+10,W-BW-10),ty=clamp(g.y+Math.sin(a)*110,BW+10,H-BW-10);proj('rat',P.x,P.y,tx,ty,0.9,()=>{makeNoise(tx,ty,140,'distract');txt(tx,ty-14,'squeak!','#d9b38c')})}}}
  for(const t of N.torches)if(t.out>0){t.out-=dt;if(R()<dt*3)N.parts.push({x:t.x+rnd(-1,1),y:t.y-10,vx:rnd(-4,4),vy:-14,t:0,T:1.4,c:'#5a5a62',s:1});if(t.out<=0){t.out=0;parts(t.x,t.y-10,10,'#ffb35c',60,0.5)}}
  for(let i=N.proj.length-1;i>=0;i--){const p=N.proj[i];p.t+=dt;if(p.t>=p.T){N.proj.splice(i,1);p.cb()}}
  for(let i=N.decoys.length-1;i>=0;i--){const dc=N.decoys[i];dc.t-=dt;const ox=dc.x,oy=dc.y;dc.x+=dc.vx*dt;dc.y+=dc.vy*dt;collide(dc);dc.anim+=D(ox,oy,dc.x,dc.y);if(dc.t<=0){N.decoys.splice(i,1);parts(dc.x,dc.y-10,16,'#7ff5d2',70,0.6);for(const g of N.guards)if(g.lure===dc){g.lure=null;if(g.state==='alert'){g.state='search';g.searchT=4;g.lastSeen={x:dc.x,y:dc.y};g.path=null;g.wait=1;g.lookBase=g.dir;g.sus=0.6;setIcon(g,'?')}}}}
@@ -485,7 +509,7 @@ function update(dt){
  checkAlarm();
  if(!N.hasHeart){if(anyAlert)musPlay('chase');else if(N.calmT>3)musPlay('night')}
  if(N.cash){N.cash.t+=dt;if(N.cash.t>2.2)N.cash=null}
- if(N.obj&&!N.obj.o.end&&!N.objDone&&N.obj.o.v()>=N.obj.n){N.objDone=true;banner('Kontrakt wykonany!','#7ff5d2',2.2);SFX.lvl()}
+ if(N.obj&&!N.obj.o.end&&!N.objDone&&N.obj.o.v()>=N.obj.n){N.objDone=true;banner('Contract complete!','#7ff5d2',2.2);SFX.lvl()}
  if(N.hasHeart&&P.inHide){gameOver(true);return}
  if(left<=0)endNightTrans();
 }
@@ -496,46 +520,47 @@ function updFx(dt){
  for(const g of N.ghosts)g.t+=dt;N.ghosts=N.ghosts.filter(g=>g.t<0.25);
  for(const b of N.bubbles)b.t+=dt;N.bubbles=N.bubbles.filter(b=>b.t<b.T);
  for(const w of N.swings)w.t+=dt;N.swings=N.swings.filter(w=>w.t<0.2);
- N.markT-=dt;updCritters(dt);
+ N.markT-=dt;updCritters(dt);updWind(dt);updPets(dt);
+ if(N.ti!==1&&N.amb.filter(a=>a.k==='mote').length<18&&R()<dt*4){const x=rnd(cam.x,cam.x+VWW*2),y=rnd(cam.y,cam.y+VHH*2);N.amb.push({k:'mote',x,y,vx:0,vy:rnd(-8,-3),t:0,T:rnd(4,8),ph:R()*6,c:pick(['127,245,210','248,216,120','248,184,248'])})}
  for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye'||g.state==='alert')continue;g.sayT-=dt;if(g.sayT<=0){g.sayT=rnd(9,22);if(D(g.x,g.y,cam.x+VWW,cam.y+VHH)<VWW*2.2)say(g,pick(g.boss?LN.boss:g.type==='dog'?LN.dog:LN.idle),2.6)}}
  if(N.msg){N.msg.t-=dt;if(N.msg.t<=0)N.msg=null}
  if(N.tip){N.tip.t-=dt;if(N.tip.t<=0)N.tip=null}
- // cząsteczki otoczenia
+ // ambient particles
  for(const t of N.torches)if(t.out===0&&R()<dt*2.5)N.amb.push({k:'ember',x:t.x+rnd(-2,2),y:t.y-14,vx:rnd(-6,6),vy:rnd(-30,-18),t:0,T:rnd(0.8,1.6)});
  const want=N.ti===0?40:25;
  if(N.amb.filter(a=>a.k!=='ember').length<want&&R()<dt*10){const x=rnd(cam.x-40,cam.x+VWW+40),y=rnd(cam.y-40,cam.y+VHH+40);N.amb.push(N.ti===0?{k:'fly',x,y,vx:rnd(-8,8),vy:rnd(-8,8),t:0,T:rnd(4,9),ph:R()*6}:{k:'dust',x,y,vx:rnd(-3,3),vy:rnd(2,6),t:0,T:rnd(5,10),ph:R()*6})}
- for(const a of N.amb){a.t+=dt;if(a.k==='fly'){a.vx+=rnd(-20,20)*dt;a.vy+=rnd(-20,20)*dt;a.vx=clamp(a.vx,-15,15);a.vy=clamp(a.vy,-15,15)}a.x+=a.vx*dt;a.y+=a.vy*dt}
+ for(const a of N.amb){a.t+=dt;if(a.k==='mote'){a.vx=wind(a.x)*40}if(a.k==='fly'){a.vx+=rnd(-20,20)*dt;a.vy+=rnd(-20,20)*dt;a.vx=clamp(a.vx,-15,15);a.vy=clamp(a.vy,-15,15)}a.x+=a.vx*dt;a.y+=a.vy*dt}
  N.amb=N.amb.filter(a=>a.t<a.T);
 }
 function updateMenu(dt){N.time+=dt;updateGuards(dt);for(const t of N.torches)if(t.out>0)t.out-=dt;updFx(dt)}
 
-// ================= dymki, życie wrogów, cios, życie w tle
+// ================= speech bubbles, enemy health, melee hit, background life
 const LN={
- idle:['Nudy…','Ziewww…','Kto zjadł moją kanapkę?','Jeszcze trzy godziny warty.','Ładna noc na spacer.','Słyszałeś o złodziejce-wróżce?','Kapitan znowu krzyczał.','Muszę naoliwić zbroję.','Czy to był kot?','Ciemno jak w kieszeni.','Brzuch mi burczy.','Ile tu jest pochodni?','Mama mówiła: zostań piekarzem.','Ten hełm mnie uwiera.','Gdzie ja zostawiłem klucze?','Raz, dwa… raz, dwa…'],
- dog:['Hau!','Wrrr…','*węszy*','*drapie się*','Hau hau!','*ziewa*'],
- sus:['Hę?','Kto tam?','Pokaż się!','Coś słyszałem…','Halo?','Wyłaź!'],
- calm:['Pewnie wiatr.','Wydawało mi się.','Wracam na posterunek.','Znowu szczury…','Nic tu nie ma.'],
- alert:['Stój!','Złodziej!','Tam jest!','Łapać go!','Mam cię!','Alarm! ALARM!'],
- wake:['Moja głowa…','Co się stało?!','Kto mnie walnął?!','Gdzie moja sakiewka?!'],
- boss:['Światło wszystko widzi.','Świt jest blisko, złodzieju.','Serce Świtu jest moje.','Czuję cień…'],
- chat:[['Widziałeś coś?','Tylko szczury.'],['Słyszałeś o wróżce?','To tylko bajka.'],['Masz może drobne?','Ktoś mi ukradł sakiewkę!'],['Długa noc…','Każda jest długa.'],['Ten pies na mnie warczy.','Bo śmierdzisz.'],['Grasz po warcie w kości?','Zawsze przegrywam.'],['Kapitan śpi?','Nie, chrapie z otwartymi oczami.'],['Ładny hełm.','Pożyczony.']]
+ idle:['So boring…','Yaaawn…','Who ate my sandwich?','Three more hours of watch.','Nice night for a stroll.','Heard about the pixie thief?','The captain was yelling again.','I should oil this armor.','Was that a cat?','Dark as a pocket in here.','My stomach is growling.','How many torches are there?','Mom said: be a baker.','This helmet pinches.','Where did I leave my keys?','Left, right… left, right…'],
+ dog:['Woof!','Grrr…','*sniff sniff*','*scratches*','Woof woof!','*yawns*'],
+ sus:['Huh?','Who goes there?','Show yourself!','I heard something…','Hello?','Come out!'],
+ calm:['Just the wind.','Must have imagined it.','Back to my post.','Rats again…','Nothing here.'],
+ alert:['Halt!','Thief!','There!','Get them!','Gotcha!','Alarm! ALARM!'],
+ wake:['My head…','What happened?!','Who hit me?!','Where is my purse?!'],
+ boss:['The light sees all.','Dawn is near, thief.','The Heart of Dawn is mine.','I sense a shadow…'],
+ chat:[['Seen anything?','Just rats.'],['Heard about the pixie?','Just a fairy tale.'],['Got any change?','Someone stole my purse!'],['Long night…','They all are.'],['That dog growls at me.','Because you stink.'],['Dice after the shift?','I always lose.'],['Is the captain asleep?','He snores with his eyes open.'],['Nice helmet.','Borrowed it.']]
 };
 function say(e,str,T){if(!N||!e)return;N.bubbles=N.bubbles.filter(b=>b.e!==e);if(N.bubbles.length>=5)N.bubbles.shift();N.bubbles.push({e,s:str,t:0,T:T||2.4});if(e.type)e.say=1;if(mode==='play'&&P&&D(e.x,e.y,P.x,P.y)<520)SFX.blip(e===P?1:e.k?2:e.type==='dog'?3:0)}
 function dmgGuard(g,n){if(g.type==='eye'||g.down||!g.maxHp)return;g.hp=Math.max(0,g.hp-n);g.flash=0.15;txt(g.x,g.y-24,'−'+n,'#f83800');parts(g.x,g.y-14,6,'#fcfcfc',60,0.3);
- if(g.hp<=0){if(g.boss){g.sleep=6;g.hp=Math.ceil(g.maxHp/2);banner('Inkwizytor oszołomiony!','#f87858',2);say(g,'Światło… gaśnie…',2)}
-  else{g.down=true;g.ko=1e9;g.state='patrol';g.path=null;g.sus=0;g.pick=0;g.lure=null;g.found=false;say(g,pick(['Dobranoc…','Mamo…','Uff…','Ała…']),1.8);addMult(0.3,g.x,g.y);if(g.purse>0){N.loot.push({k:'purse',v:g.purse,x:g.x,y:g.y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});g.purse=0}}}}
-function tryHit(){if(mode!=='play'||P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();
+ if(g.hp<=0){if(g.boss){g.sleep=6;g.hp=Math.ceil(g.maxHp/2);banner('Inquisitor stunned!','#f87858',2);say(g,'The light… fades…',2)}
+  else{g.down=true;g.ko=1e9;g.state='patrol';g.path=null;g.sus=0;g.pick=0;g.lure=null;g.found=false;say(g,pick(['Good night…','Mommy…','Oof…','Ugh…']),1.8);addMult(0.3,g.x,g.y);if(g.purse>0){N.loot.push({k:'purse',v:g.purse,x:g.x,y:g.y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});g.purse=0}}}}
+function tryHit(){if(mode!=='play'||P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(hitPet())return;
  let best=null,bd=1e9;for(const g of N.guards){if(g.type==='eye'||g.down)continue;const d=D(g.x,g.y,P.x,P.y);if(d<g.r+P.r+16&&d<bd){bd=d;best=g}}
  if(!best){makeNoise(P.x,P.y,30*noiseMul(),'step');return}
  P.face=Math.atan2(best.y-P.y,best.x-P.x);
  const asleep=best.ko>0||best.sleep>0||best.doze>0||best.trip>0,a=Math.atan2(P.y-best.y,P.x-best.x),behind=asleep||(Math.abs(angD(best.dir,a))>1.9&&best.state!=='alert');
  SFX.thud();N.shake=Math.max(N.shake,3);
- if(behind){dmgGuard(best,2);if(!best.down&&!best.boss){best.ko=Math.max(best.ko,2.5);best.doze=0;best.trip=0;best.state='patrol';best.path=null;best.sus=0;best.found=false}makeNoise(best.x,best.y,50*noiseMul(),'thud');if(!best.down&&R()<0.5)say(best,pick(['Ugh!','Kto…?!']),1.2)}
- else{dmgGuard(best,1);if(!best.down){best.stun=0.5;best.hitCd=Math.max(best.hitCd,0.6);say(best,pick(['Ała!','Ty łotrze!','Au, mój nos!']),1.4);if(best.state!=='alert'){best.sus=1;best.lastSeen={x:P.x,y:P.y};goAlert(best)}}}
+ if(behind){dmgGuard(best,2);if(!best.down&&!best.boss){best.ko=Math.max(best.ko,2.5);best.doze=0;best.trip=0;best.state='patrol';best.path=null;best.sus=0;best.found=false}makeNoise(best.x,best.y,50*noiseMul(),'thud');if(!best.down&&R()<0.5)say(best,pick(['Ugh!','Who…?!']),1.2)}
+ else{dmgGuard(best,1);if(!best.down){best.stun=0.5;best.hitCd=Math.max(best.hitCd,0.6);say(best,pick(['Ouch!','You rascal!','Ow, my nose!']),1.4);if(best.state!=='alert'){best.sus=1;best.lastSeen={x:P.x,y:P.y};goAlert(best)}}}
 }
 function idleEvent(g){
  const r=R();
- if(g.type==='dog'){if(r<0.3){g.spin=1.4;say(g,'Hau! Hau!',1.4)}else if(r<0.5)say(g,'*węszy*',1.6);return}
+ if(g.type==='dog'){if(r<0.3){g.spin=1.4;say(g,'Woof! Woof!',1.4)}else if(r<0.5)say(g,'*sniff*',1.6);return}
  if(g.boss||g.type==='eye')return;
  const mate=N.guards.find(o=>o!==g&&o.type!=='dog'&&o.type!=='eye'&&!o.boss&&o.state==='patrol'&&o.ko<=0&&o.sleep<=0&&D(o.x,o.y,g.x,g.y)<110);
  if(mate&&r<0.6){const pr=pick(LN.chat);g.wait=Math.max(g.wait,4);mate.wait=Math.max(mate.wait,4);mate.path=null;g.lookBase=g.dir=Math.atan2(mate.y-g.y,mate.x-g.x);mate.lookBase=mate.dir=Math.atan2(g.y-mate.y,g.x-mate.x);say(g,pr[0],2.2);mate.chat={s:pr[1],t:1.5};return}
@@ -549,19 +574,63 @@ function updCritters(dt){
    if(dp<50){const a=Math.atan2(c.y-P.y,c.x-P.x);c.tx=c.x+Math.cos(a)*120;c.ty=c.y+Math.sin(a)*120;c.wait=0}
    if(c.wait>0)c.wait-=dt;else{const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d<4){c.wait=rnd(0.5,3);const p=randomFreePoint(c,240);c.tx=p.x;c.ty=p.y}else{const sp=(dp<60||c.scared>0?160:95)*dt,ox=c.x,oy=c.y;c.x+=dx/d*Math.min(sp,d);c.y+=dy/d*Math.min(sp,d);collide(c);c.vx=c.x-ox;c.anim+=D(ox,oy,c.x,c.y);if(D(ox,oy,c.x,c.y)<sp*0.2){c.wait=0.5;const p=randomFreePoint(c,240);c.tx=p.x;c.ty=p.y}}}
    if(c.scared>0)c.scared-=dt;
-   if(c.sayT<=0){c.sayT=rnd(10,25);const g=N.guards.find(g=>g.type!=='eye'&&g.ko<=0&&g.sleep<=0&&g.state==='patrol'&&D(g.x,g.y,c.x,c.y)<90);if(g){if(g.type==='dog'){say(g,'HAU!',1.2);g.spin=0.8}else say(g,pick(['Fuj, szczur!','Aaa! Szczur!','Sio, paskudo!']),2)}else if(R()<0.5)say(c,'pisk!',1.1)}
+   if(c.sayT<=0){c.sayT=rnd(10,25);const g=N.guards.find(g=>g.type!=='eye'&&g.ko<=0&&g.sleep<=0&&g.state==='patrol'&&D(g.x,g.y,c.x,c.y)<90);if(g){if(g.type==='dog'){say(g,'WOOF!',1.2);g.spin=0.8}else say(g,pick(['Ew, a rat!','Aaah! A rat!','Shoo, vermin!']),2)}else if(R()<0.5)say(c,'squeak!',1.1)}
   }else if(c.k==='cat'){
    if(c.sit>0)c.sit-=dt;let tgt=null;
    if(c.follow>0&&P&&mode!=='menu'){c.follow-=dt;if(D(c.x,c.y,P.x,P.y)>30)tgt=P}
-   if(!tgt&&c.chase){if(N.crit.includes(c.chase)&&D(c.x,c.y,c.chase.x,c.chase.y)<280){tgt=c.chase;tgt.scared=1;tgt.wait=0;if(D(c.x,c.y,tgt.x,tgt.y)<12){const p=randomFreePoint(null);tgt.x=p.x;tgt.y=p.y;c.chase=null;c.sit=3;say(c,'Mrrr! Mam cię!',1.6);tgt=null}}else c.chase=null}
+   if(!tgt&&c.chase){if(N.crit.includes(c.chase)&&D(c.x,c.y,c.chase.x,c.chase.y)<280){tgt=c.chase;tgt.scared=1;tgt.wait=0;if(D(c.x,c.y,tgt.x,tgt.y)<12){const p=randomFreePoint(null);tgt.x=p.x;tgt.y=p.y;c.chase=null;c.sit=3;say(c,'Mrrr! Got you!',1.6);tgt=null}}else c.chase=null}
    if(!tgt&&!c.chase&&c.sit<=0&&R()<dt*0.1){const rs=N.crit.filter(o=>o.k==='rat'&&D(o.x,o.y,c.x,c.y)<220);if(rs.length){c.chase=pick(rs);say(c,'!',0.8)}}
-   if(P&&mode==='play'&&D(c.x,c.y,P.x,P.y)<40&&c.follow<=0&&R()<dt*0.6){c.follow=6;say(c,'Mrrr…',1.6)}
+   if(P&&mode==='play'&&D(c.x,c.y,P.x,P.y)<40&&c.follow<=0&&R()<dt*0.6){c.follow=6;say(c,'Purr…',1.6)}
    if(!tgt&&c.sit<=0){if(c.wait>0)c.wait-=dt;else{const dx=c.tx-c.x,dy=c.ty-c.y;if(Math.hypot(dx,dy)<6){c.wait=rnd(1,4);c.sit=R()<0.5?rnd(2,5):0;const p=randomFreePoint(c,300);c.tx=p.x;c.ty=p.y}else tgt={x:c.tx,y:c.ty}}}
    if(tgt){const sp=(c.chase?130:c.follow>0?110:45)*dt,dx=tgt.x-c.x,dy=tgt.y-c.y,d=Math.hypot(dx,dy)||1,ox=c.x,oy=c.y;c.x+=dx/d*Math.min(sp,d);c.y+=dy/d*Math.min(sp,d);collide(c);c.vx=c.x-ox;c.anim+=D(ox,oy,c.x,c.y);c.sit=0;if(D(ox,oy,c.x,c.y)<sp*0.2){const p=randomFreePoint(c,300);c.tx=p.x;c.ty=p.y;c.chase=null}}
-   if(c.sayT<=0){c.sayT=rnd(12,25);const g=N.guards.find(g=>g.type==='guard'&&g.ko<=0&&g.sleep<=0&&g.state==='patrol'&&D(g.x,g.y,c.x,c.y)<110);if(g)say(g,pick(['Kici kici…','Ktoś widział mojego kota?','Ej, kotku!']),2.2);else say(c,'Miau.',1.3)}
-  }else if(c.k==='frog'){if(c.hop>0){c.hop-=dt;c.x+=c.hx*dt;c.y+=c.hy*dt;collide(c)}else{c.wait-=dt;if(c.wait<=0){c.wait=rnd(1.5,5);c.hop=0.35;const a=R()*TAU;c.hx=Math.cos(a)*60;c.hy=Math.sin(a)*60}}if(c.sayT<=0){c.sayT=rnd(12,30);say(c,'Kum!',1.1)}}
+   if(c.sayT<=0){c.sayT=rnd(12,25);const g=N.guards.find(g=>g.type==='guard'&&g.ko<=0&&g.sleep<=0&&g.state==='patrol'&&D(g.x,g.y,c.x,c.y)<110);if(g)say(g,pick(['Here, kitty kitty…','Has anyone seen my cat?','Hey, kitty!']),2.2);else say(c,'Meow.',1.3)}
+  }else if(c.k==='frog'){if(c.hop>0){c.hop-=dt;c.x+=c.hx*dt;c.y+=c.hy*dt;collide(c)}else{c.wait-=dt;if(c.wait<=0){c.wait=rnd(1.5,5);c.hop=0.35;const a=R()*TAU;c.hx=Math.cos(a)*60;c.hy=Math.sin(a)*60}}if(c.sayT<=0){c.sayT=rnd(12,30);say(c,'Ribbit!',1.1)}}
   else if(c.k==='bird'||c.k==='bat'){c.x+=c.vx*dt;c.y+=c.vy*dt+Math.sin(N.time*3+c.ph)*(c.k==='bat'?40:6)*dt;c.t-=dt}
  }
  N.crit=N.crit.filter(c=>!(c.t!==undefined&&c.t<=0));
  N.flyT-=dt;if(N.flyT<=0&&N.ti!==1){N.flyT=rnd(6,13);const k=N.ti===0?'bird':'bat',fromL=R()<0.5,y=cam.y+rnd(20,VHH*2-40),x=fromL?cam.x-20:cam.x+VWW*2+20,n=k==='bird'?ri(1,3):ri(1,2);for(let i=0;i<n;i++)N.crit.push({k,x:x+(fromL?-i*24:i*24),y:y+i*12,vx:(fromL?1:-1)*rnd(90,130),vy:rnd(-15,15),t:VWW*2/80+4,ph:R()*6,r:3})}
 }
+
+// ================= wind, physics, pets
+function wind(x){let w=0.22+0.12*Math.sin(N.time*0.6);for(const g of N.gusts){const d=(x-g.x)/150;w+=g.s*Math.exp(-d*d)}return w}
+function updWind(dt){
+ N.gustT-=dt;if(N.gustT<=0){N.gustT=rnd(4,9);N.gusts.push({x:-250,v:rnd(200,280),s:rnd(0.8,1.4)})}
+ for(const g of N.gusts)g.x+=g.v*dt;N.gusts=N.gusts.filter(g=>g.x<W+300);
+ // liście / płatki niesione podmuchem
+ for(const g of N.gusts){if(R()<dt*g.s*14){const vx0=cam.x,vy0=cam.y;const x=clamp(g.x+rnd(-60,60),vx0-20,vx0+VWW*2+20),y=rnd(vy0,vy0+VHH*2);const pal=N.ti===0?['#f8d878','#58d854','#f878f8','#e45c10','#fcfcfc']:N.ti===1?['#f8b800','#ac7c00','#bcbcbc']:['#bcbcbc','#f8a4c0','#787878'];N.leaves.push({x,y,z:rnd(6,26),vx:rnd(40,90),vy:rnd(-12,12),t:0,T:rnd(2,4),c:pick(pal),ph:R()*6})}}
+ for(const l of N.leaves){const w=wind(l.x);l.t+=dt;l.x+=(l.vx*0.4+w*120)*dt;l.y+=(l.vy+Math.sin(l.t*5+l.ph)*14)*dt;l.z=Math.max(0,l.z+Math.sin(l.t*3+l.ph)*8*dt-4*dt)}
+ N.leaves=N.leaves.filter(l=>l.t<l.T&&l.x<W+40);
+ // krzaki szeleszczą, gdy ktoś przez nie przechodzi
+ for(const b of N.bushes){b.shake=Math.max(0,(b.shake||0)-dt*2.5);const who=[P,...N.guards];for(const e of who){if(!e||(e===P&&mode==='menu'))continue;if(D(e.x,e.y,b.x,b.y)<b.r&&(e===P?P.moving:e.mv)){if((b.shake||0)<0.5){b.shake=1;for(let i=0;i<3;i++)N.parts.push({x:b.x+rnd(-b.r*0.6,b.r*0.6),y:b.y-rnd(4,20),vx:rnd(-40,40),vy:rnd(-60,-20),t:0,T:0.8,c:N.ti===0?'#58d854':N.ti===1?'#f8b800':'#9878f8',s:1,g:220})}}}}
+ // worek na sprężynie
+ if(P){if(!P.sk)P.sk={x:P.x,y:P.y,vx:0,vy:0};const ax=P.x-Math.cos(P.face)*7,ay=P.y-8;const k=140,dmp=9;P.sk.vx+=((ax-P.sk.x)*k-P.sk.vx*dmp)*dt;P.sk.vy+=((ay-P.sk.y)*k-P.sk.vy*dmp+120)*dt;P.sk.x+=P.sk.vx*dt;P.sk.y+=P.sk.vy*dt;if(D(P.sk.x,P.sk.y,ax,ay)>24){P.sk.x=ax;P.sk.y=ay}}
+ for(const g of N.guards){g.vxs=lerp(g.vxs||0,(g.x-(g.lx??g.x))/Math.max(dt,1e-3),Math.min(1,dt*10));g.lx=g.x}
+ if(P){P.vxs=lerp(P.vxs||0,(P.x-(P.lx??P.x))/Math.max(dt,1e-3),Math.min(1,dt*10));P.lx=P.x}
+ // łupy z wysokością i odbiciem
+ for(const l of N.loot){if(l.vz===undefined){l.z=0;l.vz=(l.vx||l.vy)?rnd(140,230):0}if(l.z>0||l.vz>0){l.vz-=900*dt;l.z+=l.vz*dt;if(l.z<=0){l.z=0;if(Math.abs(l.vz)>70){l.vz=-l.vz*0.42;if(l.k!=='gem')SFX.coin&&mode==='play'&&D(l.x,l.y,P.x,P.y)<300&&R()<0.3&&SFX.coin()}else l.vz=0}}}
+}
+function updPets(dt){
+ for(const c of N.crit){
+  if(c.k==='sheep'||c.k==='pig'){
+   c.sayT-=dt;if(c.run>0)c.run-=dt;
+   const dp=P&&mode!=='menu'?D(c.x,c.y,P.x,P.y):999;
+   if(dp<70&&P.moving&&!P.sneak&&c.run<=0){c.run=1.2;const a=Math.atan2(c.y-P.y,c.x-P.x);c.tx=c.x+Math.cos(a)*140;c.ty=c.y+Math.sin(a)*140;c.wait=0;c.eat=0;if(R()<0.5)say(c,c.k==='sheep'?'Baa!':'Oink!',1)}
+   if(c.eat>0){c.eat-=dt;if(c.eat<=0)c.wait=0}
+   else if(c.wait>0){c.wait-=dt;if(c.wait<=0&&R()<0.5)c.eat=rnd(1.5,4)}
+   else{const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);if(d<5){c.wait=rnd(1,4);const p=randomFreePoint(c,220);c.tx=p.x;c.ty=p.y}else{const sp=(c.run>0||c.shorn>0?150:26)*dt,ox=c.x,oy=c.y;c.x+=dx/d*Math.min(sp,d);c.y+=dy/d*Math.min(sp,d);collide(c);c.vx=c.x-ox;c.anim+=D(ox,oy,c.x,c.y);if(D(ox,oy,c.x,c.y)<sp*0.2){const p=randomFreePoint(c,220);c.tx=p.x;c.ty=p.y}}}
+   if(c.shorn>0)c.shorn-=dt;
+   if(c.sayT<=0){c.sayT=rnd(10,24);const g=N.guards.find(g=>g.type!=='eye'&&g.ko<=0&&g.sleep<=0&&g.state==='patrol'&&D(g.x,g.y,c.x,c.y)<110);
+    if(g)say(g,c.k==='sheep'?(c.shorn>0?'Who shaved the sheep?!':pick(['Nice sheep.','Shoo, woolly!','Is that my lunch?'])):pick(['Who let the pig in?','Back to the pen, porky!']),2.2);
+    else say(c,c.k==='sheep'?pick(['Baa.','Baaa…','*munch*']):pick(['Oink.','*snort*','Oink oink!']),1.3)}
+  }else if(c.k==='crow'){
+   c.peck=(c.peck||0)+dt;c.sayT-=dt;
+   const dp=P&&mode!=='menu'?D(c.x,c.y,P.x,P.y):999;
+   if(dp<70||N.noises.some(n=>D(n.x,n.y,c.x,c.y)<n.r*0.8)){c.k='bird';c.vx=(c.x<(P?P.x:0)?-1:1)*rnd(110,150);c.vy=-rnd(40,80);c.t=4;c.ph=R()*6;say(c,'Caw!',0.9);const ox=c.x;setTimeout(()=>{if(N&&N.crit){const p=randomFreePoint(null);N.crit.push({k:'crow',x:p.x,y:p.y,r:3,peck:0,sayT:rnd(8,20)})}},8000)}
+   else if(c.sayT<=0){c.sayT=rnd(10,25);say(c,pick(['Caw.','*peck peck*','Caaaw!']),1.1)}
+  }
+ }
+}
+function hitPet(){for(const c of N.crit){if((c.k!=='sheep'&&c.k!=='pig')||D(c.x,c.y,P.x,P.y)>30)continue;
+ if(c.k==='sheep'){if(c.shorn<=0){c.shorn=30;for(let i=0;i<22;i++)N.parts.push({x:c.x+rnd(-8,8),y:c.y-rnd(4,14),vx:rnd(-120,120),vy:rnd(-160,-40),t:0,T:rnd(0.8,1.4),c:'#fcfcfc',s:2,g:300});say(c,'BAA?!',1.6);SFX.puff()}else say(c,'Baa…',1.2)}
+ else{say(c,'SQUEEE!',1.4);SFX.sus()}
+ c.run=2.5;const a=Math.atan2(c.y-P.y,c.x-P.x);c.tx=c.x+Math.cos(a)*200;c.ty=c.y+Math.sin(a)*200;c.wait=0;c.eat=0;makeNoise(c.x,c.y,90,'step');return true}return false}
