@@ -136,17 +136,18 @@ const LORE={
    'Thirty winters ago the sun went grey over <b>Ashvale</b>. The harvests failed, the rivers froze, and the <b>Order of Dawn</b> rode into <b>Varrowgate</b> promising light.',
    'They kept their word, after a fashion. From the old fae shrines of the Wildwood they tore the last ember of the sun, the <b>Heart of Dawn</b>, and locked it in their cathedral. Then they passed the <b>Lantern Law</b>: whoever walks the night without an Order lantern hangs at sunrise.',
    'In twelve nights comes the <b>Feast of Last Light</b>. The Inquisitor will bind the Heart to the cathedral spire, and the sun will rise for the Order alone.',
-   'You are the <b>Hollow Hand</b>, the last thieves\' guild in the Sumpways beneath the city. The dark is yours. First the gold: the Lord-Regent keeps the last pixies of the Wildwood caged in lanterns in his walled gardens, and his purses pay the Order\'s blades.']},
+   'None of that is your problem. You are a thief of the <b>Hollow Hand</b>, the last guild in the Sumpways beneath the city, and all you want is to steal enough to survive the winter. The Lord-Regent\'s walled gardens are rich, badly guarded, and lit by caged pixies. Easy money.',
+   'It is never easy money.']},
   5:{k:'Chapter II',t:"The Usurers' Vault",ti:1,p:[
-   'The Regent\'s gardens are poorer now, and the whole of Varrowgate is whispering about a hand with no face.',
+   'The Regent\'s gardens are poorer now, and the whole of Varrowgate is whispering about a hand with no face. You would have preferred they didn\'t.',
    'Every tithe squeezed from a starving realm ends up in the <b>Gilded Counting-House</b> of the Usurers\' Guild. Somewhere among the coin are the keys, the bribes and the old builders\' plans you will need to get into the cathedral.',
-   'The usurers trust no one. They keep hounds, captains, and a great many locks.']},
+   'The usurers trust no one. They keep hounds, captains, a great many locks, and their own thieves: the <b>Velvet Knives</b>. You just came for the coin. Everyone else, it seems, came for you.']},
   9:{k:'Chapter III',t:'The Cathedral of Dawn',ti:2,p:[
    'Its candles never go out. Its bells ring the curfew. Under its vaults the inquisitors pray to a sun they stole.',
-   'The <b>Cathedral of Dawn</b> is the Order\'s heart, and its Watcher Eyes see in the dark. Three nights to rob its reliquaries and learn the Inquisitor\'s path before the Feast.']},
+   'You never meant to come here. But the gates are shut, the Guild wants you gone, the Order wants you hanged, and the only way out of Varrowgate runs through the <b>Cathedral of Dawn</b>. Its Watcher Eyes see in the dark. Its reliquaries are full of gold. Might as well.']},
   12:{k:'The Feast of Last Light',t:'The Heart of Dawn',ti:2,p:[
    'The bells are ringing. The <b>Inquisitor of Dawn</b> carries the Heart through the nave himself.',
-   'Lift it from him: three touches, from behind, unseen. Then run for the Sumpways before the sun is bound forever.']},
+   'You could still walk away. You could also lift it from him: three touches, from behind, unseen, and every power in Ashvale would owe you, or want you dead. For a thief who only wanted to survive the winter, it is a very bad idea. You were always going to do it.']},
  },
  win:'On the thirteenth morning, for the first time in thirty winters, the sun rose whole and red over Ashvale. In the Sumpways they say a hand with no face put it back in the sky.',
  lose:'Under the Lantern Law there is only one sentence. The Hollow Hand will remember you.'

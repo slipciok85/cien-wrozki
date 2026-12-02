@@ -105,3 +105,11 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .pn.nar.lore{width:min(900px,100%)}
 .lore .scene img{height:clamp(70px,19vh,190px);object-fit:cover}
 .ttl .kick{white-space:nowrap}
+
+.whisper{margin:10px 0 12px;padding:10px 12px;background:rgba(8,6,12,.55);border-left:3px solid var(--gold)}
+.whisper p{margin:6px 0 0;color:#e0d6bc;line-height:1.45;text-shadow:2px 2px 0 #000}
+.whisper p.intel{color:#d8b8f8}
+.choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.choice .btn{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:10px 12px;white-space:normal}
+.choice .btn small{font-size:calc(var(--u)*7);opacity:.85;line-height:1.3}
+@media (max-width:560px){.choice{grid-template-columns:1fr}}

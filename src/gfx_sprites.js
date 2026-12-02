@@ -117,6 +117,15 @@ function buildCritters(){
  CRIT.shorn=[0,1].map(f=>one(11,8,P=>{P('#f8b8f8',2,2,6,3);P('#f878f8',2,4,6,1);P('#242424',8,1,3,3);P('#000',9,2,1,1);P('#242424',2+f,5,1,3);P('#242424',7-f,5,1,3)}));
  CRIT.pig=[0,1].map(f=>one(10,7,P=>{P('#f8b8f8',1,1,7,4);P('#f878f8',1,4,7,1);P('#f8b8f8',7,1,3,3);P('#f878f8',9,2,1,1);P('#000',8,1,1,1);P('#f878f8',0,1,1,1);P('#f878f8',2+f,5,1,2);P('#f878f8',6-f,5,1,2)}));
  CRIT.crow=[one(6,5,P=>{P('#242424',1,1,4,3);P('#545454',2,1,2,1);P('#000',4,0,2,2);P('#f8b800',5,1,1,1);P('#000',2,4,1,1);P('#000',3,4,1,1)}),one(6,5,P=>{P('#242424',1,2,4,2);P('#000',3,3,2,1);P('#f8b800',5,3,1,1);P('#000',2,4,1,1);P('#000',3,4,1,1)})];
+ CRIT.mouse=[0,1].map(f=>one(5,2,P=>{P('#887060',1,0,3,2);P('#a89078',1,0,2,1);P('#f8b8f8',4,0,1,1);P('#000',3,0,1,1);P('#f8b8f8',0,f,1,1)}));
+ CRIT.pigeon=[one(7,5,P=>{P('#7c7c8c',1,1,4,3);P('#bcbcc8',2,2,2,1);P('#5c5c6c',4,0,2,2);P('#58a878',4,2,1,1);P('#000',5,0,1,1);P('#f8a040',6,1,1,1);P('#f87858',2,4,1,1);P('#f87858',4,4,1,1);P('#4c4c5c',0,2,1,1)}),
+  one(7,5,P=>{P('#7c7c8c',1,1,4,3);P('#bcbcc8',2,2,2,1);P('#5c5c6c',4,2,2,2);P('#58a878',4,1,1,1);P('#000',5,2,1,1);P('#f8a040',6,3,1,1);P('#f87858',2,4,1,1);P('#f87858',4,4,1,1);P('#4c4c5c',0,1,1,1)})];
+ CRIT.sparrow=[one(6,4,P=>{P('#ac7c00',1,1,3,2);P('#f8d878',2,2,1,1);P('#7c4c20',3,0,2,2);P('#000',4,0,1,1);P('#3c3c3c',5,1,1,1);P('#7c4c20',0,1,1,1);P('#3c3c3c',2,3,1,1)}),
+  one(6,4,P=>{P('#ac7c00',1,1,3,2);P('#f8d878',2,2,1,1);P('#7c4c20',3,2,2,1);P('#000',4,2,1,1);P('#3c3c3c',5,3,1,1);P('#7c4c20',0,0,1,1);P('#3c3c3c',2,3,1,1)})];
+ CRIT.shroom={
+  red:one(7,6,P=>{P('#f83800',0,1,4,2);P('#f87858',1,0,2,1);P('#fcfcfc',1,1,1,1);P('#fcfcfc',3,2,1,1);P('#f8e8c0',1,3,2,3);P('#a81000',4,3,3,1);P('#f8e8c0',5,4,1,2)}),
+  fae:one(7,6,P=>{P('#3cbcfc',0,1,4,2);P('#a4e4fc',1,0,2,1);P('#fcfcfc',2,1,1,1);P('#bce8f8',1,3,2,3);P('#9878f8',4,2,3,2);P('#d8b8f8',5,2,1,1);P('#bce8f8',5,4,1,2)}),
+  brown:one(7,5,P=>{P('#7c4c20',0,1,4,1);P('#ac7c00',1,0,2,1);P('#f8d878',1,2,2,3);P('#7c4c20',4,2,3,1);P('#f8d878',5,3,1,2)})};
  CRIT.frog=[one(5,3,P=>{P(NC.grn,0,1,5,2);P(NC.grnL,1,1,3,1);P(NC.blk,1,0,1,1);P(NC.blk,3,0,1,1)}),one(5,4,P=>{P(NC.grn,0,0,5,2);P(NC.grnL,1,0,3,1);P(NC.grn,0,2,1,2);P(NC.grn,4,2,1,2)})];
 }
 // ---------- 16x16 tiles (1 tile = 32 world units)
@@ -138,6 +147,17 @@ function paintObstacle(o,ti){
   for(let i=0;i<R*2;i++){const a=srnd()*6.28,d=srnd()*R*0.75;px(x,srnd()<0.5?NC.grnL:NC.grnD,cx+Math.cos(a)*d|0,cy+Math.sin(a)*d*0.85|0,1,1)}
   if(srnd()<0.5)for(let i=0;i<4;i++)px(x,NC.redL,cx+(srnd()-0.5)*R*1.2|0,cy+(srnd()-0.5)*R|0,1,1);
   const oc=outline(c);return{c:oc,dx:o.x+o.w/2-oc.width,dy:o.y+o.h-oc.height*2+2}}
+ if(o.rock){ // Warcraft 2 style boulder cluster: chunky grey rocks, lit from the top-left
+  const pad=4,Wc=ow+pad*2,Hc=oh+pad*2+8,c=mkC(Wc,Hc),x=c.getContext('2d');const rocks=[];
+  const n=Math.max(4,Math.round(ow*oh/70));for(let i=0;i<n;i++)rocks.push({x:pad+srnd()*ow,y:pad+8+srnd()*oh,r:3+srnd()*Math.min(7,ow*0.22)});
+  rocks.sort((a,b)=>a.y-b.y);
+  const C=ti===2?['#2c2c3c','#545468','#8888a0','#bcbcd0','#f0f0f8']:['#2c2c2c','#585858','#8c8c8c','#bcbcbc','#f0f0f0'];
+  for(const r of rocks){const rr=r.r|0,cx=r.x|0,cy=r.y|0,top=cy-rr;
+   for(let yy=-rr;yy<=rr;yy++){const half=Math.round(Math.sqrt(Math.max(0,rr*rr-yy*yy))*(yy<0?0.9:1.05));for(let xx=-half;xx<=half;xx++){const l=(-xx-yy*1.3)/rr;const ci=yy>rr*0.55?0:l>0.9?3:l>0.1?2:l>-0.6?1:0;px(x,C[ci],cx+xx,cy+yy-rr*0.25|0,1,1)}}
+   // facets and a crack, like the hand-painted rocks
+   px(x,C[4],cx-(rr>>1),top+1,Math.max(1,rr>>2),1);px(x,C[1],cx+(rr>>2),cy-(rr>>1),1,Math.max(1,rr>>1));px(x,C[3],cx-(rr>>1)-1,cy-1,1,1)}
+  for(let i=0;i<8;i++)px(x,C[srnd()<0.5?1:2],pad+srnd()*ow|0,Hc-2-(srnd()*3|0),1,1);
+  const oc=outline(c);return{c:oc,dx:o.x-pad*2-2,dy:o.y+o.h-Hc*2+4}}
  let Hh;if(k==='p')Hh=ti===2?28:22;else if(k==='w')Hh=ti===2&&o.w>o.h?6:ti===0?11:15;else Hh=ti===2?7:ti===0?6:9;
  const Wd=ow,Ht=oh+Hh,c=mkC(Wd,Ht),x=c.getContext('2d'),fy=oh,fh=Hh;
  if(ti===0){

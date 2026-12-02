@@ -34,6 +34,8 @@ You are the **Hollow Hand**, the last thieves' guild in the Sumpways beneath the
 | ![Fae Gardens](.github/assets/garden.png) | ![Usurers' Vault](.github/assets/vault.png) | ![Cathedral of Dawn](.github/assets/cathedral.png) |
 | **The Fae Gardens** — the Lord-Regent keeps the last pixies of the Wildwood caged in lanterns, and his purses pay the Order's blades. | **The Usurers' Vault** — every tithe of a starving realm ends up here, along with the keys and plans you need for the cathedral. | **The Cathedral of Dawn** — candles that never go out, Watcher Eyes that see in the dark, and on the last night the Inquisitor himself. |
 
+*You only want to steal and survive the winter. Ashvale has other plans.* The story stays in the background: whispers after every night, secret meetings to eavesdrop on, sealed letters, a rival guild, two choices that change how it ends, and a Journal that keeps it all.
+
 Slip through the dark, pick the guards' pockets, douse the torches, build your **loot chain** and make it back to the hideout before dawn. Between nights, build up your thief with gadgets, items, charms and constellations.
 
 ## Features
@@ -43,7 +45,8 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **Loot chain** — your sack counts as chips, every theft raises the multiplier, and the hideout pays out chips × mult. Get spotted and the chain breaks.
 - **Run building** — level-ups, a fence's shop with mergeable gadget tiers, items, charms (5 slots), constellations, and a curse every third night.
 - **A world beyond the walls** — layered parallax skylines of Ashvale (the Regent's keep, the rooftops of Varrowgate, the cathedral with the Heart burning in its rose window) and illustrated chapter cards that tell the story.
-- **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, a cat, crows, frogs and bats, wind gusts that carry leaves across the map.
+- **Intrigue in the background** — random events: a rival thief of the Velvet Knives who races you for the loot (knock them out to take their sack, or let the guards catch them), secret meetings you can eavesdrop on, sealed letters, and two story choices with consequences.
+- **A living world** — guards with health and speech bubbles (they chat, nap on duty, trip on gravel), sheep, pigs, rats, mice and the cats that chase them, flocks of pigeons and sparrows pecking grain, crows, frogs, bats and moths around the torches; glowing fae mushrooms, moss and grass pushing between the stones, Warcraft 2 style rock clusters, wind gusts that carry leaves across the map.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
 
