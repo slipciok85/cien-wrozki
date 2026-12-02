@@ -84,6 +84,11 @@ function scaleC(c,k){const o=mkC(Math.round(c.width*k),Math.round(c.height*k)),x
 function buildCharSprites(key,spec,dog,k,unit,painter){
  const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=painter||(dog?paintDogS:unit?paintUnitS:paintHumanS),q=unit?(c=>c):quantC;
  for(let f=0;f<4;f++){let d=q(fn(spec,0,f)),u=q(fn(spec,1,f)),r=q(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
+ // extra poses: squashed "down" steps for a six-frame walk, a breathing frame and a blink
+ {const sq=c=>{const o=mkC(c.width,c.height),x=o.getContext('2d'),cut=Math.round(c.height*0.74);x.drawImage(c,0,cut,c.width,c.height-cut,0,cut,c.width,c.height-cut);x.drawImage(c,0,0,c.width,cut-1,0,1,c.width,cut-1);return o};
+  const bs=dog?null:{...spec,eyes:spec.race==='orc'?'#24481a':'#40241c'};
+  [[0,'d'],[1,'u'],[2,'r']].forEach(([di,kk])=>{const A=set[kk];if(dog){A[4]=A[1];A[5]=A[3];A[6]=A[0];A[7]=A[0];return}A[4]=sq(A[1]);A[5]=sq(A[3]);A[6]=sq(A[0]);let b=A[0];try{b=q(fn(bs,di,0));if(k)b=scaleC(b,k)}catch(e){b=A[0]}A[7]=b});
+  for(let i=4;i<8;i++)set.l[i]=flipC(set.r[i])}
  set.ko=rotC(set.r[0]);set.sil=silC(set.d[0],'#58f898');set.shd={};for(const k of ['d','u','r','l'])set.shd[k]=set[k].map(c=>silC(c,'#000000'));{const c=silC(set.d[0],'#58f898'),x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height);for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if((i+y)&1)id.data[(y*c.width+i)*4+3]=0;x.putImageData(id,0,0);set.silS=c}set.white=silC(set.d[0],'#fcfcfc');
  if(unit&&(spec.armor||spec.helm==='great'||spec.helm==='plumed'||spec.helm==='kettle'||spec.helm==='horned'||spec.pauldMetal||spec.shield)){ // glint masks: only the highlight tones of metal and gold
   const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]},mt=T4(spec.metal||'#a8a8b0').map(rgb),gd=T4(spec.trim||'#e0b030').map(rgb);
