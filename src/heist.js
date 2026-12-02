@@ -92,27 +92,6 @@ function drawArrows(){for(const a of N.arrows||[])fxArrow(a);
  for(const ps of N.passages)if(ps.rope){const A=ps.a;s.strokeStyle='#c8a060';s.lineWidth=2;s.beginPath();s.moveTo(E2(A.x),E2(A.y));s.lineTo(E2(A.x)+4,E2(A.y)-60);s.stroke();FR('#8c6034',A.x-3,A.y-4,6,6)}}
 // ---------- the planning screen (between the shop and the night)
 let MAPIMG=null;
-function paintAshvale(){if(MAPIMG)return MAPIMG;const w=384,h=216,c=mkC(w,h),x=c.getContext('2d');let sd=9;const r=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);
- const F=(col,X,Y,W2,H2)=>{x.fillStyle=col;x.fillRect(X|0,Y|0,W2|0,H2|0)};
- F('#c8b890',0,0,w,h);for(let i=0;i<900;i++)F(r()<0.5?'#bcac80':'#d4c8a0',r()*w,r()*h,2,2);
- // sea and river
- x.fillStyle='#3c6c8c';x.beginPath();x.moveTo(0,150);x.quadraticCurveTo(70,160,90,216);x.lineTo(0,216);x.fill();x.fillStyle='#5a8aa8';for(let i=0;i<40;i++)F('#5a8aa8',r()*70,170+r()*44,6,1);
- x.strokeStyle='#3c6c8c';x.lineWidth=7;x.beginPath();x.moveTo(384,60);x.bezierCurveTo(260,90,200,150,60,170);x.stroke();x.strokeStyle='#5a8aa8';x.lineWidth=2;x.stroke();
- // city wall
- x.strokeStyle='#5a4a3a';x.lineWidth=5;x.beginPath();x.ellipse(196,112,170,94,0,0,TAU);x.stroke();x.strokeStyle='#8c7c6c';x.lineWidth=2;x.stroke();
- for(let a=0;a<TAU;a+=TAU/14){const X=196+Math.cos(a)*170,Y=112+Math.sin(a)*94;F('#3c2c1c',X-4,Y-4,8,8);F('#8c7c6c',X-3,Y-3,6,5)}
- // houses
- for(let i=0;i<420;i++){const a=r()*TAU,d=Math.sqrt(r())*0.92,X=196+Math.cos(a)*165*d,Y=112+Math.sin(a)*90*d;if(Math.abs((Y-170)+(X-60)*0.4)<8&&X<300)continue;F('#3c2c1c',X,Y,5,4);F(r()<0.5?'#a84a2a':'#8c3c24',X,Y-1,5,2)}
- // cathedral on the hill
- F('#6a5a4a',282,24,40,26);F('#ece6d4',290,10,24,30);F('#ece6d4',298,0,8,12);F('#f8b800',301,16,2,4);F('#3c2c1c',296,34,12,6);
- // market square
- F('#d8c8a0',168,124,28,18);for(let i=0;i<6;i++)F(['#f83800','#f8b800','#3cbcfc'][i%3],170+i*4,128,3,3);
- // graveyard crosses
- for(let i=0;i<10;i++){const X=296+r()*40,Y=140+r()*24;F('#4a4a52',X,Y,1,4);F('#4a4a52',X-1,Y+1,3,1)}
- // ships
- for(let i=0;i<4;i++){const X=12+i*18,Y=186+(i%2)*10;F('#5a3818',X,Y,12,3);F('#ece6d4',X+5,Y-8,1,8);F('#ece6d4',X+2,Y-7,6,5)}
- x.fillStyle='rgba(60,40,20,.25)';for(let i=0;i<w;i+=4){x.fillRect(i,0,1,h)}x.strokeStyle='#5a3818';x.lineWidth=4;x.strokeRect(2,2,w-4,h-4);
- MAPIMG=c.toDataURL();return MAPIMG}
 function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
 function conOffers(nw){return withSeed('c'+nw,()=>{const fs=Object.keys(FACTIONS).sort(()=>R()-.5).slice(0,2);return fs.map(f=>{const C=pick(CONTRACTS.filter(c=>c.f===f));return{id:C.id,f,n:C.n?C.n(nw):0,g:C.g(nw)}})})}
 const SCOUT={plans:{n:['Buy the district plans','Kup plany dzielnicy'],d:['Chests and passages are marked for you all night, and sewer grates start unlocked.','Skrzynie i przejścia są oznaczone przez całą noc, a kraty kanałów otwarte.'],c:w=>14+w*3},
@@ -180,9 +159,8 @@ function heistShopHtml(){G.goods=G.goods||[];if(!G.mkt||G.mktW!==G.wave){rollMar
  <div class="box" style="margin-top:12px"><h4>${L2('Standing with the factions','Reputacja we frakcjach')}</h4>${rep}</div>`}
 // ---------- the daylight market heist
 const CITC=['#a84a2a','#3c6c8c','#6a8a3a','#8c6034','#7a3aa8','#b89060','#506070','#a83c5a'];
-function citSet(i){const k='cit'+i;if(!SPR[k]){const c=CITC[i%CITC.length];buildCharSprites(k,{team:c,cloth:shadeHex(c,-0.35),hoodC:c,helm:i%3===0?'hood':i%3===1?'cap':null,hair:['#503018','#1c1010','#a06030','#e8e8e8'][i%4],beard:i%2?['#503018','#6a4a2a'][i%2]:null,robe:i%4===2?1:0,armor:0,belt:i%2,leather:'#5a3818',pouch:1,glove:null,eyes:'#fcfcfc',weapon:'none'},false,0,true)}return SPR[k]}
 function setupMarket(){N.day=1;N.dur=Math.min(N.dur,75);for(const t of N.torches)t.out=9999;N.crowd=[];N.hubs=[];for(let i=0;i<5;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}if(!N.hubs.length)N.hubs.push({x:W/2,y:H/2});const n=24;
- for(let i=0;i<n;i++){const hub=N.hubs[i%N.hubs.length],p=randomFreePoint(hub,90);N.crowd.push({hub,x:p.x,y:p.y,face:R()*TAU,anim:0,moving:false,path:null,wait:rnd(0,3),sk:i%CITC.length,purse:Math.round(6+G.wave*2.2),picked:false,shout:0,flash:0})}
+ for(let i=0;i<n;i++){const hub=N.hubs[i%N.hubs.length],p=randomFreePoint(hub,90);N.crowd.push({hub,x:p.x,y:p.y,face:R()*TAU,anim:0,moving:false,path:null,wait:rnd(0,3),sk:i%12,purse:Math.round(6+G.wave*2.2),picked:false,shout:0,flash:0})}
  // market stalls (props that drop coins when smashed)
  for(const h of N.hubs){const p=randomFreePoint(h,50);if(p)N.props.push({k:pick(['crate','barrel','vase']),x:p.x,y:p.y,ph:R()*6,hp:1,stall:1})}
  N.tip={s:L2('Market day: stay close to the crowd to blend in, walk instead of running and pick pockets from behind with E. Witnesses will shout.','Dzień targowy: trzymaj się tłumu, żeby się wtopić, chodź zamiast biegać i okradaj od tyłu klawiszem E. Świadkowie będą krzyczeć.'),t:9}}
@@ -203,16 +181,6 @@ GT.seer={n:'Witch-seer',r:16,fov:1.2,range:260,sp:44,sc:120,purse:4,shout:460,hp
 ACH.push({id:'hunter',n:'Hunt the Hunter',d:'Knock out the Thief-taker.'},{id:'seer',n:'Blind the Seer',d:'Silence the Witch-seer.'},{id:'stake1',n:'Raising the Stakes',d:'Win on any stake.'},{id:'market',n:'Busy Hands',d:'Pick 8 pockets on a market day.'},{id:'rep3',n:'Friends in Low Places',d:'Reach rank 3 with a faction.'},{id:'hide',n:'Home Sweet Hideout',d:'Upgrade the hideout.'});
 // ---------- the hideout screen
 let HIDEIMG=null;
-function paintHideout(){const w=256,h=120,c=mkC(w,h),x=c.getContext('2d'),F=(col,X,Y,W2,H2)=>{x.fillStyle=col;x.fillRect(X,Y,W2,H2)};const H2=META.hide||{};
- F('#1c1410',0,0,w,h);for(let y=0;y<70;y+=8)for(let X=(y/8%2)*8;X<w;X+=16){F('#2c2018',X,y,15,7);F('#3c2c20',X,y,15,1)}F('#3c2c1c',0,70,w,50);for(let X=0;X<w;X+=24)F('#2c2014',X,70,1,50);
- F('#f8b800',120,20,3,5);F('#fcfcfc',121,18,1,2);x.fillStyle='rgba(248,184,0,.12)';x.beginPath();x.arc(121,24,40,0,TAU);x.fill();
- for(let i=0;i<(H2.bunks|0)+1;i++){F('#5a3818',8+i*30,52,26,18);F('#a84a2a',10+i*30,50,22,6);F('#ece6d4',10+i*30,48,6,4)}
- if(H2.bench){F('#6a4a28',150,56,50,14);F('#8c6034',150,54,50,3);F('#bcbcbc',160,48,4,6);F('#58d854',176,50,6,4);F('#e45c10',188,50,4,4)}
- if(H2.table){F('#5a3818',96,78,52,20);F('#c8b890',100,74,44,10);F('#a84a2a',112,77,6,3);F('#3c6c8c',126,76,10,2)}
- if(H2.stash){F('#3c2c1c',214,84,26,18);F('#ac7c00',214,84,26,3);F('#f8d878',220,80,4,4);F('#f8d878',226,79,4,4)}
- if(H2.fence){F('#7a3aa8',30,82,14,20);F('#fcfcfc',33,86,8,4);F('#f8b800',48,90,8,8)}
- if(H2.quiver){F('#5a3818',236,40,8,30);for(let i=0;i<4;i++){F('#8c6034',236+i*2,30,1,12);F(['#3cbcfc','#58d854','#f8b800','#c8a060'][i],236+i*2,28,2,3)}}
- x.fillStyle='rgba(0,0,0,.35)';x.fillRect(0,0,w,4);HIDEIMG=c.toDataURL();return HIDEIMG}
 function showHideout(){HIDEIMG=null;const H2=META.hide||{},m=META.marks||0;
  const rows=Object.keys(HIDE).map(k=>{const h=HIDE[k],l=H2[k]|0,c=hideCost(k,l);return `<div class="recipe"><b>${LL(h.n)} ${'▮'.repeat(l)}${'▯'.repeat(h.max-l)}</b><p>${LL(h.d)}</p><button class="btn sm pri" data-a="hbuy" data-v2="${k}" ${l>=h.max||m<c?'disabled':''}>${l>=h.max?L2('Max','Maks.'):c+' '+L2('marks','znaków')}</button></div>`}).join('');
  show(`<div class="pn"><h2>${L2('The Hideout','Kryjówka')}</h2><p class="sub">${L2('Every run, win or lose, earns Hollow Hand marks. Spend them here: upgrades last forever.','Każdy run, wygrany czy przegrany, daje znaki Pustej Dłoni. Wydawaj je tutaj: ulepszenia zostają na zawsze.')}</p><div class="scene">${IMG(paintHideout(),512,240)}</div><p class="best">${L2('Marks','Znaki')}: ${m}</p><div class="recipes">${rows}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}

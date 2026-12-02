@@ -57,13 +57,13 @@ function leanDI(img,x,y,vx){const l=Math.abs(vx)>60?Math.sign(vx)*2:0;if(!l||NES
 function npcSet(k,col){if(!SPR[k])buildCharSprites(k,k==='kid'?{team:'#6a8a3a',hoodC:'#5a7a2a',cloth:'#4a3a2a',helm:'hood',eyes:'#fcfcfc',belt:0}:k==='prisoner'?{team:'#8c7c6c',cloth:'#6a5a4a',hair:'#503018',beard:'#6a4a2a',armor:0,belt:0,glove:null,leather:'#4a3020'}:k==='rival'?{team:'#b0203c',hoodC:'#8a1830',cloth:'#3a1018',helm:'hood',mask:'#000',eyes:'#f8d878',weapon:'twin',pouch:1,trim:'#e0e0e0'}:{team:'#3c3458',hoodC:'#2c2840',cloth:'#1c1828',helm:'hood',eyes:'#c38bff',robe:1,belt:0,trim:'#c0a060'},false,0,true);return SPR[k]}
 function drawNpc(e,set,hp){const k=dirKey(e.face),fr=charFrame(e,e.moving,9),img=set[k][fr]||set[k][0];
  if(e.state==='ko'){s.globalAlpha=0.7;shadowAt(e.x,e.y+4,20);s.save();s.translate(E2(e.x),E2(e.y));s.rotate(Math.PI/2);DI(img,-img.width,-36);s.restore();s.globalAlpha=1;if(Math.floor(N.time*2)%2)FR('#fcfcfc',e.x+10,e.y-26,4,2);return}
- castShadow(set.shd[k][fr],e.x,e.y,48);shadowAt(e.x,e.y+4,18);leanDI(img,e.x-img.width,e.y+6-48+(!e.moving&&(N.time%1.4)<0.7?2:0),0);
+ castShadow(set.shd[k][fr],e.x,e.y,48);shadowAt(e.x,e.y+4,18);leanDI(img,e.x-img.width,e.y+8-img.height*2,0);
  if(e.flash>0){e.flash-=1/60;s.globalAlpha=0.6;DI(set.white?set.white[k][fr]:img,e.x-img.width,e.y+6-48);s.globalAlpha=1}
  if(hp){for(let i=0;i<e.maxHp;i++)FR(i<e.hp?'#f83800':'#381830',e.x-e.maxHp*3+i*6,e.y-56,4,2)}}
 const WALK6=[1,4,0,3,5,0];
 function idleFr(e){const t=N.time+(e.ph||0)+(e.x||0)*0.013;return (t%3.9)<0.13?7:(t%1.6)<0.8?6:0}
 function charFrame(e,moving,step){return moving?WALK6[Math.floor(e.anim/((step||9)*0.67))%6]:idleFr(e)}
-function heroFr(anim,moving,sneak){return moving?WALK6[Math.floor(anim/(sneak?4:6))%6]:idleFr(P||{})}
+function heroFr(anim,moving,sneak){if(sneak)return moving?[4,6,5,6][Math.floor(anim/6)%4]:6;return moving?WALK6[Math.floor(anim/6)%6]:idleFr(P||{})}
 function drawHound(g){const set=houndSet(g.breed),lying=g.ko>0||g.sleep>0||g.trip>0;let img,pose='idle',fr=0;const k=dirKey(g.dir),side=k==='r'||k==='l',t=N.time+g.ph;
  if(lying){pose='sleep'}else if(g.idleA){pose=g.idleA.k==='sniffg'||g.idleA.k==='chew'?'sniff':g.idleA.k;fr=Math.floor(t*(pose==='scratch'?10:pose==='curl'?8:pose==='bark'?8:4))}
  else if(g.mv){pose=g.state==='alert'?'run':g.track?'sniff':'walk';fr=Math.floor((g.anim||0)/(pose==='run'?5:7))}else fr=Math.floor(t*2.5);
@@ -79,15 +79,16 @@ function drawGuard(g){
  if(g.type==='eye'){shadowAt(g.x,g.y+2,22);DI(SPR.eyeBase,g.x-13,g.y-26);const c=cbHex(g.state==='alert'?'#f83800':g.sus>0.3?'#f8b800':'#0078f8');FR(c,g.x-2+Math.cos(g.dir)*2,g.y-20+Math.sin(g.dir)*2,4,4);return}
  if(g.type==='dog'&&g.breed){drawHound(g);return}
  const set=SPR[g.skin]||SPR[g.type],lying=g.ko>0||g.sleep>0||g.trip>0;
+ if(g.fallT>0&&g.ko>0&&set.r){drawFall(g,set);return}
  if(lying){shadowAt(g.x,g.y+2,g.r*2.4);const img=set.ko;DI(img,g.x-img.width,g.y-img.height-2);
   if(g.ko>0&&!g.down)for(let i=0;i<3;i++){const a=N.time*4+i*2.1;FR('#f8d878',g.x+Math.cos(a)*10,g.y-14+Math.sin(a)*4,2,2)}
   return}
  const big=g.boss,fr=charFrame(g,g.mv,big?12:9),k=g.spin>0?['d','r','u','l'][Math.floor(N.time*12)%4]:dirKey(g.dir);let img=set[k][fr];
  const foot=big?68:g.type==='dog'?22:48;castShadow(set.shd?set.shd[k][fr]:null,g.x,g.y,foot);
  if(g.flash>0)img=set.white||img;
- const bob=!g.mv&&((N.time+g.ph)%1.2<0.6)?2:0,dz=g.doze>0?2:0;
+ const bob=0,dz=g.doze>0?2:0,lgA=g.atkT>0.15?(g.atkT-0.15)/0.15*6:0;
  shadowAt(g.x,g.y+4,g.r*(big?1.7:1.5));
- leanDI(img,g.x-img.width,g.y+6-foot+bob+dz,g.vxs||0);
+ leanDI(img,g.x-img.width+Math.cos(g.dir)*lgA,g.y+6-foot+bob+dz+Math.sin(g.dir)*lgA*0.7,g.vxs||0);
  if(set.gl&&!NESF&&!(g.flash>0)){const li=g.lit||0;if(li>0.12){const gl=set.gl[k][fr],pul=0.75+0.25*Math.sin(N.time*3+g.ph),sc=g.boss?1:1;s.save();s.globalCompositeOperation='lighter';s.globalAlpha=Math.min(0.85,li*0.9)*pul;
   // brighten the side that faces the light
   const ld=g.litDir||0,ox=Math.round(Math.cos(ld)*1)*2;DI(gl,g.x-img.width+ox*0,g.y+6-foot+bob+dz);s.restore();
@@ -102,7 +103,7 @@ function drawHero(x,y,face,alpha,anim,moving,sneak){
  const sack=Math.min(4,Math.floor(Math.sqrt(G.carried)*0.35));if(sack>0){const sp2=(x===P.x&&P.sk)?P.sk:null,sx=sp2?sp2.x-sack:x+(dirKey(face)==='l'?6:-14),sy=sp2?sp2.y-sack-6:y-18;FR('#000000',sx-2,sy-2,sack*2+6,sack*2+6);FR('#ac7c00',sx,sy,sack*2+2,sack*2+2);FR('#f8b800',sx,sy,2,sack*2)}
  s.globalAlpha=1;
 }
-function drawTorch(t){
+function drawTorch(t){if(t.lantern){drawLantern(t);return}
  const x=t.x,y=t.y;
  if(t.wall){FR('#242424',x-2,y-8,4,8);FR('#7c7c7c',x-4,y-10,8,2)}
  else{FR('rgba(0,0,0,.4)',x-6,y+2,12,4);FR('#242424',x-2,y-14,4,18);FR('#7c7c7c',x-2,y-14,2,18);FR('#242424',x-6,y-16,12,4);FR('#7c7c7c',x-6,y-16,12,2);FR('#545454',x-4,y+2,8,2)}
@@ -278,7 +279,7 @@ function drawOverlays(){heistDrawWorld();
  scrSpace(()=>{
   // znacznik gracza
   if(mode!=='menu'){const bx=BX(P.x),by=BY(P.y-52);const big=N.markT>0;const bob=Math.floor(N.time*4)%2;
-   if(big){const k=(N.time*1.2)%1,r=Math.round(8+k*28);s.globalAlpha=1-k;s.fillStyle='#58f898';for(let i=0;i<24;i++){const a=i/24*TAU;s.fillRect(Math.round(bx+Math.cos(a)*r),Math.round(BY(P.y)+Math.sin(a)*r*0.7),2,2)}s.globalAlpha=1;T('YOU',bx,by-8-bob,'#58f898',{al:'center',big:true})}
+   if(big){const k=(N.time*1.2)%1,r=Math.round(8+k*28);s.globalAlpha=1-k;s.fillStyle='#58f898';for(let i=0;i<24;i++){const a=i/24*TAU;s.fillRect(Math.round(bx+Math.cos(a)*r),Math.round(BY(P.y)+Math.sin(a)*r*0.7),2,2)}s.globalAlpha=1;T('YOU',bx,by-8-bob,'#58f898',{al:'center'})}
    const c=big?'#58f898':'#58f898';s.globalAlpha=big?1:0.75;s.fillStyle='#000000';s.fillRect(bx-3,by-1-bob,7,4);s.fillRect(bx-2,by+2-bob,5,2);s.fillRect(bx-1,by+3-bob,3,2);s.fillStyle=c;s.fillRect(bx-2,by-bob,5,1);s.fillRect(bx-1,by+1-bob,3,1);s.fillRect(bx,by+2-bob,1,1);s.globalAlpha=1}
   for(const g of N.guards){
    const bx=BX(g.x),top=BY(g.y-(g.boss?72:g.type==='eye'?30:g.type==='dog'?22:50));
