@@ -32,10 +32,10 @@ function tone(dest,wave,f,t,d,v,o){
  if(wave==='tri')osc.setPeriodicWave(AU.waves.tri);else osc.setPeriodicWave(AU.waves[wave]||AU.waves.p50);
  osc.frequency.setValueAtTime(f,t);
  if(o.slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,f*o.slide),t+d);
- if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.value=f*0.012;l.connect(lg);lg.connect(osc.frequency);l.start(t+0.12);l.stop(t+d+0.05)}
+ if(o.vib){const l=c.createOscillator(),lg=c.createGain();l.frequency.value=5.5;lg.gain.value=f*0.012;l.connect(lg);lg.connect(osc.frequency);l.start(t+0.12);l.stop(t+d+0.05);l.onended=()=>{try{l.disconnect();lg.disconnect()}catch(e){}}}
  if(wave==='tri'){g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d-0.008);g.gain.linearRampToValueAtTime(0,t+d)}
  else{g.gain.setValueAtTime(v,t);g.gain.linearRampToValueAtTime(v*(o.sus??0.62),t+Math.min(d*0.6,0.14));g.gain.setValueAtTime(v*(o.sus??0.62),t+Math.max(0.01,d-0.025));g.gain.linearRampToValueAtTime(0,t+d)}
- osc.connect(g);g.connect(dest);osc.start(t);osc.stop(t+d+0.02);osc.__end=t+d+0.05;
+ osc.connect(g);g.connect(dest);osc.start(t);osc.stop(t+d+0.02);osc.onended=()=>{try{osc.disconnect();g.disconnect()}catch(e){}};osc.__end=t+d+0.05;
  if(dest===AU.mus)AU.active.push(osc);
 }
 function noiseHit(dest,t,d,v,o){
@@ -43,7 +43,7 @@ function noiseHit(dest,t,d,v,o){
  const s=c.createBufferSource();s.buffer=o.metal?AU.noise2:AU.noise;s.playbackRate.setValueAtTime(o.rate||1,t);if(o.rateTo)s.playbackRate.exponentialRampToValueAtTime(o.rateTo,t+d);
  const f=c.createBiquadFilter();f.type=o.ft||'highpass';f.frequency.value=o.fq||1000;
  const g=c.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(0.001,t+d);
- s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);s.__end=t+d+0.05;
+ s.connect(f);f.connect(g);g.connect(dest);s.start(t,Math.random()*0.5);s.stop(t+d+0.02);s.onended=()=>{try{s.disconnect();f.disconnect();g.disconnect()}catch(e){}};s.__end=t+d+0.05;
  if(dest===AU.mus)AU.active.push(s);
 }
 // --- sequencer

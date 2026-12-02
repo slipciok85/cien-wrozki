@@ -7,8 +7,8 @@ const gIco=(id,t)=>`<span class="ico t${t}">${IMG(icoURL(id,null,3),36,36)}</spa
 const iIco=it=>`<span class="ico r${it.r}">${IMG(icoURL(it.ic[0],it.ic[1],3),36,36)}</span>`;
 const fmtMod=(k,v)=>`<span class="${v>0?'pos':'neg'}">${v>0?'+':'-'}${Math.abs(v)}${PCT[k]?'%':''} ${SN[k]}</span>`;
 const modsHtml=m=>`<div class="mods">${Object.keys(m).map(k=>fmtMod(k,m[k])).join('')}</div>`;
-let last=performance.now();
-function frame(t){let dt=(t-last)/1000;if(!(dt>0))dt=0;dt=Math.min(0.05,dt);last=Math.max(last,t);try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}render();document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
+let last=performance.now(),lastDraw=0;
+function frame(t){let dt=(t-last)/1000;if(!(dt>0))dt=0;dt=Math.min(0.05,dt);last=Math.max(last,t);try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}const calm=(mode==='between'||mode==='over'||mode==='pause')&&!TR;if(!calm||t-lastDraw>66){lastDraw=t;render()}document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
 function hideOv(){ov.className='hid';ov.innerHTML=''}
 function show(html,cls){ov.className=cls||'';ov.innerHTML=html;trDom(ov);ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}

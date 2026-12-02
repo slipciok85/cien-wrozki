@@ -564,7 +564,7 @@ function update(dt){
 }
 function updFx(dt){
  N.noises=N.noises.filter(n=>(n.t+=dt)<0.7);
- for(const p of N.parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.94;p.vy=p.vy*0.94+(p.g||0)*dt}N.parts=N.parts.filter(p=>p.t<p.T);
+ if(N.parts.length>700)N.parts.splice(0,N.parts.length-700);if(N.texts.length>40)N.texts.splice(0,N.texts.length-40);for(const p of N.parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.94;p.vy=p.vy*0.94+(p.g||0)*dt}N.parts=N.parts.filter(p=>p.t<p.T);
  for(const t of N.texts){t.t+=dt;t.y-=(t.t<0.2?40:14)*dt}N.texts=N.texts.filter(t=>t.t<1.3);
  for(const g of N.ghosts)g.t+=dt;N.ghosts=N.ghosts.filter(g=>g.t<0.25);
  for(const b of N.bubbles)b.t+=dt;N.bubbles=N.bubbles.filter(b=>b.t<b.T);
@@ -702,7 +702,7 @@ function updPets(dt){
   }else if(c.k==='crow'){
    c.peck=(c.peck||0)+dt;c.sayT-=dt;
    const dp=P&&mode!=='menu'?D(c.x,c.y,P.x,P.y):999;
-   if(dp<70||N.noises.some(n=>D(n.x,n.y,c.x,c.y)<n.r*0.8)){c.k='bird';c.vx=(c.x<(P?P.x:0)?-1:1)*rnd(110,150);c.vy=-rnd(40,80);c.t=4;c.ph=R()*6;say(c,'Caw!',0.9);const ox=c.x;setTimeout(()=>{if(N&&N.crit){const p=randomFreePoint(null);N.crit.push({k:'crow',x:p.x,y:p.y,r:3,peck:0,sayT:rnd(8,20)})}},8000)}
+   if(dp<70||N.noises.some(n=>D(n.x,n.y,c.x,c.y)<n.r*0.8)){c.k='bird';c.vx=(c.x<(P?P.x:0)?-1:1)*rnd(110,150);c.vy=-rnd(40,80);c.t=4;c.ph=R()*6;say(c,'Caw!',0.9);const ox=c.x;{const n0=N;setTimeout(()=>{if(N===n0&&N.crit){const p=randomFreePoint(null);if(p)N.crit.push({k:'crow',x:p.x,y:p.y,r:3,peck:0,sayT:rnd(8,20)})}},8000)}}
    else if(c.sayT<=0){c.sayT=rnd(10,25);say(c,pick(['Caw.','*peck peck*','Caaaw!']),1.1)}
   }
  }
