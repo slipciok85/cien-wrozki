@@ -210,7 +210,7 @@ function paintHoundFB(B,dir,fr,raw){// front (dir 0) and back (dir 1) views, 14x
   P(C[1],4,0,6,4);P(C[2],5,0,3,2);if(B.ears==='up'){P(S[1],3,-1+1,2,2);P(S[1],9,0,2,2)}const t=a?1:-1;P(S[2],6+t,10,2,4);P(S[1],6+t*2,13,2,2)}
  return raw?c:outline(c)}
 function houndSet(breed){const key='hound_'+breed;if(SPR[key])return SPR[key];const B=BREEDS[breed],set={};
- const up=c=>outline(scaleC(c,1.3));
+ const up=c=>outline(scaleC(c,1.12));
  const side=(pose,n)=>{const r=[];for(let f=0;f<n;f++)r.push(up(paintHound(B,pose,f,1)));return r};
  set.r={walk:side('walk',4),run:side('run',4),sniff:side('sniff',4),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
  set.l={};for(const k in set.r)set.l[k]=set.r[k].map(flipC);

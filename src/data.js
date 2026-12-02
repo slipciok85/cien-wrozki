@@ -113,7 +113,7 @@ const THEMES=[
 ];
 const GT={
  guard:{n:'Guard',r:13,fov:1.25,range:230,sp:52,sc:138,purse:1},
- dog:{n:'Hound',r:14,fov:1.7,range:150,sp:70,sc:190,smell:85},
+ dog:{n:'Hound',r:12,fov:1.7,range:150,sp:70,sc:190,smell:85},
  lamp:{n:'Lamplighter',r:13,fov:1.2,range:250,sp:48,sc:132,lantern:150,purse:1.4},
  eye:{n:'Watcher Eye',r:15,fov:.62,range:340},
  captain:{n:'Captain',r:16,fov:1.5,range:270,sp:58,sc:160,purse:3,shout:420},
