@@ -36,7 +36,7 @@ const STORY={
  }
 };
 function chapterOf(w){return w<=4?1:w<=8?2:3}
-function journal(t){G.journal=G.journal||[];G.journal.push({w:G.wave,t});(N.ev=N.ev||{}).intel=(N.ev.intel||[]).concat(t)}
+function journal(t,p){G.journal=G.journal||[];G.journal.push({w:G.wave,t,p});(N.ev=N.ev||{}).intel=(N.ev.intel||[]).concat(t)}
 const DOORS=()=>[{x:W/2,y:BW+22},{x:W/2,y:H-BW-22},{x:BW+22,y:H/2},{x:W-BW-22,y:H/2}];
 // ---------- set up tonight's events
 function storyNight(){
@@ -46,7 +46,7 @@ function storyNight(){
  if(f.fae==='free')N.ev.faeHelp=1;
  if(w<2)return;
  const ev=new Set();
- const rivalP=f.knives==='ally'?0:(f.knives==='enemy'&&w>=9)?1:0.35;
+ const rivalP=(f.knives==='ally'||G.f.noRival)?0:(f.knives==='enemy'&&w>=9)?1:0.35;
  if(R()<rivalP||(w===6&&!G.metRival&&f.knives!=='ally'))ev.add('rival');
  if(R()<0.3||w===3||w===7||w===10)ev.add('envoy');
  if(R()<0.35||w===2)ev.add('letter');
@@ -116,5 +116,5 @@ function updEnvoy(dt){const e=N.envoy,g=e.g,w=G.wave;
  if(g.state!=='patrol'||g.ko>0||g.sleep>0||g.down){e.gone=true;e.leaveT=1.2;say(e,'I was never here.',1.6);g.hold=false;return}
  e.t-=dt;if(e.t<=0&&!e.done){e.t=3.4;const pr=e.ch.lines[(e.i>>1)%e.ch.lines.length];say(e.i%2?e:g,pr[e.i%2],3);e.i++}
  if(P&&mode==='play'&&!e.done){const d=D(P.x,P.y,e.x,e.y);if(d<95&&P.vis<0.5){e.prog+=dt;if(!G.tipEnv){G.tipEnv=1;N.tip={s:'A secret meeting! Stay close and hidden to eavesdrop.',t:6}}}else e.prog=Math.max(0,e.prog-dt*0.5);
-  if(e.prog>=6){e.done=true;journal(e.ch.intel);give(25+w*6,P.x,P.y,'#c38bff');addMult(0.5,P.x,P.y);banner('You overheard a secret! (see the Journal)','#c38bff',3);SFX.lvl();e.gone=true;e.leaveT=4;g.hold=false}}
+  if(e.prog>=6){e.done=true;journal(e.ch.intel,['envoy','usurer','priest'][chapterOf(w)-1]);give(25+w*6,P.x,P.y,'#c38bff');addMult(0.5,P.x,P.y);banner('You overheard a secret! (see the Journal)','#c38bff',3);SFX.lvl();e.gone=true;e.leaveT=4;g.hold=false}}
 }

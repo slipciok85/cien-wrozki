@@ -151,6 +151,7 @@ function brickFace(x,X,Y,W,Hh,base,mortar){px(x,base,X,Y,W,Hh);for(let yy=0;yy<H
 function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px(x,'#000000',X+(srnd()*W|0),Y+(srnd()*H|0),1,1);px(x,shadeHex(base,0.3),X,Y,W,1);px(x,shadeHex(base,0.15),X,Y,1,H)}
 // ---------- obstacles (half resolution): returns {c,dx,dy} in world units
 function paintObstacle(o,ti){
+ if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
  if(o.tree){ // broad-leaf tree: overlapping leaf clumps, 4 tones, lit from the top-left; some bear apples

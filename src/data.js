@@ -1,6 +1,6 @@
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= DATA
-const R=Math.random,rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(R()*a.length)];
+let R=Math.random;const rnd=(a,b)=>a+R()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1)),pick=a=>a[Math.floor(R()*a.length)];
 const clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,D=(a,b,c,d)=>Math.hypot(c-a,d-b);
 const TAU=Math.PI*2;
 const angD=(a,b)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return d};
@@ -105,6 +105,8 @@ const CHARS=[
  {n:'Cog',t:'Tinkerer',c:'#ffb35c',d:'Starts with two gadgets and faster cooldowns. Heavier footsteps, though.',m:{gadget:25,speed:-8,silence:-10},start:['sling','smoke'],f:{}},
  {n:'Magpie',t:'Hoarder',c:'#ffd36b',d:'Loot is worth 40% more. The alarm rises faster, and one extra guard shows up every night.',m:{greed:40,luck:10},start:['sling'],f:{alarmMul:1.4,extraGuard:1}},
  {n:'Whisper',t:'Ghost',c:'#e8eef5',d:'Carries no gadgets. Every night without an alarm earns a triple Ghost bonus.',m:{stealth:18,silence:20},start:[],f:{noGadgets:1,ghostMul:3}},
+ {n:'Rook',t:'Roof-runner',c:'#d8a860',d:'Sewer and rooftop passages are silent and twice as fast for her. Quick on her feet, light on armour.',m:{speed:10,maxHp:-2,dodge:6},start:['moss'],f:{roofer:1},lock:'roof5'},
+ {n:'Vesper',t:'Turncoat Knife',c:'#d04060',d:'A deserter of the Velvet Knives. Her disguises last twice as long, and no rival thief comes after her.',m:{finesse:12,stealth:6},start:['jack'],f:{disgMul:2,noRival:1},lock:'rival'},
 ];
 const THEMES=[
  {n:'Fae Gardens',ambient:'#0c1a1e',carpet:'moss',dark:[6,14,22]},

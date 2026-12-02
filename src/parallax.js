@@ -58,7 +58,7 @@ function plxTile(img,ox,y){const w=img.width;let x=((ox%w)+w)%w-w;for(;x<VWW;x+=
 function drawParallax(){
  if(!N)return;if(!PLX||PLX.ti!==N.ti)PLX=plxBuild(N.ti);const L=PLX,p=L.pal,t=N.time;
  const topY=BY(0),botY=BY(H),camX=cam.x/2;
- const dawn=N.dawn||0;
+ const dawn=Math.max(N.dawn||0,clamp((N.time/(N.dur||60)-0.55)/0.45,0,1)*0.45);
  // sky in flat bands (dithered seams)
  const hz=topY-2,bandH=Math.max(8,Math.round((hz+40)/6));
  const sky=p.sky.map((c,i)=>dawn>0?mixHex(c,['#2a1c4a','#4a2a5a','#7a3a5a','#b0504c','#e07840','#f8b060'][i],dawn):c);

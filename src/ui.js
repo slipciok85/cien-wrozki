@@ -14,14 +14,14 @@ function show(html,cls){ov.className=cls||'';ov.innerHTML=html;trDom(ov);ov.scro
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
 function loadBest(){try{return JSON.parse(localStorage.getItem('hf-best')||'{}')}catch(e){return{}}}
 function saveBest(win){try{const b=loadBest();b.wave=Math.max(b.wave||0,G.wave);b.gold=Math.max(b.gold||0,Math.round(G.tot.gold));b.cash=Math.max(b.cash||0,G.tot.best||0);if(win)b.wins=(b.wins||0)+1;localStorage.setItem('hf-best',JSON.stringify(b))}catch(e){}}
-function startRun(ci){auInit();tipsSeen={};G=makeG(ci);recalcSet();G.hp=maxHp();beginNight()}
+function startRun(ci,o){auInit();tipsSeen={};dropSave();G=makeG(ci);G.diff=PREF.diff;G.noDogs=PREF.noDogs;if(o)Object.assign(G,o);recalcSet();G.hp=maxHp();beginNight()}
 // Chapter cards before nights 1, 5, 9 and 12
 const SCENE={};
 let SKIPLORE=false;
-function beginNight(){const ch=LORE.chapters[G.wave];if(SKIPLORE||!ch||(G.seenCh||{})[G.wave]){startNight();return}(G.seenCh=G.seenCh||{})[G.wave]=1;mode='between';
+function beginNight(){const ch=LORE.chapters[G.wave];if(SKIPLORE||G.tut||!ch||(G.seenCh||{})[G.wave]){startNight();return}(G.seenCh=G.seenCh||{})[G.wave]=1;mode='between';
  const img=SCENE[ch.ti]||(SCENE[ch.ti]=plxScene(ch.ti));
  show(`<div class="pn nar lore"><p class="kick">${ch.k}</p><h2>${ch.t}</h2><div class="scene">${IMG(img,384,104)}</div>${ch.p.map(x=>`<p>${x}</p>`).join('')}<div class="row" style="margin-top:14px"><button class="btn pri" data-a="night">Into the night</button></div></div>`)}
-function startNight(){genNight();storyNight();G.hp=maxHp();for(const g of G.gadgets)g.cd=1+R();sneakToggle=false;hideOv();N.calmT=0;
+function startNight(){G.buff=G.buff||{};G.buff.locksN=G.buff.locks;G.buff.locks=0;const disgNow=G.buff.disg;G.buff.disg=0;markNight();withSeed('n'+G.wave,()=>genNight());storyNight();payAlly();placePosters();if(G.tut)tutSetup();if(disgNow){P.disg={t:30,skin:N.guards.find(g=>g.type==='guard')?.skin||'u_guard_0_0'}}G.hp=maxHp();for(const g of G.gadgets)g.cd=1+R();sneakToggle=false;hideOv();N.calmT=0;
  mode='trans';musPlay('start');
  TR={k:'in',t:0,T:1.6,x:P.x,y:P.y,title:G.wave===12?'Night 12 · Inquisitor of Dawn':`Night ${G.wave} · ${N.th.n}`,sub:N.curse?`Curse: ${CU[N.curse].n} — ${CU[N.curse].d}`:N.obj?`Contract: ${N.obj.o.t(N.obj.n)}`:'',subc:N.curse?'#c38bff':'#7ff5d2',cb:()=>{mode='play';last=performance.now()}};
  if(G.wave===12)N.tip={s:'Steal the Heart of Dawn from the Inquisitor (3 times from behind) and run to the hideout.',t:8};
@@ -33,7 +33,8 @@ function endNight(){
  const w=G.wave;
  if(w===12){gameOver(false,'Dawn broke before you escaped with the Heart.');return}
  const inH=P.inHide,chips=G.carried;let cashed=0,lost=0;
- if(inH){let m=G.mult;if(hasT('heart'))m+=Math.floor(chips/100);cashed=chips*m;G.bank+=cashed;N.st.banked+=cashed}else{lost=chips*0.4;G.bank+=chips-lost}
+ if(inH){let m=G.mult;if(hasT('heart'))m+=Math.floor(chips/100);cashed=chips*m;G.bank+=cashed;N.st.banked+=cashed}else{lost=chips*(G.ally==='runner'?0.15:0.4);G.bank+=chips-lost}
+ G.wantedD=wantedAfterNight();
  G.carried=0;
  const ghost=N.st.spotted===0?Math.round((8+w*4)*(G.f.ghostMul||1)):0;if(ghost)G.tot.ghosts++;
  const fence=Math.round(Math.max(0,st('fence'))*(1+w*0.06));
@@ -46,12 +47,12 @@ function endNight(){
  mode='between';saveBest(false);musPlay('shop');showSummary();
 }
 function gameOver(win,why){
- if(mode==='over')return;mode='over';TR=null;saveBest(win);const b=loadBest();
+ if(mode==='over')return;mode='over';TR=null;if(G.tut){showTutDone();return}saveBest(win);const b=loadBest();dropSave();if(win)achv('heart');let dailyHtml='';if(G.daily){achv('daily');const sc=Math.round(G.bank+(G.tot.gold||0)*0.5)+(win?500:0);const L=dailyRecord(sc,G.ci,G.wave);dailyHtml=`<div class="box" style="margin:10px 0"><h4>Daily heist · ${G.daily}</h4><p class="tg">Your score: ${sc}</p><table>${L.map((e,i)=>`<tr><td>${i+1}. ${CHARS[e.ci].n}</td><td>${e.score} · night ${e.wave}</td></tr>`).join('')}</table></div>`}
  if(win){G.bank+=G.carried*G.mult;G.carried=0}
  musPlay(win?'win':'over');
  const rank=win?(G.tot.spotted<=3?'Legend of Shadows':G.tot.spotted<=12?'Master Thief':'Loud but effective'):'';
  show(`<div class="pn nar"><p class="kick">${win?'Victory':'Run over'}</p><h2>${win?'The Heart of Dawn is yours':'Caught'}</h2><div class="hd" style="margin:6px 0 12px">${IMG(sprURL(heroSprites(G.ci,G.ch.c)[win?'d':'u'][0],3),72,102)}<p class="sub" style="margin:0">${win?`Rank: <b class="gold">${rank}</b>. `+'<br><br><i>'+LORE.win+' '+epilogue()+'</i>':why+` You reached night ${G.wave}.<br><br><i>${LORE.lose}</i>`}</p></div>
- <table><tr><td>Thief</td><td>${G.ch.n} · ${G.ch.t}</td></tr><tr><td>Total gold stolen</td><td>${Math.round(G.tot.gold)}g</td></tr><tr><td>Best single stash</td><td>${G.tot.best||0}g</td></tr><tr><td>Pickpockets</td><td>${G.tot.picks}</td></tr><tr><td>Guards knocked out</td><td>${G.tot.kos}</td></tr><tr><td>Times spotted</td><td>${G.tot.spotted}</td></tr><tr><td>Ghost nights</td><td>${G.tot.ghosts}</td></tr><tr><td>Record: furthest night</td><td>${b.wave||G.wave}</td></tr></table>
+ ${dailyHtml}<table><tr><td>Thief</td><td>${G.ch.n} · ${G.ch.t}</td></tr><tr><td>Total gold stolen</td><td>${Math.round(G.tot.gold)}g</td></tr><tr><td>Best single stash</td><td>${G.tot.best||0}g</td></tr><tr><td>Pickpockets</td><td>${G.tot.picks}</td></tr><tr><td>Guards knocked out</td><td>${G.tot.kos}</td></tr><tr><td>Times spotted</td><td>${G.tot.spotted}</td></tr><tr><td>Ghost nights</td><td>${G.tot.ghosts}</td></tr><tr><td>Record: furthest night</td><td>${b.wave||G.wave}</td></tr></table>
  <div class="row"><button class="btn pri" data-a="again">Play again</button><button class="btn" data-a="menu">Main menu</button></div></div>`);
 }
 function nextStep(){G.flags=G.flags||{};if(G.wave===4&&!G.flags.fae){showChoice('fae');return}if(G.wave===8&&!G.flags.knives){showChoice('knives');return}
@@ -60,21 +61,21 @@ function howHtml(short){return `<div class="how"><div><h3>Controls</h3><ul><li><
 function showTitle(){
  const b=loadBest();
  show(`<div class="pn ttl"><p class="kick">A dark-age stealth roguelite · twelve nights · one dawn</p><h1>Heist<br>Fever</h1><p class="lead">Thirty winters ago the sun went grey over Ashvale. The Order of Dawn locked its last ember in their cathedral and hangs anyone caught in the dark. You are a thief of the Hollow Hand. You only want to steal and survive the winter. Ashvale has other plans.</p>
- <div class="row" style="margin-top:20px"><button class="btn pri" data-a="chars">New heist</button><button class="btn" data-a="how">How to play</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="lang">Language: ${LANG==='pl'?'Polski':'English'}</button></div>
+ <div class="row" style="margin-top:20px">${hasSave()?'<button class="btn pri" data-a="cont">Continue</button>':''}<button class="btn ${hasSave()?'':'pri'}" data-a="chars">New heist</button><button class="btn" data-a="daily">Daily heist</button><button class="btn" data-a="tut">Tutorial</button><button class="btn" data-a="ach">Achievements</button><button class="btn" data-a="how">How to play</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="lang">Language: ${LANG==='pl'?'Polski':'English'}</button></div>
  <p class="legal">© 2026 slipciok85 · All rights reserved · Copying, modifying or redistributing this game is prohibited</p>
  ${b.wave?`<p class="best">Record: night ${b.wave} · ${b.gold||0}g · best stash ${b.cash||0}g · wins: ${b.wins||0}</p>`:''}</div>`,'clear');
 }
 function showHow(){show(`<div class="pn"><h2>How to play</h2><p class="sub">Under the Lantern Law the guards hunt and you never fight fair: you slip past, pick pockets and steal. Between nights you build up your thief at the Back-Alley Fence.</p>${howHtml(false)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="chars">Choose a thief</button><button class="btn" data-a="menu">Back</button></div><p class="legal">Heist Fever © 2026 slipciok85. All rights reserved. This game is licensed for private, non-commercial play only. You may not copy, modify, redistribute, sell or reuse it or any part of it (code, art, music, story, characters) without written permission.</p></div>`)}
 function showChars(){
- show(`<div class="pn"><h2>Choose your thief</h2><p class="sub">Each one breaks a different rule.</p><div class="grid">${CHARS.map((c,i)=>`<div class="card pickable" data-a="pick" data-v="${i}" tabindex="0" role="button"><div class="hd">${IMG(sprURL(heroSprites(i,c.c).d[0],3),72,102,'av')}<div><div class="ti" style="color:${c.c}">${c.n}</div><div class="tg">${c.t}</div></div></div><p class="grow">${c.d}</p>${modsHtml(c.m)}<div class="tg">Starts with: ${c.start.length?c.start.map(s2=>GD[s2].n).join(', '):'no gadgets'}</div></div>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn" data-a="menu">Back</button></div></div>`);
+ show(`<div class="pn"><h2>Choose your thief</h2><p class="sub">Each one breaks a different rule.</p><div class="row diffrow"><span class="tg">Difficulty</span>${Object.keys(DIFF).map(k=>`<button class="btn sm ${PREF.diff===k?'pri':''}" data-a="diff" data-v="${k}">${DIFF[k].n}</button>`).join('')}<button class="btn sm ${PREF.noDogs?'pri':''}" data-a="nodogs">${PREF.noDogs?'No hounds: on':'No hounds: off'}</button></div><div class="grid">${CHARS.map((c,i)=>charLocked(i)?`<div class="card locked"><div class="hd">${IMG(sprURL(silC(heroSprites(i,c.c).d[0],'#202028'),3),72,102,'av')}<div><div class="ti">???</div><div class="tg">Locked</div></div></div><p class="grow">${'Unlock: '+(ACH.find(a=>a.id===c.lock)||{}).d}</p></div>`:`<div class="card pickable" data-a="pick" data-v="${i}" tabindex="0" role="button"><div class="hd">${IMG(sprURL(heroSprites(i,c.c).d[0],3),72,102,'av')}<div><div class="ti" style="color:${c.c}">${c.n}</div><div class="tg">${c.t}</div></div></div><p class="grow">${c.d}</p>${modsHtml(c.m)}<div class="tg">Starts with: ${c.start.length?c.start.map(s2=>GD[s2].n).join(', '):'no gadgets'}</div></div>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn" data-a="menu">Back</button></div></div>`);
 }
 function epilogue(){const f=G.flags||{};let t='';t+=f.fae==='free'?'A small light flew out of the cathedral ahead of you and did not come back. The pixies of the Wildwood sang that night. ':'Somewhere in the Fence\'s cellar a lantern went dark for good. ';t+=f.knives==='ally'?'The Velvet Knives took the credit, and the Guild took the city. You took your cut and a long nap.':f.knives==='enemy'?'The Knives still put a price on your head. It went up, which you choose to take as a compliment.':'Nobody knows who did it, and that is exactly how you like it.';return t}
-function showChoice(id){const c=STORY.choices[id];show(`<div class="pn nar lore"><p class="kick">${c.k}</p><h2>${c.t}</h2><p>${c.p}</p><div class="choice"><button class="btn pri" data-a="choose" data-v="${id}:a">${c.a[0]}<small>${c.a[1]}</small></button><button class="btn" data-a="choose" data-v="${id}:b">${c.b[0]}<small>${c.b[1]}</small></button></div></div>`)}
+function showChoice(id){const c=STORY.choices[id];show(`<div class="pn nar lore"><p class="kick">${c.k}</p><h2>${c.t}</h2><div class="speaker">${portraitImg(id==='fae'?'fae':'mask',80)}<p>${c.p}</p></div><div class="choice"><button class="btn pri" data-a="choose" data-v="${id}:a">${c.a[0]}<small>${c.a[1]}</small></button><button class="btn" data-a="choose" data-v="${id}:b">${c.b[0]}<small>${c.b[1]}</small></button></div></div>`)}
 function choose(v){const [id,o]=v.split(':');G.flags=G.flags||{};
- if(id==='fae'){if(o==='a'){G.flags.fae='free';G.stats.stealth+=5;G.journal.push({w:G.wave,t:'You let the lantern-fae go. She circled your head three times and promised to light the way. +5 stealth, and chests glow for you in the dark.'})}else{G.flags.fae='sold';G.bank+=120;G.journal.push({w:G.wave,t:'You sold the lantern-fae to the Fence for 120 gold. She stopped knocking on the glass when the coins changed hands.'})}}
- if(id==='knives'){if(o==='a'){G.flags.knives='ally';G.journal.push({w:G.wave,t:'You struck a deal with the Velvet Knives: the cathedral plans for peace on your streets, and a fire on the Feast night.'})}else{G.flags.knives='enemy';G.bank+=150;G.journal.push({w:G.wave,t:'You sold the velvet mask to the Order for 150 gold. The Knives found out by morning. They will be waiting in the cathedral.'})}}
+ if(id==='fae'){if(o==='a'){G.flags.fae='free';G.stats.stealth+=5;G.journal.push({w:G.wave,p:'fae',t:'You let the lantern-fae go. She circled your head three times and promised to light the way. +5 stealth, and chests glow for you in the dark.'})}else{G.flags.fae='sold';G.bank+=120;G.journal.push({w:G.wave,p:'fae',t:'You sold the lantern-fae to the Fence for 120 gold. She stopped knocking on the glass when the coins changed hands.'})}}
+ if(id==='knives'){if(o==='a'){G.flags.knives='ally';G.journal.push({w:G.wave,p:'mask',t:'You struck a deal with the Velvet Knives: the cathedral plans for peace on your streets, and a fire on the Feast night.'})}else{G.flags.knives='enemy';G.bank+=150;G.journal.push({w:G.wave,p:'mask',t:'You sold the velvet mask to the Order for 150 gold. The Knives found out by morning. They will be waiting in the cathedral.'})}}
  nextStep()}
-function showJournal(back){const j=(G.journal||[]).slice().reverse();show(`<div class="pn nar lore"><p class="kick">The Hollow Hand</p><h2>Journal</h2>${j.length?j.map(e=>`<p><b>Night ${e.w}.</b> ${e.t}</p>`).join(''):'<p>Nothing yet. Keep your ears open: secret meetings, sealed letters and the whispers of the Sumpways all end up here.</p>'}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="${back}">Back</button></div></div>`)}
+function showJournal(back){const j=(G.journal||[]).slice().reverse();show(`<div class="pn nar lore"><p class="kick">The Hollow Hand</p><h2>Journal</h2>${j.length?j.map(e=>`<p class="jentry">${e.p?portraitImg(e.p,40):''}<b>Night ${e.w}.</b> ${e.t}</p>`).join(''):'<p>Nothing yet. Keep your ears open: secret meetings, sealed letters and the whispers of the Sumpways all end up here.</p>'}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="${back}">Back</button></div></div>`)}
 function showSummary(){
  const s2=G.sum,line=s2.spotted===0?'Like a ghost. Nobody even knows you were here.':s2.spotted<=2?'A few raised voices, but the loot is yours.':'A noisy night. The guards will be talking about you for a while.';
  const rows=[['Loot collected tonight',Math.round(s2.gold)+'g'],['Stashed in the vault (with mult)',Math.round(s2.banked)+'g'],[s2.inH?`Dawn in the hideout: sack ${Math.round(s2.chips)} × ${fmt2(s2.mult)}`:'Dawn caught you outside the hideout',s2.inH?'+'+Math.round(s2.cashed)+'g':'-'+Math.round(s2.lost)+'g'],['Best mult of the night','x'+fmt2(s2.bestMult||1)],['Ghost bonus (no alarm)',s2.ghost?'+'+s2.ghost+'g':'—']];
@@ -83,8 +84,8 @@ function showSummary(){
  if(s2.objT)rows.push(['Contract: '+s2.objT,s2.done?`+${s2.objGold}g and a chest`:'failed']);
  rows.push(['Pickpockets · knockouts · spotted',`${s2.picks} · ${s2.kos} · ${s2.spotted}`]);
  const ev=N.ev||{};if(ev.rivalOut==='escaped')rows.push([`${G.rivalName} (Velvet Knife)`,`got away with ${ev.rivalGold}g`]);else if(ev.rivalOut==='ko')rows.push([`${G.rivalName} (Velvet Knife)`,'knocked out']);else if(ev.rivalOut==='arrested')rows.push([`${G.rivalName} (Velvet Knife)`,'arrested by the guards']);
- const beat=STORY.beats[s2.w];if(beat)G.journal.push({w:s2.w,t:beat});
- const wh=(beat||(ev.intel||[]).length)?`<div class="whisper"><div class="tg">Whispers in the Sumpways</div>${(ev.intel||[]).map(t=>`<p class="intel">${t}</p>`).join('')}${beat?`<p>${beat}</p>`:''}</div>`:'';
+ const beat=STORY.beats[s2.w];if(beat)G.journal.push({w:s2.w,t:beat,p:'fence'});achv('night1');if(N.st.spotted===0)achv('ghost');metaTick();
+ const wh=(beat||(ev.intel||[]).length)?`<div class="whisper">${portraitImg('fence',48)}<div class="tg">Whispers in the Sumpways</div>${(ev.intel||[]).map(t=>`<p class="intel">${t}</p>`).join('')}${beat?`<p>${beat}</p>`:''}</div>`:'';
  show(`<div class="pn nar"><p class="kick">Night ${s2.w} of 12 behind you</p><h2>Dawn report</h2><p class="sub">${line}</p>${wh}<table>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table><div class="topbar"><div><div class="tg">Vault</div><div class="bank">${Math.floor(G.bank)}g</div></div><button class="btn pri" data-a="next">Continue</button></div></div>`);
 }
 function genLv(){const L=[...LVS].sort(()=>R()-.5).slice(0,4);return L.map(([k,vals])=>{const r=R(),lv=G.lvl;const t=r<0.02+lv*0.004?3:r<0.08+lv*0.012?2:r<0.28+lv*0.02?1:0;return{k,v:vals[t],t}})}
@@ -102,7 +103,8 @@ const conPrice=id=>Math.round((7+2*lvC(id))*priceMul()*(hasT('sharp')?0.7:1));
 function rollTier(){const w=G.wave;if(w>=8&&R()<(w-7)*0.05)return 3;if(w>=5&&R()<(w-4)*0.07)return 2;if(w>=2&&R()<(w-1)*0.1)return 1;return 0}
 function rollOffer(){if(!G.f.noGadgets&&R()<0.38){const id=pick(Object.keys(GD)),t=rollTier();return{k:'g',id,t,price:gadPrice(id,t)}}const it=rollItem(0);return{k:'i',id:it.id,price:itemPrice(it)}}
 function rollCards(){const pool=TAL.filter(t=>!G.tal.includes(t.id));const wr=pool.filter(t=>t.r<=(G.wave>=6?2:1)||R()<0.2);const tl=pick(wr.length?wr:pool);const c=pick(CONST);G.cards=[tl?{k:'t',id:tl.id,price:talPrice(tl)}:null,{k:'c',id:c.id,price:conPrice(c.id)}]}
-function rollShop(){const o=[];for(let i=0;i<4;i++){if(G.lock[i]&&G.offers&&G.offers[i]&&!G.offers[i].sold)o.push(G.offers[i]);else{G.lock[i]=0;o.push(rollOffer())}}G.offers=o;rollCards()}
+function rollShop(){return withSeed('s'+G.wave+'-'+(G.rolls=(G.rolls||0)+1),rollShop0)}
+function rollShop0(){const o=[];for(let i=0;i<4;i++){if(G.lock[i]&&G.offers&&G.offers[i]&&!G.offers[i].sold)o.push(G.offers[i]);else{G.lock[i]=0;o.push(rollOffer())}}G.offers=o;rollCards()}
 function gadFit(id,t){if(G.f.noGadgets)return false;if(G.gadgets.length<6)return 'add';if(t<3&&G.gadgets.some(g=>g.id===id&&g.t===t))return 'merge';return false}
 function addItem(it){G.items[it.id]=(G.items[it.id]||0)+1;for(const k in it.m){G.stats[k]+=it.m[k];if(k==='maxHp')G.hp=Math.max(1,G.hp+it.m[k])}}
 function showCrate(){const it=G.crates[0],sell=Math.round(itemPrice(it)*0.5);
@@ -120,6 +122,7 @@ function cardHtml(c,i){
  const k=CN[c.id],l=lvC(c.id);return `<div class="tcard cons"><div class="tc-top">Constellation</div>${IMG(icoURL(k.ic[0],k.ic[1],4),48,48)}<div class="ti">${k.n}</div><p>${k.what}: level ${l} → ${l+1}.<br>${k.d(l+1)}</p><button class="btn pri sm price" data-a="tbuy" data-v="${i}" ${G.bank>=c.price?'':'disabled'}>Buy · ${c.price}g</button></div>`;
 }
 function showShop(){
+ setTimeout(saveRun,0);
  if(!G.shopOpen){G.shopOpen=true;rollShop();G.reroll=Math.ceil(G.wave*0.9)+1;G.freeRoll=hasT('sharp')}
  const nw=G.wave+1,nc=G.curses[nw],nth=THEMES[nw<=4?0:nw<=8?1:2].n;
  const slots=[];for(let i=0;i<6;i++){const g=G.gadgets[i];if(!g){slots.push(`<div class="slot empty">${G.f.noGadgets?'locked':'empty'}</div>`);continue}const d=GD[g.id],canM=g.t<3&&G.gadgets.some((o,j)=>j!==i&&o.id===g.id&&o.t===g.t);slots.push(`<div class="slot">${gIco(g.id,g.t)}<b style="color:${TIERC[g.t]}">${d.n} ${TIERN[g.t]}</b>${canM?`<button class="btn sm pri" data-a="merge" data-v="${i}">Merge</button>`:''}<button class="btn sm" data-a="gsell" data-v="${i}">Sell ${Math.round(gadPrice(g.id,g.t)*0.35)}</button></div>`)}
@@ -130,9 +133,9 @@ function showShop(){
  const rc=G.freeRoll?0:G.reroll;
  show(`<div class="pn wide"><div class="topbar"><div><p class="kick">Before night ${nw} of 12 · ${nth}${nw===12?' · the Inquisitor finale':''}</p><h2>The Back-Alley Fence</h2>${nc?`<p class="curse">Forecast: the "${CU[nc].n}" curse — ${CU[nc].d} Survive it and you get a chest.</p>`:''}</div><div style="text-align:right"><div class="tg">Vault</div><div class="bank">${Math.floor(G.bank)}g</div></div></div>
  <div class="shop"><div><div class="offers">${G.offers.map(offerHtml).join('')}</div>
- <div class="row" style="margin-top:12px"><button class="btn" data-a="reroll" ${G.bank>=rc?'':'disabled'}>New stock (${rc?rc+'g':'free'})</button><button class="btn" data-a="journal2">Journal</button><button class="btn pri" data-a="go">Start night ${nw}</button></div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-a="reroll" ${G.bank>=rc?'':'disabled'}>New stock (${rc?rc+'g':'free'})</button><button class="btn" data-a="journal2">Journal</button>${G.tut||G.daily?'':'<button class="btn" data-a="savequit">Save &amp; quit</button>'}<button class="btn pri" data-a="go">Start night ${nw}</button></div>
  <div class="box" style="margin-top:12px"><h4>The Fortune Teller's Table</h4><div class="cards">${G.cards.map(cardHtml).join('')}</div></div>
- <div class="box" style="margin-top:12px"><h4>Gadgets (${G.gadgets.length}/6) — two of the same tier merge into a higher one</h4><div class="slots">${slots.join('')}</div><div class="chips" style="margin-top:10px">${sets}</div></div></div>
+ <div class="box" style="margin-top:12px"><h4>Gadgets (${G.gadgets.length}/6) — two of the same tier merge into a higher one</h4><div class="slots">${slots.join('')}</div><div class="chips" style="margin-top:10px">${sets}</div></div>${underworldHtml()}</div>
  <div class="side"><div class="box"><h4>Charms (${G.tal.length}/5)</h4><div class="minis">${tals}</div></div>
  <div class="box"><h4>${G.ch.n} · level ${G.lvl}</h4>${Object.keys(SN).map(k=>{const v=k==='maxHp'?maxHp():st(k);return `<div class="sr" title="${SD[k]}"><span>${SN[k]}</span><b class="${k==='maxHp'?'':v>0?'pos':v<0?'neg':''}">${k==='maxHp'?v:fmt(v)+(PCT[k]?'%':'')}</b></div>`}).join('')}</div>
  <div class="box"><h4>Star Book</h4>${cons}</div><div class="box"><h4>Items</h4><div class="chips">${items}</div></div></div></div></div>`);
@@ -148,7 +151,7 @@ ov.addEventListener('click',e=>{
  else if(a==='sfx'){auToggleSfx();showPause()}
  else if(a==='full')toggleFull();
  else if(a==='nes'){NESF=!NESF;try{localStorage.setItem('hf-classic',NESF?'1':'0')}catch(e){}showPause()}
- else if(a==='pick')startRun(v);
+ else if(a==='pick'){if(!charLocked(v))startRun(v)}
  else if(a==='resume')togglePause();
  else if(a==='quit'){gameOver(false,'You abandoned the run.')}
  else if(a==='again')showChars();
@@ -169,6 +172,17 @@ ov.addEventListener('click',e=>{
  else if(a==='gsell'){const g=G.gadgets[v];G.bank+=Math.round(gadPrice(g.id,g.t)*0.35);G.gadgets.splice(v,1);recalcSet();showShop()}
  else if(a==='go'){G.shopOpen=false;G.wave++;beginNight()}
  else if(a==='night')startNight();
+ else if(a==='cont')loadRun();
+ else if(a==='savequit'){saveRun();mode='menu';G=null;setupDemo&&setupDemo();showTitle()}
+ else if(a==='daily'){startRun(dailyChar(),{daily:dayKey(),diff:'normal',noDogs:false})}
+ else if(a==='tut'){startRun(0,{tut:1,diff:'easy'})}
+ else if(a==='ach')showAch();
+ else if(a==='diff'){PREF.diff=b.dataset.v;LS.set('hf-pref',PREF);showChars()}
+ else if(a==='nodogs'){PREF.noDogs=!PREF.noDogs;LS.set('hf-pref',PREF);showChars()}
+ else if(a==='bribe'){const c=bribeCost();if(G.bank>=c&&(G.wanted||0)>0){G.bank-=c;G.wanted=Math.max(0,G.wanted-2);SFX.buy&&SFX.buy()}showShop()}
+ else if(a==='hire'){G.ally=b.dataset.v;showShop()}
+ else if(a==='fire'){G.ally=null;showShop()}
+ else if(a==='craft'){craft(b.dataset.v);showShop()}
  else if(a==='lang'){setLang(LANG==='pl'?'en':'pl');if(mode==='pause')showPause();else showTitle()}
  else if(a==='choose')choose(b.dataset.v);
  else if(a==='journal')showJournal('pauseback');
@@ -193,3 +207,6 @@ function fontUnit(){const d=window.devicePixelRatio||1,dev=Math.max(1,Math.round
 addEventListener('resize',fontUnit);fontUnit();
 resize();initGfx();
 (document.fonts&&document.fonts.load?document.fonts.load('8px Pyl'):Promise.resolve()).catch(()=>{}).then(()=>{setupDemo();showTitle();requestAnimationFrame(frame)});
+
+function showAch(){show(`<div class="pn nar"><h2>Achievements</h2><p class="sub">${Object.keys(ACHV).length}/${ACH.length}</p><div class="achs">${ACH.map(a=>`<div class="achv ${ACHV[a.id]?'on':''}"><b>${a.n}</b><span>${a.d}</span>${a.unlock?`<i>${ACHV[a.id]?'Unlocked':'Unlocks'}: ${a.unlock}</i>`:''}</div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="menu">Back</button></div></div>`)}
+function showTutDone(){G.tut=0;show(`<div class="pn nar lore"><p class="kick">Night zero</p><h2>Tutorial complete</h2><div class="speaker">${portraitImg('fence',80)}<p>"Not bad, kid. You can walk, hide, lift a purse and crack a lock. Now go and do it twelve nights in a row, with hounds." — the Fence</p></div><div class="row" style="margin-top:14px"><button class="btn pri" data-a="chars">New heist</button><button class="btn" data-a="menu">Main menu</button></div></div>`)}
