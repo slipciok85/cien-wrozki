@@ -157,9 +157,10 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 // ---------- obstacles (half resolution): returns {c,dx,dy} in world units
 function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
- if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
+ if(o.fur)return paintFur(o);if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
+ if(o.tree){if(o.tk===undefined)o.tk=treeKind(o);if(o.tk!=='oak'){o.apple=false;o.autumn=false;return paintTree2(o)}}
  if(o.tree){ // broad-leaf tree: overlapping leaf clumps, 4 tones, lit from the top-left; some bear apples
   const R=Math.round(Math.max(ow,oh)*1.25)+6,Wc=R*2+6,Hc=oh+R*2+10,c=mkC(Wc,Hc),x=c.getContext('2d'),cx=Wc>>1,base=Hc-1;
   const autumn=o.autumn,L=autumn?['#5a2a08','#a0480c','#d87818','#f8c050']:['#0c3a10','#1e6a1c','#3c9a2c','#8cd050'];

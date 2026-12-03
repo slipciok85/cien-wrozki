@@ -121,7 +121,7 @@ function heistGuards(L){let add=gfx('guards')+chm('guards')+(pmod('guards')||0)+
  if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
  if(!pmod('day')&&!G.tut){if(G.wave===4)L.push('hunter');if(G.wave===8)L.push('seer')}return L}
 const heistChests=()=>(pmod('chests')||0);
-const lootMul=()=>(pmod('loot')||1)*(hasPerk('knives')?1.1:1);
+const lootMul=()=>0.85*(1-0.03*Math.min(11,Math.max(0,(G?G.wave:1)-1)))*(pmod('loot')||1)*(hasPerk('knives')?1.1:1);
 const dawnLoss=()=>G.ally==='runner'?0.15:stk(6)?0.6:0.4;
 const heistWantPrisoner=()=>!!(G.plan&&G.plan.w===G.wave&&G.plan.con!=null&&G.plan.cons[G.plan.con].id==='free');
 function heistNight(){const pl=G.plan&&G.plan.w===G.wave?G.plan:null;N.arrows=[];N.noisy=[];N.pulses=[];N.st.goods=0;N.district=pl?pl.d:(G.wave>=12?'hill':null);

@@ -18,7 +18,7 @@ function underPlan(){const cave=N.under==='cave',U=N.up={lamps:[],rooms:[],pools
  for(const r of U.rooms){const big=r.w>=6&&r.h>=5;
   if(!cave&&big&&R()<0.6){const o={x:(r.cx-1)*CELL+6,y:(r.cy-1)*CELL+6,w:2*CELL-12,h:2*CELL-12,k:'w',water:1,nolos:1,noRock:1};N.obs.push(o);U.pools.push(o);U.lamps.push({x:r.x*CELL+18,y:r.y*CELL+40})}
   else if(cave&&R()<0.75)U.lamps.push({x:r.cx*CELL+rnd(-10,10),y:r.cy*CELL+rnd(-6,10),brazier:1});else if(R()<0.6)U.lamps.push({x:r.x*CELL+18,y:r.y*CELL+40})}
- R=R0;N.weather='clear'}
+ furnish(U);R=R0;N.weather='clear'}
 const UST={manor:{top:'#5a2c30',face:['#7a5630','#3c2814'],fl:'parquet'},cult:{top:'#2c2434',face:['#4a3c58','#1c1626'],fl:'slab',tint:[58,40,62]},ship:{top:'#4a3018',face:['#6c4a28','#2c1c10'],fl:'plank'},bank:{top:'#8c8c98',face:['#b4b4c0','#5c5c68'],fl:'checker'},obs:{top:'#3c4a68',face:['#5a6a8c','#28324a'],fl:'slab',tint:[52,62,92]}};
 function paintMass(o){SEED=o.hs*13+o.x;const cave=N.under==='cave',ow=o.w>>1,oh=o.h>>1,Hh=14,c=mkC(ow,oh+Hh),x=c.getContext('2d'),ST=UST[N.mis],A=cave?T4('#5a4a3c'):ST?T4(ST.top):T4('#4a4658');
  for(let y=0;y<oh;y++)for(let xx=0;xx<ow;xx++){let t;if(cave){const n=((xx*7+y*13+o.hs)%11)+((xx>>2)*5+(y>>2)*3+o.hs)%7;t=n<4?0:n<11?1:n<15?2:1;const e=Math.min(xx,y,ow-1-xx);if(e<2)t=Math.min(3,t+1)}else{const row=(y/5)|0,off=(row%2)*4;t=(y%5===4||(xx+off)%8===0)?0:((xx*3+row*5)%7===0?2:1)}px(x,A[t],xx,y)}
@@ -26,6 +26,9 @@ function paintMass(o){SEED=o.hs*13+o.x;const cave=N.under==='cave',ow=o.w>>1,oh=
  if(cave){for(let xx=0;xx<ow;xx++){const hgt=Hh-((xx*5+o.hs)%4);for(let y=0;y<hgt;y++){const t=y<2?2:(xx*3+y*7+o.hs)%9<2?2:y>hgt-3?0:1;px(x,shadeHex(A[t],-0.18),xx,oh+y)}}for(let i=0;i<ow/14;i++){const X=srnd()*(ow-3)|0;px(x,'#6ca048',X,oh-1,2+(srnd()*3|0),1)}}
  else if(ST){brickFace(x,0,oh,ow,Hh,ST.face[0],ST.face[1]);if(N.mis==='manor'){px(x,'#6a2c34',0,oh,ow,6);for(let i=2;i<ow;i+=6)px(x,'#8c3c44',i,oh+2,2,2);px(x,'#c8a030',0,oh+6,ow,1);for(let i=10;i<ow-8;i+=34){px(x,'#000000',i-1,oh+1,9,9);px(x,'#c8a030',i,oh+2,7,7);px(x,['#2c5a7a','#5a7a2c','#7a2c5a'][(i+o.hs)%3],i+1,oh+3,5,5)}}else if(N.mis==='bank'){px(x,'#f8d878',0,oh,ow,1);px(x,'#c8a030',0,oh+Hh-3,ow,1)}else if(N.mis==='cult'){for(let i=6;i<ow-4;i+=22){px(x,'#a81c10',i,oh+3,1,8);px(x,'#a81c10',i-2,oh+5,5,1);px(x,'#f83800',i,oh+5,1,1)}}else if(N.mis==='ship'){for(let i=8;i<ow-6;i+=30){px(x,'#000000',i-1,oh+3,8,8);px(x,'#8c8c98',i,oh+4,6,6);px(x,'#16305a',i+1,oh+5,4,4)}}}
  else{brickFace(x,0,oh,ow,Hh,'#5c5870','#2c2a3c');for(let i=0;i<ow/12;i++){const X=srnd()*(ow-2)|0,L=3+(srnd()*8|0);px(x,'#2a4a3a',X,oh+Hh-L,1,L);px(x,'#3c6a4a',X,oh+Hh-L,1,2)}px(x,'#1c1a28',0,oh+Hh-2,ow,2)}
+ if(cave){for(let X=0;X<ow;X+=2){const d=(X*7+o.hs)%5;if(d<3)x.clearRect(X,oh+Hh-d,2,d)}for(let y=2;y<oh+Hh;y+=3){if((y*5+o.hs)%4===0)x.clearRect(0,y,1,2);if((y*3+o.hs)%4===0)x.clearRect(ow-1,y,1,2)}
+  const U=N.up;U.cry=U.cry||[];if(ow>30&&srnd()<0.45){const X=4+(srnd()*(ow-12)|0),cc=pick2(['#58d8f8','#c878e8','#78f8b8']);for(let i=0;i<4;i++){const h=3+(srnd()*6|0);px(x,'#000000',X+i*2-1,oh+Hh-2-h-1,3,h+1);px(x,cc,X+i*2,oh+Hh-2-h,1,h);px(x,'#fcfcfc',X+i*2,oh+Hh-2-h,1,1)}U.cry.push({x:o.x+(X+3)*2,y:o.y+o.h-10,ph:srnd()*6})}
+  for(let i=0;i<ow*oh/260;i++){const X=2+(srnd()*(ow-4)|0),Y=2+(srnd()*(oh-4)|0);U.cry.push({x:o.x+X*2,y:o.y-Hh*2+Y*2,ph:srnd()*6,w:1,c:srnd()<0.7?'#78f8b8':'#58d8f8'})}}
  return{c,dx:o.x,dy:o.y-Hh*2}}
 function underFloor(d,FW,FH,fbm,nz,nz2){const cave=N.under==='cave',U=N.up,CL=CELL/2,ST=UST[N.mis];
  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,t=fbm(x,y);let col,k=0.88+t*0.26;

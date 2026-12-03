@@ -188,3 +188,5 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 @media (max-width:760px){.shop.plan{grid-template-columns:minmax(0,1fr)}}
 
 .twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:760px){.twocol{grid-template-columns:1fr}}
+
+.scene{overflow:hidden}.scene img{animation:kb 16s ease-in-out infinite alternate;transform-origin:50% 60%}@keyframes kb{from{transform:scale(1) translateX(0)}to{transform:scale(1.09) translateX(-2.5%)}}

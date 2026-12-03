@@ -19,7 +19,7 @@ function fantasyNight(){N.mons=[];N.puz=null;if(G.tut)return;const d=N.district,
  if(d==='graves'){add('skel',5+(w>6?2:0));add('wisp',2)}else if(d==='wood'){add('wisp',3+(w>6?1:0));if(w>=6)add('skel',2)}else if(d==='hill'){add('garg',3);add('skel',2)}else if(d==='univ')add('garg',2);else if(d==='gilded')add('garg',1);else if(w>=9&&d)add('garg',1);
  if(N.mons.length&&!(META.seenMon)){META.seenMon=1;LS.set('hf-meta',META)}
  // a shrine riddle on most nights
- if(w>=2&&w<12&&R()<0.75){let sh=null;for(let i=0;i<40&&!sh;i++){const p=randomFreePoint(null);if(D(p.x,p.y,N.hide.x+55,N.hide.y+55)>320&&!ptBlocked(p.x,p.y,26)&&!N.chests.some(c=>D(c.x,c.y,p.x,p.y)<90))sh=p}
+ if(w>=2&&w<12&&N.under!=='in'&&R()<0.75){let sh=null;for(let i=0;i<40&&!sh;i++){const p=randomFreePoint(null);if(D(p.x,p.y,N.hide.x+55,N.hide.y+55)>320&&!ptBlocked(p.x,p.y,26)&&!N.chests.some(c=>D(c.x,c.y,p.x,p.y)<90))sh=p}
   if(sh){if(R()<0.5){const pl=[];for(let i=0;i<4;i++)for(let k=0;k<50;k++){const p=randomFreePoint(sh,330);if(D(p.x,p.y,sh.x,sh.y)>90&&!pl.some(q=>D(q.x,q.y,p.x,p.y)<90)&&!ptBlocked(p.x,p.y,12)){pl.push({x:p.x,y:p.y,sym:i,on:0});break}}
     if(pl.length===4){const ord=[0,1,2,3].sort(()=>R()-.5).slice(0,w>=6?4:3);N.puz={k:'plates',x:sh.x,y:sh.y,pl,ord,step:0,on:null,solved:0,T:0}}}
    else{const n=5,tg=[];for(let i=0;i<n;i++)tg.push(R()<0.5?1:0);if(!tg.includes(1))tg[2]=1;const cur=tg.slice(),flip=i=>{for(const j of[i-1,i,i+1])if(j>=0&&j<n)cur[j]^=1};let k=0;do{for(let i=0,m=ri(2,4);i<m;i++)flip(ri(0,n-1))}while(cur.every((v,i)=>v===tg[i])&&k++<9);

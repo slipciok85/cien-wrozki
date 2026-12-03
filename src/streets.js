@@ -63,6 +63,7 @@ function streetPlan(){
  while(n<wantC&&tries++<500){const h=pick(S.houses),cart=n<2,w=cart?56:(ri(34,42)&~1)*(R()<0.3?2:1),hh=cart?34:ri(34,42)&~1,sd=ri(0,1);
   const o=sd===0?{x:h.x-w-4,y:h.y+rnd(0,Math.max(1,h.h-hh))}:sd===1?{x:h.x+h.w+4,y:h.y+rnd(0,Math.max(1,h.h-hh))}:{x:h.x+rnd(0,Math.max(1,h.w-w)),y:h.y+h.h+6};
   o.x&=~1;o.y&=~1;o.w=w;o.h=hh;o.k='c';o.noRock=1;if(cart)o.cart=1;if(!fits(o,h))continue;N.obs.push(o);n++}
+ cityTrees(S);
  // lamp posts: at house corners, around the square and where streets meet
  for(const h of S.houses){S.lamps.push({x:h.x+10,y:h.y+h.h+12},{x:h.x+h.w-10,y:h.y+h.h+12},{x:h.x-12,y:h.y+h.h*0.5},{x:h.x+h.w+12,y:h.y+h.h*0.5})}
  for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]])S.lamps.push({x:P0.x+14+ox*(P0.w-28),y:P0.y+18+oy*(P0.h-30)});
@@ -228,6 +229,7 @@ function streetFloor(d,FW,FH,fbm,nz,nz2){
 function streetDecals(f){const S=N.sp;
  const grate=(X,Y)=>{px(f,'#000000',X-4,Y-3,9,7);px(f,'#3c3c48',X-3,Y-2,7,5);for(let i=-3;i<4;i+=2)px(f,'#0c0c14',X+i,Y-2,1,5);px(f,'#5c5c68',X-3,Y-2,7,1)};
  for(const g of S.segs){if(g.sw<3)continue;const q=rnd(g.a+40,g.b-40)&~1,X=g.v?g.p:q,Y=g.v?q:g.p;grate(X>>1,Y>>1);S.grates.push({x:X,y:Y})}
+ for(const o of S.trees||[]){const X=(o.x+16)>>1,Y=(o.y+30)>>1;for(let y=-7;y<=7;y++)for(let x=-9;x<=9;x++){const e=Math.max(Math.abs(x)/9,Math.abs(y)/7);if(e>1)continue;px(f,e>0.84?'#2c2c38':((x+y)&1)?'#3c2c1c':'#4a3824',X+x,Y+y);if(e<=0.84&&(x%3===0)&&Math.abs(y)<6)px(f,'#1c1c24',X+x,Y+y)}}
  // earth beds under the hedges, straw and litter by the walls
  for(const b of N.bushes){const X=b.x>>1,Y=(b.y>>1)+2,r=(b.r>>1)+2;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const e=(x*x)/(r*r)+(y*y)/(r*r*0.6);if(e>1)continue;px(f,e>0.78?((x+y)&1?'#6c6c78':'#8c8c98'):srnd()<0.3?'#4a3420':'#3c2814',X+x,Y+y)}}
  for(const h of S.houses)for(let i=0,n=h.w/26|0;i<n;i++){const X=(h.x+srnd()*h.w)>>1,Y=((h.y+h.h)>>1)+1+(srnd()*4|0);if(N.city==='slums'||srnd()<0.4){px(f,'#c8a848',X,Y,3,1);px(f,'#a08430',X+1,Y+1,2,1)}else px(f,srnd()<0.5?'#3c3428':'#8c7c60',X,Y,1,1)}

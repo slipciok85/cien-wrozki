@@ -17,7 +17,7 @@ const torchMul=()=>Math.max(0.4,1-0.18*ic('crystal'));
 const susMul=()=>(chm('sus')||1)*(stk(1)?1.1:1)*(ic('mirror')?0.85:1)*(curse('watch')?1.3:1)*(G&&G.diff?DIFF[G.diff].sus:1);
 const alvNow=()=>N.alarm>=100?3:N.alarm>=67?2:N.alarm>=34?1:0;
 const riskMul=()=>1+0.15*alvNow();
-const xpNeed=()=>(G.lvl+4)**2;
+const xpNeed=()=>Math.round((G.lvl+4)**2*1.2);
 const awake=()=>N.guards.filter(g=>g.ko<=0&&g.sleep<=0);
 const curse=id=>N&&N.curse===id;
 const lvC=id=>G.cl[id]||0;
@@ -94,14 +94,14 @@ function genNight(){
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1;o.apple=R()<0.45;o.autumn=!o.apple&&R()<0.2}
  for(const o of N.obs)if(!o.noRock&&!o.tree&&o.k==='c'&&(ti===0?R()<0.55:ti===2?R()<0.25:false))o.rock=1;
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!o.fur&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
  const tor=[];
  if(N.under)for(const p of N.up.lamps)tor.push(p);else if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}
  for(let y=rnd(200,300);y<H-140;y+=rnd(260,380)){tor.push({x:BW+8,y});tor.push({x:W-BW-8,y:y+rnd(-40,40)})}
  for(const p of tor.sort(()=>R()-.5)){if(N.torches.length>=(N.city?15:13))break;if(D(p.x,p.y,hcx,hcy)<230)continue;if(N.torches.some(q=>D(p.x,p.y,q.x,q.y)<170))continue;N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(175,235),out:0,ph:R()*10,wall:!!p.wall,lamp:p.lamp,brazier:p.brazier})}
  const nb=(N.city?10:[13,6,7][ti])+ri(0,3)+(pmod('bush')||0);tries=0;
- while(N.bushes.length<nb&&tries++<600){const b=N.city?cityBush():{x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(ptBlocked(b.x,b.y,0))continue;if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=ti===0||N.city||N.under?paintBush(b,0):quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
+ while(N.bushes.length<nb&&tries++<600){const b=N.city?cityBush():{x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(ptBlocked(b.x,b.y,0))continue;if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=N.under?paintHide(b):ti===0||N.city?bushVar(b):quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
  for(let i=0,n=ri(3,6);i<n;i++)N.patches.push({k:'gravel',x:rnd(120,W-120)|0,y:rnd(120,H-120)|0,r:rnd(55,95)|0});
  for(let i=0,n=ri(2,3);i<n;i++){const w2=rnd(120,240)*(N.city?0.55:1)|0,h2=rnd(70,130)*(N.city?0.6:1)|0;N.patches.push({k:'carpet',x:rnd(100,W-100-w2)|0,y:rnd(100,H-100-h2)|0,w:w2,h:h2})}
  N.grid=new Uint8Array(GW*GH);
@@ -135,7 +135,7 @@ function genNight(){
  P={x:hcx,y:hcy,r:11,face:Math.PI/2,sneak:false,dashT:0,dashCd:0,ddx:0,ddy:0,inv:0,invis:0,stepT:0,light:0,vis:0,inBush:false,inHide:true,moving:false,kx:0,ky:0,regAcc:0,pickT:null,anim:0,wasHide:true,hitCd:0,sayT:rnd(15,30)};
  G.mult=baseMult();
  cam.x=cam.fx=P.x;cam.y=cam.fy=P.y;
- buildFloor();worldGen();heistNight();cityNight();
+ if(N.under==='in')N.patches=[];buildFloor();worldGen();heistNight();cityNight();
 }
 function spawnCoin(){const c=pick(N.free);if(c===undefined)return;const silver=hasT('moon')&&(++N.coinN%8===0);N.loot.push({k:silver?'silver':'coin',v:(1+Math.floor(G.wave/4)+lvC('coin'))*(silver?5:1),x:(c%GW)*CELL+CELL/2+rnd(-14,14),y:((c/GW)|0)*CELL+CELL/2+rnd(-14,14),t:0,vx:0,vy:0,r:4,ph:R()*4})}
 function spawnGem(){const lit=N.torches.filter(t=>t.out===0);if(!lit.length||N.loot.filter(l=>l.k==='gem').length>=10)return;for(let k=0;k<12;k++){const t=pick(lit),a=R()*TAU,d=rnd(26,90);const x=t.x+Math.cos(a)*d,y=t.y+Math.sin(a)*d;if(!ptBlocked(x,y,8)){N.loot.push({k:'gem',v:4+G.wave+3*lvC('gem'),x,y,t:0,vx:0,vy:0,r:4,hue:pick([NC.mint,NC.pink,NC.cyan,NC.gold]),ph:R()*4});return}}}
@@ -167,7 +167,7 @@ function buildFloor(){
    const seam=mx===0||my===0;const tint=((sx*7+sy*13)%5)/5;
    if(seam)put(i,nz(x/9,y/9)>0.62?[48,86,40]:[34,34,44]);else{const base=[96+tint*16,100+tint*14,116+tint*10],k=0.86+t*0.3-(mx===15||my===11?0.12:0)+(mx===1||my===1?0.08:0);put(i,base.map(v=>Math.round(v*k)))}}
  }
- f.putImageData(id,0,0);if(N.city)streetDecals(f);
+ f.putImageData(id,0,0);if(N.city)streetDecals(f);if(N.under)interiorDecals(f);
  for(const p of N.patches){
   const X=p.x>>1,Y=p.y>>1;
   if(p.k==='carpet'){const w=p.w>>1,h=p.h>>1;
@@ -274,7 +274,7 @@ function addAlarm(v){if(mode!=='play')return;N.alarm=Math.min(100,N.alarm+v*(G.f
 function checkAlarm(){N.alv=alvNow();if(N.alv>N.alvMax){for(let l=N.alvMax+1;l<=N.alv;l++)reinforce(l===3?2:1);N.alvMax=N.alv}}
 function reinforce(n){const doors=[{x:W/2,y:BW+22},{x:W/2,y:H-BW-22},{x:BW+22,y:H/2},{x:W-BW-22,y:H/2}].sort((a,b)=>D(b.x,b.y,P.x,P.y)-D(a.x,a.y,P.x,P.y));for(let i=0;i<n;i++){let p=doors[i%2];if(ptBlocked(p.x,p.y,14))p=randomFreePoint(p,220);const g=mkGuard(G.wave>=3&&R()<.4?'dog':'guard',p.x,p.y);g.purse=0;g.state='search';g.searchT=8;g.lastSeen={x:P.x,y:P.y};g.path=findPath(g.x,g.y,P.x,P.y);g.sus=0.7;g.wait=0;N.guards.push(g);parts(p.x,p.y,12,'#8a8a8a',60,0.6)}banner('Alarm! Reinforcements coming','#ff5a4e',2.5);SFX.bell()}
 // --- loot chain multiplier
-function addMult(v,x,y){if(mode!=='play'||v<=0)return;G.mult+=v;N.st.bestMult=Math.max(N.st.bestMult,G.mult);txt(x,y-24,'+'+fmt2(v)+' ×','#ff6b5b');SFX.mult(Math.round((G.mult-1)*4))}
+function addMult(v,x,y){if(mode!=='play'||v<=0)return;v=v/(1+0.6*Math.max(0,G.mult-1));G.mult+=v;N.st.bestMult=Math.max(N.st.bestMult,G.mult);txt(x,y-24,'+'+fmt2(v)+' ×','#ff6b5b');SFX.mult(Math.round((G.mult-1)*4))}
 function breakChain(why){if(G.mult<=baseMult()+0.01)return;if(hasT('prayer')&&!N.prayerUsed){N.prayerUsed=true;txt(P.x,P.y-40,'Silent Prayer saves your chain','#e8e0f0');return}G.mult=baseMult();txt(P.x,P.y-36,why||'Chain broken!','#ff6b5b');SFX.deny()}
 function cashIn(){
  if(G.carried<0.5)return;const chips=G.carried;let m=G.mult;if(hasT('heart'))m+=Math.floor(chips/100);
@@ -358,7 +358,7 @@ function steal(g){takeKey(g);
 }
 function openChest(c){if(c.vault)vaultLoot(c);lockOpened(c);if(R()<0.7)dropMat(c.x,c.y);c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
 function give(v,x,y,c){const a=v*greedMul()*riskMul()*lootMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');fxGive(x,y,a);return a}
-function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;G.stats.maxHp+=1;G.hp+=1;SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
+function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;if(G.lvl%2===0){G.stats.maxHp+=1;G.hp+=1}SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
 function hurt(g){if(G.tut){tutCaught();return}if(g)g.atkT=0.3;
  g.hitCd=1.3;g.stun=0.45;
  if(R()<Math.min(0.6,st('dodge')/100)){txt(P.x,P.y-24,'Slipped free!','#7ff5d2');P.inv=0.7;return}
@@ -533,7 +533,7 @@ function update(dt){
  if(N.time<0.1)tip('start',touchMode?'The Sneak button muffles footsteps. Running makes noise — watch the rings.':'Hold Shift to sneak. Running makes noise — watch the rings.');
  updatePlayer(dt);if(mode!=='play')return;
  updGadgets(dt);updateGuards(dt);AU.src=null;if(mode!=='play')return;
- N.coinT-=dt;if(N.coinT<=0){N.coinT=1/(1.1+G.wave*0.06);if(N.loot.filter(l=>l.k==='coin'||l.k==='silver').length<45)spawnCoin()}
+ N.coinT-=dt;if(N.coinT<=0){N.coinT=1.7/(1.1+G.wave*0.06);if(N.loot.filter(l=>l.k==='coin'||l.k==='silver').length<45)spawnCoin()}
  N.gemT-=dt;if(N.gemT<=0){N.gemT=rnd(2.5,4.5)/(1+st('luck')/100)/(hasT('magpie')?1.4:1);spawnGem()}
  const mr=magnetR();
  for(let i=N.loot.length-1;i>=0;i--){const l=N.loot[i];l.t+=dt;
