@@ -158,7 +158,7 @@ function cityUpdate(dt){if(!N||!P)return;if(N.vaultTipT>0)N.vaultTipT-=dt;G.rt=(
 function cityDrawWorld(){if(N.rc)return;fxDrawWorld();drawWindows();drawGallows();drawMarks();for(const c of N.chests){drawLock(c)}
  for(const g of N.guards)if(g.key&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<340){const y=g.y-(g.boss?84:66)+Math.sin(N.time*3)*2;DI(keySpr(),g.x+14,y+26)}
  drawStairs()}
-function cityHud(){if(N.rc){drawRoofChase();return}fxHud();if(N.hunt){const t=Math.max(0,N.hunt.t),txt2=N.hunt.t>0?L2('Escape','Ucieczka')+` ${t.toFixed(0)}s`:L2('Manhunt!','Obława!');T(txt2,VWW/2,58,Math.floor(N.time*4)%2?'#ff5a4e':'#f8d878',{al:'center'})}
+function cityHud(){if(N.rc){drawRoofChase();return}fxHud();objHud();if(N.hunt){const t=Math.max(0,N.hunt.t),txt2=N.hunt.t>0?L2('Escape','Ucieczka')+` ${t.toFixed(0)}s`:L2('Manhunt!','Obława!');T(txt2,VWW/2,58,Math.floor(N.time*4)%2?'#ff5a4e':'#f8d878',{al:'center'})}
  if(N.hasKey&&N.chests.some(c=>c.vault&&!c.open))T(L2('vault key','klucz do skarbca'),VWW-5,94,'#f8d878',{al:'right'});if(N.event&&N.time<12)T(LL(CITYEV[N.event].n),VWW/2,46,'#f8d878',{al:'center'})}
 function cityAct(a,b){const v2=b.dataset.v2;
  if(a==='petbuy'){const c=PETS[v2].c(G.wave);if(G.bank>=c){G.bank-=c;G.pet=v2;SFX.buy();seeCodex('p_'+v2)}showShop();return true}

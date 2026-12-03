@@ -169,13 +169,17 @@ const BREEDS={
  mastiff:{coat:'#7c4c2c',saddle:'#4a2c1a',belly:'#a87048',ears:'flop',collar:'#7a3aa8',tail:'thin',spiked:1,big:1},
  wolf:{coat:'#8c8c98',saddle:'#4c4c58',belly:'#d8d8e0',ears:'up',collar:'#f0b020',tail:'bushy'}};
 function paintHound(B,pose,fr,raw){
- const W2=24,H2=17,c=mkC(W2,H2),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);
- const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',by=B.big?1:0;
- const leg=(X,ph,front)=>{// ph: -1 back, 0 down, 1 forward
-  const top=10-by,len=5+by;if(ph===0){P(C[1],X,top,2,len);P(C[2],X,top,1,len-1);P(K,X,top+len-1,2,1)}
+ const W2=28,H2=18,c=mkC(W2,H2),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,Math.round(X)+2,Math.round(Y)+1,W||1,H||1);
+ const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',by=B.big?1:0,GY=14;
+ const leg=(X,ph,front)=>{const top=10-by,len=5+by;if(ph===0){P(C[1],X,top,2,len);P(C[2],X,top,1,len-1);P(K,X,top+len-1,2,1)}
   else{const dx=ph;P(C[1],X,top,2,2);P(C[1],X+dx,top+2,2,len-3);P(C[2],X+dx,top+2,1,len-4);P(K,X+dx*2,top+len-1,2,1)}};
+ const ln=(col,x0,y0,x1,y1,w)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let q=0;q<=n;q++)P(col,x0+(x1-x0)*q/n,y0+(y1-y0)*q/n,w,1)};
+ // a leg with a joint: the hock of a hind leg points back, a lifted fore leg folds at the wrist
+ const limb=(hx,hy,fx,fy,front,far)=>{const full=GY-hy,d=Math.hypot(fx-hx,fy-hy),bend=Math.min(3,Math.max(0,full-d))*0.9+0.5,up=fy<GY-0.5,mx=(hx+fx)/2+(front?(up?bend:-bend*0.4):-bend),my=(hy+fy)/2-(up?0.5:0),c1=far?C[0]:C[1];
+  ln(c1,hx,hy,mx,my,2);ln(c1,mx,my,fx,fy,2);if(!far){ln(C[2],hx,hy,mx,my,1)}P(K,fx,fy,2,1)};
+ const foot=(q,amp,lift,st)=>{q=((q%1)+1)%1;if(q<st){const k=q/st;return[amp*(1-2*k),0]}const k=(q-st)/(1-st);return[-amp+2*amp*k,-Math.sin(k*Math.PI)*lift]};
  const tail=(ang)=>{const pts=B.tail==='bushy'?4:4;for(let i=0;i<pts;i++){const tx=4-Math.round(Math.cos(ang)*i*1.2),ty=8-by-Math.round(Math.sin(ang)*i*1.2);P(i===pts-1&&B.tail==='bushy'?S[2]:C[1],tx-1,ty,B.tail==='bushy'?2:1,B.tail==='bushy'?2:1)}};
- const body=(dy)=>{P(C[0],4,6+dy-by,13,6+by);P(C[1],4,6+dy-by,12,5+by);P(C[2],5,6+dy-by,9,3);P(C[3],6,6+dy-by,4,1);P(S[1],6,6+dy-by,8,2);P(S[2],7,6+dy-by,4,1);P(L[1],7,10+dy,8,1);P(L[2],8,10+dy,5,1);
+ const body=(dy,hb=0,hf=0,arch=0)=>{const X=4+hb,Wd=13-hb+hf;P(C[0],X,6+dy-by,Wd,6+by);P(C[1],X,6+dy-by,Wd-1,5+by);P(C[2],X+1,6+dy-by,Wd-4,3);P(C[3],X+2,6+dy-by,4,1);P(S[1],X+2,6+dy-by,Wd-5,2);P(S[2],X+3,6+dy-by,4,1);P(L[1],X+3,10+dy,Wd-5,1);P(L[2],X+4,10+dy,Wd-8,1);if(arch>0){P(C[1],X+3,5+dy-by,Wd-7,1);P(S[1],X+4,5+dy-by,Wd-9,1);P(S[2],X+5,5+dy-by,2,1)}if(arch<0){P(L[1],X+4,11+dy,Wd-9,1)}
   if(B.spots){P(S[1],12,8+dy,2,2);P(S[1],6,9+dy,2,1)}};
  const head=(hx,hy,open,down,closed)=>{// faces right
   P(C[0],hx,hy,6,5);P(C[1],hx,hy,5,4);P(C[2],hx+1,hy,3,2);P(C[3],hx+1,hy,1,1);
@@ -184,11 +188,20 @@ function paintHound(B,pose,fr,raw){
   P(closed?K:'#000',hx+3,hy+1,1,1);if(!closed)P('#fcfcfc',hx+3,hy+1,0,0);
   if(B.ears==='up'){P(S[1],hx+1,hy-2,2,2);P(S[2],hx+1,hy-2,1,1);P(S[0],hx+2,hy-3,1,1)}else{P(S[1],hx,hy+1,2,4);P(S[2],hx,hy+1,1,2)}
   P(B.collar,hx-1,hy+4,3,2);if(B.spiked){P('#d8d8e0',hx-1,hy+6,1,1);P('#d8d8e0',hx+1,hy+6,1,1)}};
- if(pose==='walk'||pose==='run'||pose==='sniff'){
-  const run=pose==='run',k=fr%4,a=[1,0,-1,0][k],b=-a,bob=run?(k%2?-1:0):0;
-  tail(run?0.15:0.6+Math.sin(fr*1.6)*0.4);
-  leg(5,run?b*1:b,0);leg(13,run?a:a,1);body(bob);leg(7,run?a:a,0);leg(15,run?b:b,1);
-  if(pose==='sniff')head(15,7+bob+(fr%2),false,true);else head(15,2+bob-by,run&&k===1,false)}
+ if(pose==='run'){// rotary gallop: hind feet land, fore feet land, and the dog floats twice (stretched out, then gathered)
+  const p=(fr%6)/6,e=Math.cos((p-0.36)*TAU),ext=e>0.5,gat=e<-0.5,dy=(ext||gat)?-1:0,hb=ext?-1:gat?1:0,hf=ext?1:0,hy=10-by+dy,A=5,Lf=3,st=0.3;
+  const f1=foot(p,A,Lf,st),f2=foot(p-0.1,A,Lf,st),f3=foot(p-0.42,A,Lf,st),f4=foot(p-0.52,A,Lf,st);
+  limb(5+hb,hy,5+hb+f1[0]-1,GY+f1[1]+(f1[1]?dy:0),0,1);limb(13+hf,hy,13+hf+f3[0]+1,GY+f3[1]+(f3[1]?dy:0),1,1);
+  tail(gat?0.7:ext?0.05:0.3);body(dy,hb,hf,gat?1:ext?-1:0);
+  limb(7+hb,hy,7+hb+f2[0]-1,GY+f2[1]+(f2[1]?dy:0),0,0);limb(15+hf,hy,15+hf+f4[0]+1,GY+f4[1]+(f4[1]?dy:0),1,0);
+  head(15+hf,(ext?3:gat?2:3)+dy-by,fr%6===0||fr%6===3,false)}
+ else if(pose==='walk'||pose==='sniff'){// four-beat walk: hind left, fore left, hind right, fore right
+  const p=(fr%8)/8,hy=10-by,A=2.4,Lf=2,st=0.62,nod=(fr%4===1)?1:0;
+  const f1=foot(p,A,Lf,st),f2=foot(p-0.5,A,Lf,st),f3=foot(p-0.25,A,Lf,st),f4=foot(p-0.75,A,Lf,st);
+  limb(5,hy,5+f1[0],GY+f1[1],0,1);limb(13,hy,13+f3[0],GY+f3[1],1,1);
+  tail(0.6+Math.sin(p*TAU*2)*0.4);body(0);
+  limb(7,hy,7+f2[0],GY+f2[1],0,0);limb(15,hy,15+f4[0],GY+f4[1],1,0);
+  if(pose==='sniff')head(15,7+(fr%4<2?0:1),false,true);else head(15,2+nod-by,false,false)}
  else if(pose==='idle'||pose==='bark'){tail(0.9+(fr%2?0.5:-0.2));leg(5,0);leg(13,0);body(0);leg(7,0);leg(15,0);head(15,2-by,pose==='bark'&&fr%2===0,false)}
  else if(pose==='sit'||pose==='scratch'){
   // haunches down, front legs straight, head high
@@ -212,7 +225,7 @@ function paintHoundFB(B,dir,fr,raw){// front (dir 0) and back (dir 1) views, 14x
 function houndSet(breed){const key='hound_'+breed;if(SPR[key])return SPR[key];const B=BREEDS[breed],set={};
  const up=c=>outline(scaleC(c,1.12));
  const side=(pose,n)=>{const r=[];for(let f=0;f<n;f++)r.push(up(paintHound(B,pose,f,1)));return r};
- set.r={walk:side('walk',4),run:side('run',4),sniff:side('sniff',4),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
+ set.r={walk:side('walk',8),run:side('run',6),sniff:side('sniff',8),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
  set.l={};for(const k in set.r)set.l[k]=set.r[k].map(flipC);
  set.d=[up(paintHoundFB(B,0,0,1)),up(paintHoundFB(B,0,1,1))];set.u=[up(paintHoundFB(B,1,0,1)),up(paintHoundFB(B,1,1,1))];
  set.shd=new Map();set.shadow=img=>{let s2=set.shd.get(img);if(!s2){s2=silC(img,'#000000');set.shd.set(img,s2)}return s2};

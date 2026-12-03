@@ -837,13 +837,17 @@ const BREEDS={
  mastiff:{coat:'#7c4c2c',saddle:'#4a2c1a',belly:'#a87048',ears:'flop',collar:'#7a3aa8',tail:'thin',spiked:1,big:1},
  wolf:{coat:'#8c8c98',saddle:'#4c4c58',belly:'#d8d8e0',ears:'up',collar:'#f0b020',tail:'bushy'}};
 function paintHound(B,pose,fr,raw){
- const W2=24,H2=17,c=mkC(W2,H2),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,X,Y,W||1,H||1);
- const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',by=B.big?1:0;
- const leg=(X,ph,front)=>{// ph: -1 back, 0 down, 1 forward
-  const top=10-by,len=5+by;if(ph===0){P(C[1],X,top,2,len);P(C[2],X,top,1,len-1);P(K,X,top+len-1,2,1)}
+ const W2=28,H2=18,c=mkC(W2,H2),x=c.getContext('2d'),P=(col,X,Y,W,H)=>col&&px(x,col,Math.round(X)+2,Math.round(Y)+1,W||1,H||1);
+ const C=T4(B.coat),S=T4(B.saddle),L=T4(B.belly),K='#141010',by=B.big?1:0,GY=14;
+ const leg=(X,ph,front)=>{const top=10-by,len=5+by;if(ph===0){P(C[1],X,top,2,len);P(C[2],X,top,1,len-1);P(K,X,top+len-1,2,1)}
   else{const dx=ph;P(C[1],X,top,2,2);P(C[1],X+dx,top+2,2,len-3);P(C[2],X+dx,top+2,1,len-4);P(K,X+dx*2,top+len-1,2,1)}};
+ const ln=(col,x0,y0,x1,y1,w)=>{const n=Math.ceil(Math.max(Math.abs(x1-x0),Math.abs(y1-y0)))||1;for(let q=0;q<=n;q++)P(col,x0+(x1-x0)*q/n,y0+(y1-y0)*q/n,w,1)};
+ // a leg with a joint: the hock of a hind leg points back, a lifted fore leg folds at the wrist
+ const limb=(hx,hy,fx,fy,front,far)=>{const full=GY-hy,d=Math.hypot(fx-hx,fy-hy),bend=Math.min(3,Math.max(0,full-d))*0.9+0.5,up=fy<GY-0.5,mx=(hx+fx)/2+(front?(up?bend:-bend*0.4):-bend),my=(hy+fy)/2-(up?0.5:0),c1=far?C[0]:C[1];
+  ln(c1,hx,hy,mx,my,2);ln(c1,mx,my,fx,fy,2);if(!far){ln(C[2],hx,hy,mx,my,1)}P(K,fx,fy,2,1)};
+ const foot=(q,amp,lift,st)=>{q=((q%1)+1)%1;if(q<st){const k=q/st;return[amp*(1-2*k),0]}const k=(q-st)/(1-st);return[-amp+2*amp*k,-Math.sin(k*Math.PI)*lift]};
  const tail=(ang)=>{const pts=B.tail==='bushy'?4:4;for(let i=0;i<pts;i++){const tx=4-Math.round(Math.cos(ang)*i*1.2),ty=8-by-Math.round(Math.sin(ang)*i*1.2);P(i===pts-1&&B.tail==='bushy'?S[2]:C[1],tx-1,ty,B.tail==='bushy'?2:1,B.tail==='bushy'?2:1)}};
- const body=(dy)=>{P(C[0],4,6+dy-by,13,6+by);P(C[1],4,6+dy-by,12,5+by);P(C[2],5,6+dy-by,9,3);P(C[3],6,6+dy-by,4,1);P(S[1],6,6+dy-by,8,2);P(S[2],7,6+dy-by,4,1);P(L[1],7,10+dy,8,1);P(L[2],8,10+dy,5,1);
+ const body=(dy,hb=0,hf=0,arch=0)=>{const X=4+hb,Wd=13-hb+hf;P(C[0],X,6+dy-by,Wd,6+by);P(C[1],X,6+dy-by,Wd-1,5+by);P(C[2],X+1,6+dy-by,Wd-4,3);P(C[3],X+2,6+dy-by,4,1);P(S[1],X+2,6+dy-by,Wd-5,2);P(S[2],X+3,6+dy-by,4,1);P(L[1],X+3,10+dy,Wd-5,1);P(L[2],X+4,10+dy,Wd-8,1);if(arch>0){P(C[1],X+3,5+dy-by,Wd-7,1);P(S[1],X+4,5+dy-by,Wd-9,1);P(S[2],X+5,5+dy-by,2,1)}if(arch<0){P(L[1],X+4,11+dy,Wd-9,1)}
   if(B.spots){P(S[1],12,8+dy,2,2);P(S[1],6,9+dy,2,1)}};
  const head=(hx,hy,open,down,closed)=>{// faces right
   P(C[0],hx,hy,6,5);P(C[1],hx,hy,5,4);P(C[2],hx+1,hy,3,2);P(C[3],hx+1,hy,1,1);
@@ -852,11 +856,20 @@ function paintHound(B,pose,fr,raw){
   P(closed?K:'#000',hx+3,hy+1,1,1);if(!closed)P('#fcfcfc',hx+3,hy+1,0,0);
   if(B.ears==='up'){P(S[1],hx+1,hy-2,2,2);P(S[2],hx+1,hy-2,1,1);P(S[0],hx+2,hy-3,1,1)}else{P(S[1],hx,hy+1,2,4);P(S[2],hx,hy+1,1,2)}
   P(B.collar,hx-1,hy+4,3,2);if(B.spiked){P('#d8d8e0',hx-1,hy+6,1,1);P('#d8d8e0',hx+1,hy+6,1,1)}};
- if(pose==='walk'||pose==='run'||pose==='sniff'){
-  const run=pose==='run',k=fr%4,a=[1,0,-1,0][k],b=-a,bob=run?(k%2?-1:0):0;
-  tail(run?0.15:0.6+Math.sin(fr*1.6)*0.4);
-  leg(5,run?b*1:b,0);leg(13,run?a:a,1);body(bob);leg(7,run?a:a,0);leg(15,run?b:b,1);
-  if(pose==='sniff')head(15,7+bob+(fr%2),false,true);else head(15,2+bob-by,run&&k===1,false)}
+ if(pose==='run'){// rotary gallop: hind feet land, fore feet land, and the dog floats twice (stretched out, then gathered)
+  const p=(fr%6)/6,e=Math.cos((p-0.36)*TAU),ext=e>0.5,gat=e<-0.5,dy=(ext||gat)?-1:0,hb=ext?-1:gat?1:0,hf=ext?1:0,hy=10-by+dy,A=5,Lf=3,st=0.3;
+  const f1=foot(p,A,Lf,st),f2=foot(p-0.1,A,Lf,st),f3=foot(p-0.42,A,Lf,st),f4=foot(p-0.52,A,Lf,st);
+  limb(5+hb,hy,5+hb+f1[0]-1,GY+f1[1]+(f1[1]?dy:0),0,1);limb(13+hf,hy,13+hf+f3[0]+1,GY+f3[1]+(f3[1]?dy:0),1,1);
+  tail(gat?0.7:ext?0.05:0.3);body(dy,hb,hf,gat?1:ext?-1:0);
+  limb(7+hb,hy,7+hb+f2[0]-1,GY+f2[1]+(f2[1]?dy:0),0,0);limb(15+hf,hy,15+hf+f4[0]+1,GY+f4[1]+(f4[1]?dy:0),1,0);
+  head(15+hf,(ext?3:gat?2:3)+dy-by,fr%6===0||fr%6===3,false)}
+ else if(pose==='walk'||pose==='sniff'){// four-beat walk: hind left, fore left, hind right, fore right
+  const p=(fr%8)/8,hy=10-by,A=2.4,Lf=2,st=0.62,nod=(fr%4===1)?1:0;
+  const f1=foot(p,A,Lf,st),f2=foot(p-0.5,A,Lf,st),f3=foot(p-0.25,A,Lf,st),f4=foot(p-0.75,A,Lf,st);
+  limb(5,hy,5+f1[0],GY+f1[1],0,1);limb(13,hy,13+f3[0],GY+f3[1],1,1);
+  tail(0.6+Math.sin(p*TAU*2)*0.4);body(0);
+  limb(7,hy,7+f2[0],GY+f2[1],0,0);limb(15,hy,15+f4[0],GY+f4[1],1,0);
+  if(pose==='sniff')head(15,7+(fr%4<2?0:1),false,true);else head(15,2+nod-by,false,false)}
  else if(pose==='idle'||pose==='bark'){tail(0.9+(fr%2?0.5:-0.2));leg(5,0);leg(13,0);body(0);leg(7,0);leg(15,0);head(15,2-by,pose==='bark'&&fr%2===0,false)}
  else if(pose==='sit'||pose==='scratch'){
   // haunches down, front legs straight, head high
@@ -880,7 +893,7 @@ function paintHoundFB(B,dir,fr,raw){// front (dir 0) and back (dir 1) views, 14x
 function houndSet(breed){const key='hound_'+breed;if(SPR[key])return SPR[key];const B=BREEDS[breed],set={};
  const up=c=>outline(scaleC(c,1.12));
  const side=(pose,n)=>{const r=[];for(let f=0;f<n;f++)r.push(up(paintHound(B,pose,f,1)));return r};
- set.r={walk:side('walk',4),run:side('run',4),sniff:side('sniff',4),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
+ set.r={walk:side('walk',8),run:side('run',6),sniff:side('sniff',8),idle:side('idle',2),bark:side('bark',2),sit:side('sit',2),scratch:side('scratch',2),curl:side('curl',2),sleep:side('sleep',1)};
  set.l={};for(const k in set.r)set.l[k]=set.r[k].map(flipC);
  set.d=[up(paintHoundFB(B,0,0,1)),up(paintHoundFB(B,0,1,1))];set.u=[up(paintHoundFB(B,1,0,1)),up(paintHoundFB(B,1,1,1))];
  set.shd=new Map();set.shadow=img=>{let s2=set.shd.get(img);if(!s2){s2=silC(img,'#000000');set.shd.set(img,s2)}return s2};
@@ -1304,7 +1317,7 @@ function charFrame(e,moving,step){return moving?WALK6[Math.floor(e.anim/((step||
 function heroFr(anim,moving,sneak){if(sneak)return moving?[4,6,5,6][Math.floor(anim/6)%4]:6;return moving?WALK6[Math.floor(anim/6)%6]:idleFr(P||{})}
 function drawHound(g){const set=houndSet(g.breed),lying=g.ko>0||g.sleep>0||g.trip>0;let img,pose='idle',fr=0;const k=dirKey(g.dir),side=k==='r'||k==='l',t=N.time+g.ph;
  if(lying){pose='sleep'}else if(g.idleA){pose=g.idleA.k==='sniffg'||g.idleA.k==='chew'?'sniff':g.idleA.k;fr=Math.floor(t*(pose==='scratch'?10:pose==='curl'?8:pose==='bark'?8:4))}
- else if(g.mv){pose=g.state==='alert'?'run':g.track?'sniff':'walk';fr=Math.floor((g.anim||0)/(pose==='run'?5:7))}else fr=Math.floor(t*2.5);
+ else if(g.mv){pose=g.state==='alert'?'run':g.track?'sniff':'walk';fr=Math.floor((g.anim||0)/(pose==='run'?3.4:3.5))}else fr=Math.floor(t*2.5);
  let sideKey=k==='l'?'l':'r';if(pose==='curl')sideKey=Math.floor(t*6)%2?'l':'r';
  if(side||(pose!=='walk'&&pose!=='run'&&pose!=='idle')||lying){const arr=set[sideKey][pose];img=arr[fr%arr.length]}else{img=(k==='d'?set.d:set.u)[(g.mv?Math.floor((g.anim||0)/7):Math.floor(t*2))%2]}
  const hop=pose==='curl'?Math.round(Math.abs(Math.sin(t*12)))*2:0;
@@ -1375,7 +1388,7 @@ function drawWorld(){
  for(let i=0;i<h.w;i+=12){const on=((i/12+Math.floor(N.time*6))%2)===0;const c=on?'#58f898':'#008888';FR(c,h.x+i,h.y,6,2);FR(c,h.x+h.w-i-6,h.y+h.h-2,6,2);FR(c,h.x,h.y+h.h-i-6,2,6);FR(c,h.x+h.w-2,h.y+i,2,6)}
  for(const c of N.candles){for(let i=0;i<c.n;i++){const X=c.x+i*6-c.n*3,Y=c.y-(i%2)*2;FR('#fcfcfc',X,Y-8,2,8);FR(((N.time*8+c.ph+i)%2)<1?'#f8d878':'#e45c10',X,Y-12,2,4)}}
  for(const n of N.noises){const k=n.t/0.7,r=n.r*(0.25+0.75*k),st=Math.max(10,Math.floor(r*0.25));s.globalAlpha=0.7*(1-k);const col=n.kind==='distract'?'#58f898':n.kind==='pick'?'#f8d878':'#fcfcfc';for(let i=0;i<st;i++){const a=i/st*TAU+n.t;FR(col,n.x+Math.cos(a)*r,n.y+Math.sin(a)*r,2,2)}s.globalAlpha=1}
- for(const l of N.loot){const b=Math.round(Math.sin(N.time*4+l.ph)*1.5)*2;
+ for(const l of N.loot){const b=Math.round(Math.sin(N.time*4+l.ph)*1.5)*2;pickGlow(l);
   const z=Math.round(l.z||0);if(z>2){s.fillStyle='rgba(0,0,0,.3)';s.beginPath();s.ellipse(l.x,l.y+2,5,2,0,0,TAU);s.fill()}
   if(l.k==='gem'){shadowAt(l.x,l.y+3,8);gemDraw(l,b,z);if(((N.time*0.8+l.ph)%1)<0.15)DI(SPARK[Math.floor(N.time*20)%4],l.x-4,l.y-18+b)}
   else if(l.k==='purse')DI(PURSE,l.x-7,l.y-10-z);
@@ -1421,7 +1434,7 @@ function collectLights(){
  if(!NESF)for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+60&&Math.abs(sh.y-cam.y-VHH)<VHH+60)ls.push({x:sh.x,y:sh.y-4,rad:34,i:0.5,sh:0,c:'110,190,255'});
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)ls.push({x:g.x+Math.cos(g.dir)*9,y:g.y+Math.sin(g.dir)*9,rad:g.lantern,i:0.88,sh:1,c:'255,222,150'});
  if(mode!=='menu')ls.push({x:P.x,y:P.y-6,rad:110,i:NESF?0.62:0.5,sh:0,c:'150,175,225'});
- for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
+ if(N.prisoner&&!N.prisoner.freed)ls.push({x:N.prisoner.x,y:N.prisoner.y-20,rad:120,i:0.95,sh:0,c:'255,150,110'});for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
  for(const c of N.candles)ls.push({x:c.x,y:c.y-6,rad:52,i:0.6,sh:0,c:'255,190,110'});
  ls.push({x:N.hide.x+55,y:N.hide.y+55,rad:100,i:0.55,sh:0,c:'90,240,170'});
  if(mode==='menu')ls.push({x:cam.x+VWW,y:cam.y+VHH,rad:700,i:0.35,sh:0,c:'200,200,235'});
@@ -1492,7 +1505,7 @@ function drawGlows(){
  if(N.letter)glow(N.letter.x,N.letter.y-8,22,'195,139,255',0.35+0.15*Math.sin(N.time*3));
  if(N.ev&&N.ev.faeHelp)for(const c of N.chests)if(!c.open)glow(c.x,c.y-8,20,'127,245,210',0.25+0.1*Math.sin(N.time*2.5+c.x));
  for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+40&&Math.abs(sh.y-cam.y-VHH)<VHH+40)glow(sh.x-2,sh.y-6,14,'120,200,255',0.22+0.1*Math.sin(N.time*2+sh.ph));
- if(!NESF){for(const l of N.loot)if(l.k==='gem')glow(l.x,l.y-6,26,hexRGB(l.hue).join(','),0.6);glow(N.hide.x+55,N.hide.y+55,60,'90,240,170',0.12+0.05*Math.sin(N.time*2.4));for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x+Math.cos(g.dir)*9,g.y-10,14,'255,240,180',0.5)}
+ if(!NESF){for(const l of N.loot){const q=lootGl(l);glow(l.x,l.y-6,q[0],q[1],q[2]*(0.8+0.2*Math.sin(N.time*4+(l.ph||0))))}glow(N.hide.x+55,N.hide.y+55,60,'90,240,170',0.12+0.05*Math.sin(N.time*2.4));for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x+Math.cos(g.dir)*9,g.y-10,14,'255,240,180',0.5)}
  if(N.ti===2){if(!N.beams)N.beams=[0,1,2].map(i=>({x:250+i*480+rnd(-80,80),c:['255,80,80','80,140,255','255,210,90'][i]}));for(const b of N.beams){s.fillStyle=`rgba(${b.c},${0.06+0.02*Math.sin(N.time*0.7+b.x)})`;s.beginPath();s.moveTo(b.x,BW);s.lineTo(b.x+40,BW);s.lineTo(b.x+260,H*0.7);s.lineTo(b.x+180,H*0.7);s.closePath();s.fill()}}
  for(const a of N.amb){const k=Math.min(1,a.t,a.T-a.t);if(a.k==='ember'){s.fillStyle=`rgba(255,${120+((a.t*200)%80|0)},40,${k})`;s.fillRect(E2(a.x),E2(a.y),2,2)}else if(a.k==='moth'){const fl=Math.sin(N.time*30+a.ph)>0;s.fillStyle=fl?'#fce0a8':'#bcbcbc';s.fillRect(E2(a.x),E2(a.y),2,fl?2:1)}else if(a.k==='mote'){const k2=Math.min(1,a.t,a.T-a.t)*(0.6+0.4*Math.sin(N.time*3+a.ph));s.fillStyle=`rgba(${a.c},${k2})`;s.fillRect(E2(a.x),E2(a.y),2,2);s.fillStyle=`rgba(${a.c},${k2*0.25})`;s.fillRect(E2(a.x)-2,E2(a.y)-2,6,6)}else if(a.k==='fly'){if(Math.sin(N.time*3+a.ph)>0.2){s.fillStyle=`rgba(220,255,120,${k})`;s.fillRect(E2(a.x),E2(a.y),2,2)}}else{s.fillStyle=`rgba(220,210,190,${k*0.35})`;s.fillRect(E2(a.x),E2(a.y),2,2)}}
  // moths around torches
@@ -1589,8 +1602,8 @@ function drawHUD(){
 const PROF={on:false,t:{},n:0};function PT(k,f){if(!PROF.on){f();return}const a=performance.now();f();PROF.t[k]=(PROF.t[k]||0)+performance.now()-a}
 function render(){
  if(!N){ctx.fillStyle='#000';ctx.fillRect(0,0,cv.width,cv.height);return}
- let tx2,ty2;if(mode==='menu'){tx2=W/2+Math.cos(N.time*0.05)*420;ty2=H/2+Math.sin(N.time*0.07)*260}else{tx2=P.x+(P.moving?Math.cos(P.face)*10:0);ty2=P.y+(P.moving?Math.sin(P.face)*6:0)}
- const k=mode==='menu'?1:0.2;cam.fx=lerp(cam.fx,tx2,k);cam.fy=lerp(cam.fy,ty2,k);
+ let tx2,ty2;if(mode==='menu'){tx2=W/2+Math.cos(N.time*0.05)*420;ty2=H/2+Math.sin(N.time*0.07)*260}else{tx2=P.x+(P.moving?Math.cos(P.face)*22:0);ty2=P.y+(P.moving?Math.sin(P.face)*14:0)+Math.sin(N.time*0.8)*1.5}
+ const k=mode==='menu'?1:0.075;cam.fx=lerp(cam.fx,tx2,k);cam.fy=lerp(cam.fy,ty2,k);
  const vw=VWW*2,vh=VHH*2;
  let cx=vw>=W?E2((W-vw)/2):clamp(E2(cam.fx-vw/2),0,W-vw),cy=vh>=H?E2((H-vh)/2):clamp(E2(cam.fy-vh/2),mode==='menu'?0:-116,H-vh+(mode==='menu'?0:(touchMode?130:56)));
  if(N.shake>0&&!PREF.noShake){cx+=E2(rnd(-N.shake,N.shake));cy+=E2(rnd(-N.shake,N.shake))}
@@ -2592,7 +2605,7 @@ function worldSorted(L){artSorted(L);drawCrowd(L);drawPet(L);drawCape(L);
  for(const t2 of N.traps||[]){if(t2.k==='bell')L.push({y:Math.max(t2.y1,t2.y2),f:()=>{const r=(t2.ring||0)>0;for(const [x,y] of [[t2.x1,t2.y1],[t2.x2,t2.y2]]){FR('#000000',x-3,y-20,6,22);FR('#8c6034',x-2,y-19,4,20)}s.strokeStyle='rgba(230,220,190,.55)';s.lineWidth=1;s.beginPath();s.moveTo(E2(t2.x1),E2(t2.y1-14));s.lineTo(E2(t2.x2),E2(t2.y2-14));s.stroke();const bx=(t2.x1+t2.x2)/2+(r?Math.sin(N.time*40)*3:0),by=(t2.y1+t2.y2)/2-12;FR('#000000',bx-4,by,8,8);FR('#f8d878',bx-3,by+1,6,5);FR('#fcfcfc',bx-2,by+1,2,2);FR('#ac7c00',bx-1,by+6,2,2);if(t2.ring>0)t2.ring-=1/60}});
   else if(t2.k==='cage')L.push({y:t2.y,f:()=>{const sq=(t2.squawk||0)>0;if(sq)t2.squawk-=1/60;FR('#000000',t2.x-1,t2.y-40,2,10);shadowAt(t2.x,t2.y+2,12);FR('#000000',t2.x-10,t2.y-30,20,28);FR('#ac7c00',t2.x-9,t2.y-30,18,2);FR('#ac7c00',t2.x-9,t2.y-4,18,2);for(let i=0;i<5;i++)FR('#c8a040',t2.x-9+i*4,t2.y-28,1,24);const hop=sq?Math.round(Math.abs(Math.sin(N.time*20)))*2:Math.round(Math.abs(Math.sin(N.time*2+t2.ph)))*0;FR('#e02010',t2.x-4,t2.y-16-hop,7,6);FR('#f8d800',t2.x+3,t2.y-14-hop,2,2);FR('#3cbc3c',t2.x-6,t2.y-14-hop,3,3);FR('#000',t2.x,t2.y-15-hop,1,1);if(sq){FR('#e02010',t2.x-9,t2.y-18,4,2);FR('#e02010',t2.x+6,t2.y-18,4,2)}}})}
  const pr=N.prisoner;if(pr&&!pr.gone)L.push({y:pr.y,f:()=>{const set=npcSet('prisoner','#8c7c6c');const img=set[pr.freed?dirKey(Math.atan2(N.hide.y-pr.y,N.hide.x-pr.x)):'d'][pr.freed?Math.floor(N.time*8)%4:0];shadowAt(pr.x,pr.y+4,16);DI(img,pr.x-img.width,pr.y+6-48+(pr.freed?0:Math.round(Math.sin(N.time*2))*2));
-  if(!pr.freed){FR('#000000',pr.x-20,pr.y-52,40,56);FR('#3c3c44',pr.x-19,pr.y-51,38,3);FR('#3c3c44',pr.x-19,pr.y+1,38,3);for(let i=0;i<7;i++){FR('#5c5c68',pr.x-19+i*6,pr.y-50,2,52);FR('#9898a8',pr.x-19+i*6,pr.y-50,1,52)}FR('#ac7c00',pr.x-3,pr.y-24,6,6);
+  if(!pr.freed){cageDraw(pr);
    if(pr.prog>0){s.strokeStyle='#7ff5d2';s.lineWidth=2;s.beginPath();s.arc(E2(pr.x),E2(pr.y)-66,8,-Math.PI/2,-Math.PI/2+pr.prog*TAU);s.stroke();s.lineWidth=1}}}});
  if(N.fountain){const o=N.fountain;L.push({y:o.y+o.h+2,f:()=>{if(!o.wc)return;const t=N.time,c=o.wc;for(let i=0;i<3;i++){const k=((t*0.6+i/3)%1);s.strokeStyle=`rgba(170,210,255,${0.55*(1-k)})`;s.beginPath();s.ellipse(E2(c.x),E2(c.y+16),4+k*26,2+k*15,0,0,TAU);s.stroke()}
   for(let i=0;i<10;i++){const k=((t*1.4+i*0.1)%1),a=i/10*TAU,dx=Math.cos(a)*k*20,dy=-Math.sin(k*Math.PI)*24+k*20;FR(i%2?'#a4e4fc':'#fcfcfc',c.x+dx,c.y-22+dy,2,2)}
@@ -2604,7 +2617,7 @@ function drawProp(p){if(p.broken){p.bt+=1/60;if(p.bt>1.5)return;s.globalAlpha=Ma
  else if(p.k==='barrel'){FR('#000000',p.x-9,p.y-22,18,24);FR('#7c4c20',p.x-8,p.y-21,16,22);FR('#a06030',p.x-6,p.y-21,8,22);FR('#c8884c',p.x-5,p.y-21,2,22);for(const yy of [-18,-10,-3]){FR('#3c3c44',p.x-8,p.y+yy,16,2);FR('#8c8c98',p.x-7,p.y+yy,6,1)}FR('#5a3418',p.x-6,p.y-22,12,2)}
  else{FR('#000000',p.x-8,p.y-22,16,24);FR('#a85030',p.x-7,p.y-14,14,13);FR('#c87850',p.x-5,p.y-14,6,11);FR('#e8a878',p.x-4,p.y-13,2,6);FR('#a85030',p.x-4,p.y-20,8,6);FR('#7c3418',p.x-5,p.y-21,10,2);FR('#f8d878',p.x-7,p.y-8,14,1)}}
 function drawRoofs(){for(const B of N.buildings||[]){if(!B.roof)continue;s.globalAlpha=B.roofA;DI(B.roof,B.x-4,B.y-24);s.globalAlpha=1;
-  if(B.chim&&B.roofA>0.5)for(let i=0;i<4;i++){const k=((N.time*0.4+i*0.25+B.id*0.3)%1);s.globalAlpha=0.4*(1-k)*B.roofA;FR('#9c9ca8',B.chim.x+k*14*(0.5+wind(B.chim.x)),B.chim.y-8-k*40,4+Math.round(k*4)*2,4+Math.round(k*3)*2)}s.globalAlpha=1}}
+  if(B.chim&&B.roofA>0.5)for(let i=0;i<4;i++){const k=((N.time*0.4+i*0.25+B.id*0.3)%1);s.globalAlpha=0.4*(1-k)*B.roofA;FR('#9c9ca8',B.chim.x+k*14*(0.5+wind(B.chim.x)),B.chim.y-8-k*40,4+Math.round(k*4)*2,4+Math.round(k*3)*2)}s.globalAlpha=1}laddersOver()}
 let FOGB=null;
 function drawWeather(){const Wn=N.weather,t=N.time;s.setTransform(1,0,0,1,0,0);
  if(Wn==='rain'){s.fillStyle='rgba(30,40,70,.18)';s.fillRect(0,0,VWW,VHH);s.fillStyle='rgba(170,200,255,.45)';const n=Math.round(VWW*VHH/900);for(let i=0;i<n;i++){const sx=((i*97.3+t*60)%(VWW+40))-20,sy=((i*53.7+t*420)%(VHH+20))-10;s.fillRect(Math.round(sx-sy*0.15),Math.round(sy),1,5)}
@@ -3339,7 +3352,7 @@ function cityUpdate(dt){if(!N||!P)return;if(N.vaultTipT>0)N.vaultTipT-=dt;G.rt=(
 function cityDrawWorld(){if(N.rc)return;fxDrawWorld();drawWindows();drawGallows();drawMarks();for(const c of N.chests){drawLock(c)}
  for(const g of N.guards)if(g.key&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<340){const y=g.y-(g.boss?84:66)+Math.sin(N.time*3)*2;DI(keySpr(),g.x+14,y+26)}
  drawStairs()}
-function cityHud(){if(N.rc){drawRoofChase();return}fxHud();if(N.hunt){const t=Math.max(0,N.hunt.t),txt2=N.hunt.t>0?L2('Escape','Ucieczka')+` ${t.toFixed(0)}s`:L2('Manhunt!','Obława!');T(txt2,VWW/2,58,Math.floor(N.time*4)%2?'#ff5a4e':'#f8d878',{al:'center'})}
+function cityHud(){if(N.rc){drawRoofChase();return}fxHud();objHud();if(N.hunt){const t=Math.max(0,N.hunt.t),txt2=N.hunt.t>0?L2('Escape','Ucieczka')+` ${t.toFixed(0)}s`:L2('Manhunt!','Obława!');T(txt2,VWW/2,58,Math.floor(N.time*4)%2?'#ff5a4e':'#f8d878',{al:'center'})}
  if(N.hasKey&&N.chests.some(c=>c.vault&&!c.open))T(L2('vault key','klucz do skarbca'),VWW-5,94,'#f8d878',{al:'right'});if(N.event&&N.time<12)T(LL(CITYEV[N.event].n),VWW/2,46,'#f8d878',{al:'center'})}
 function cityAct(a,b){const v2=b.dataset.v2;
  if(a==='petbuy'){const c=PETS[v2].c(G.wave);if(G.bank>=c){G.bank-=c;G.pet=v2;SFX.buy();seeCodex('p_'+v2)}showShop();return true}
@@ -3662,7 +3675,7 @@ function drawPet(L){const p=N.pet;if(!p||!G.pet||P.layer)return;const rav=G.pet=
 const signSpr=()=>fxSpr('sign',14,24,P=>{P('#000',5,6,4,18);P('#5a3818',6,7,2,17);P('#7a5028',6,7,1,17);P('#000',0,0,14,13);P('#e8d8b0',1,1,12,11);P('#d4c098',1,10,12,2);P('#3c2c1c',3,3,8,1);P('#3c2c1c',3,5,6,1);P('#3c2c1c',3,7,7,1);P('#a81000',9,8,3,3);P('#d02020',9,8,1,1)});
 function drawBrazier(t){const x=t.x,y=t.y,fy=y-34;FR('rgba(0,0,0,.4)',x-10,y+2,20,5);FR('#000000',x-9,y-14,18,18);FR('#34343e',x-7,y-12,14,14);FR('#5c5c68',x-7,y-12,3,14);FR('#000000',x-11,y-20,22,8);FR('#4a4a58',x-9,y-18,18,4);FR('#7c7c8c',x-9,y-18,18,1);for(let i=0;i<3;i++)FR('#f83800',x-6+i*5,y-6,2,6);FR('#000000',x-9,y+2,4,4);FR('#000000',x+5,y+2,4,4);
  if(t.out===0){DI(FIRE[(Math.floor(N.time*10+t.ph*3)&3)],x-9,fy);DI(FIRE[(Math.floor(N.time*11+t.ph*3+2)&3)],x-1,fy+2)}else FR('#503000',x-4,y-20,8,2)}
-function polishNight(){N.signs=[];const e=N.event;if(N.guards.some(g=>g.type==='hunter'||g.type==='seer'))setTimeout(()=>SFX.sting(),900);
+function polishNight(){N.signs=[];const e=N.event;anchorLadders();doorSteps();if(N.guards.some(g=>g.type==='hunter'||g.type==='seer'))setTimeout(()=>SFX.sting(),900);
  if(e==='curfew')for(let i=0;i<7;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>160)N.signs.push(p)}
  if(e==='plague'){for(const w of N.windows||[])if(R()<0.7)w.plank=1;N.miasma=[];for(let i=0;i<9;i++){const p=randomFreePoint(null);N.miasma.push({x:p.x,y:p.y,ph:R()*6,r:rnd(70,130)})}}
  if(e==='hanging'&&N.gallows)for(const sx of[-1,1])N.torches.push({x:Math.round(N.gallows.x+sx*46),y:Math.round(N.gallows.y+10),rad:170,out:0,ph:R()*10,wall:false});
@@ -3674,7 +3687,7 @@ function plankDraw(w){FR('#000000',w.x-11,w.y-26,22,5);FR('#7a5028',w.x-10,w.y-2
 const RIM=new WeakMap();
 function heroRim(img,x,y){if(PREF.rim===2)return;let m=RIM.get(img);if(!m)RIM.set(img,m={});const v=P.vis,k=P.inHide?'':v<0.15?'#58f898':v<0.45?'#f8d878':(PREF.cb?'#d55e00':'#f86848');if(!k)return;const o=m[k]||(m[k]=silC(img,k));s.globalAlpha=(PREF.rim===1?0.4:1)*(v<0.15?0.75:0.9);for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]])DI(o,x+dx,y+dy);s.globalAlpha=1}
 function polishUpdate(dt){if(N.blood&&!PREF.low&&R()<dt*14){N.parts.push({x:rnd(cam.x,cam.x+VWW*2),y:rnd(cam.y+40,cam.y+VHH*2+20),vx:rnd(-10,10)+wind(P.x)*20,vy:rnd(-40,-18),t:0,T:rnd(1.2,2.4),c:pick(['#f83800','#a81000','#f8b800']),s:1,g:-6})}}
-function polishDraw(){const t=N.time;
+function polishDraw(){const t=N.time;doorsDraw(t);passHints(t);for(const o of objTargets())objMark(o,t);
  // edge of torchlight: a dotted ring where the light stops counting
  if(!N.day&&!NESF){const near=N.torches.filter(o=>o.out===0&&D(o.x,o.y,P.x,P.y)<o.rad+150);for(const o of near){const r=o.rad*0.82,n=Math.max(12,Math.round(r/8)),fade=clamp(1.3-D(o.x,o.y,P.x,P.y)/(o.rad+150),0,1);for(let i=0;i<n;i+=2){const a=i/n*TAU+t*0.15+o.ph,x=o.x+Math.cos(a)*r,y=o.y+Math.sin(a)*r;let ins=false;for(const q of near)if(q!==o&&D(x,y,q.x,q.y)<q.rad*0.8){ins=true;break}if(ins)continue;s.globalAlpha=0.3*fade;FR('#fce0a8',x,y,2,2)}}s.globalAlpha=1}
  if(N.miasma&&!PREF.low){const im=glowSpr(48,'110,190,80');for(const m of N.miasma){const X=m.x+Math.sin(t*0.2+m.ph)*40,Y=m.y+Math.cos(t*0.15+m.ph)*26;if(!inV(X,Y))continue;s.globalAlpha=0.22+0.06*Math.sin(t+m.ph);s.drawImage(im,X-m.r,Y-m.r*0.6,m.r*2,m.r*1.2)}s.globalAlpha=1}
@@ -3690,6 +3703,47 @@ const tabH=i=>(G.shopTab|0)===i?'':'hidden';
 // ---------- the chronicle: everything to read, in one place
 function showMore(){const B=(a,n,d)=>`<div class="recipe"><b>${n}</b><p>${d}</p><button class="btn sm pri" data-a="${a}">${L2('Open','Otwórz')}</button></div>`;
  show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}${B('introsee',L2('Introduction','Wprowadzenie'),L2('What the game is about, in seven pictures.','O co chodzi w tej grze, w siedmiu obrazkach.'))}${B('how',L2('How to play','Jak grać'),L2('The rules of the night in one page.','Zasady nocy na jednej stronie.'))}${B('tut',L2('Tutorial','Samouczek'),L2('A quiet night zero to learn the basics.','Spokojna noc zerowa do nauki podstaw.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
+// ---------- ladders lean on houses and lead from roof to roof; they are never dropped in the open
+function ladderSpot(B,used){for(let k=0;k<40;k++){const sd=k<20?'s':R()<0.5?'e':'w';let x,y;if(sd==='s'){x=B.x+24+R()*(B.w-48);y=B.y+B.h+18;if(B.side==='s'&&x>B.door-24&&x<B.door+2*CELL+24)continue}else{x=sd==='e'?B.x+B.w+16:B.x-16;y=B.y+B.h-10-R()*(B.h*0.4);if(B.side===sd&&y>B.door-30&&y<B.door+2*CELL+40)continue}
+  if(x<40||y<40||x>W-40||y>H-40||ptBlocked(x,y,11)||ptBlocked(x,y+12,9))continue;if(used&&D(x,y,used.x,used.y)<160)continue;return{x:Math.round(x),y:Math.round(y)}}return null}
+function anchorLadders(){const Bs=(N.buildings||[]).slice().sort(()=>R()-.5);N.passages=N.passages.filter(ps=>{if(ps.kind!=='roof'||ps.rope)return true;
+  for(let i=0;i<Bs.length;i++)for(let j=0;j<Bs.length;j++){if(i===j)continue;const a=ladderSpot(Bs[i]),b=a&&ladderSpot(Bs[j],a);if(a&&b){ps.a=a;ps.b=b;ps.anch=1;return true}}return false})}
+function ladderDraw(e){FR('#000000',e.x-10,e.y-62,20,66);FR('#8c6034',e.x-8,e.y-60,3,62);FR('#8c6034',e.x+5,e.y-60,3,62);FR('#c89860',e.x-8,e.y-60,1,62);FR('#c89860',e.x+5,e.y-60,1,62);for(let i=0;i<8;i++){FR('#5a3818',e.x-5,e.y-56+i*8,10,3);FR('#a07040',e.x-5,e.y-56+i*8,10,2)}FR('#000000',e.x-11,e.y-64,6,4);FR('#000000',e.x+5,e.y-64,6,4);FR('#bcbcbc',e.x-10,e.y-63,4,2);FR('#bcbcbc',e.x+6,e.y-63,4,2)}
+function laddersOver(){for(const ps of N.passages||[])if(ps.anch)for(const e of[ps.a,ps.b])if(inV(e.x,e.y))ladderDraw(e)}
+// when you stand near a ladder or a grate, a dotted arc shows where it comes out
+function passHints(t){if(P.layer||N.rc)return;for(const ps of N.passages||[])for(const[e,o]of[[ps.a,ps.b],[ps.b,ps.a]]){if(D(P.x,P.y,e.x,e.y)>110)continue;const d=D(e.x,e.y,o.x,o.y),n=Math.round(d/14),col=ps.kind==='sewer'?'#a4c4fc':'#f8d878';
+   for(let i=1;i<n;i++){const f=(i+(t*2)%1)/n,x=lerp(e.x,o.x,f),y=lerp(e.y,o.y,f)-Math.sin(f*Math.PI)*Math.min(90,d*0.18)-30;s.globalAlpha=0.75*Math.sin(f*Math.PI)+0.15;FR(col,x,y,3,3)}s.globalAlpha=1;
+   const k=(t*1.2)%1;s.strokeStyle=col;s.lineWidth=2;s.globalAlpha=1-k;s.beginPath();s.ellipse(E2(o.x),E2(o.y),10+k*18,5+k*9,0,0,TAU);s.stroke();s.globalAlpha=1;
+   T2(ps.kind==='sewer'?L2(ps.locked?'sewer (locked): stand here':'sewer: stand here','kanał'+(ps.locked?' (zamknięty)':'')+': stań tutaj'):L2('ladder to the roofs: stand here','drabina na dachy: stań tutaj'),e.x,e.y-78,col)}}
+// ---------- doors: a stone step, two lanterns and arrows that lead inside
+function doorOf(B){const c=CELL;return B.side==='s'?{x:B.door+c,y:B.y+B.h-8,dx:0,dy:-1}:B.side==='n'?{x:B.door+c,y:B.y+8,dx:0,dy:1}:B.side==='e'?{x:B.x+B.w-8,y:B.door+c,dx:-1,dy:0}:{x:B.x+8,y:B.door+c,dx:1,dy:0}}
+function doorSteps(){const f=N.floorCv&&N.floorCv.getContext('2d');if(!f)return;for(const B of N.buildings||[]){const d=doorOf(B),ox=d.x-d.dx*24,oy=d.y-d.dy*24,hw=d.dx?12:CELL-6,hh=d.dx?CELL-6:12,X=((ox-hw)/2)|0,Y=((oy-hh)/2)|0,w2=hw|0,h2=hh|0;
+  f.fillStyle='#1c140c';f.fillRect(X-1,Y-1,w2+2,h2+2);f.fillStyle='#a89878';f.fillRect(X,Y,w2,h2);f.fillStyle='#c8b898';f.fillRect(X,Y,w2,1);f.fillStyle='#7c6c58';f.fillRect(X,Y+h2-1,w2,1);for(let i=3;i<(d.dx?h2:w2);i+=6){if(d.dx)f.fillRect(X,Y+i,w2,1);else f.fillRect(X+i,Y,1,h2)}
+  f.fillStyle='#7a1c2c';if(d.dx)f.fillRect(X+2,Y+6,w2-4,h2-12);else f.fillRect(X+6,Y+2,w2-12,h2-4);f.fillStyle='#c8a030';if(d.dx)f.fillRect(X+3,Y+7,w2-6,1);else f.fillRect(X+7,Y+3,w2-14,1)}}
+function doorsDraw(t){const inB=typeof inBuilding==='function'?inBuilding(P.x,P.y):null,gl=glowSpr(24,'255,190,100');for(const B of N.buildings||[]){const d=doorOf(B);if(!inV(d.x,d.y))continue;const px2=d.dx?0:1,py2=d.dx?1:0;
+  for(const sg of[-1,1]){const lx=d.x+px2*sg*(CELL+4)-d.dx*10,ly=d.y+py2*sg*(CELL+4)-d.dy*10;FR('#000000',lx-3,ly-30,6,32);FR('#3c2c1c',lx-1,ly-28,2,30);FR('#000000',lx-5,ly-42,10,14);FR('#f8b850',lx-3,ly-40,6,10);FR('#fcf0c0',lx-1,ly-38,2,5);FR('#3c2c1c',lx-5,ly-42,10,2);
+   s.globalCompositeOperation='lighter';s.globalAlpha=0.5+0.08*Math.sin(t*9+lx);s.drawImage(gl,lx-22,ly-58,44,44);s.globalAlpha=1;s.globalCompositeOperation='source-over'}
+  if(inB===B||D(P.x,P.y,d.x,d.y)>340)continue;
+  for(let i=0;i<3;i++){const q=((t*1.2+i/3)%1),x=d.x-d.dx*(44-q*34),y=d.y-d.dy*(44-q*34);s.globalAlpha=Math.sin(q*Math.PI);if(d.dx){FR('#000000',x-3,y-9,8,18);FR('#f8d878',x-d.dx*2,y-7,2,14);FR('#f8d878',x,y-5,2,10);FR('#f8d878',x+d.dx*2,y-2,2,4)}else{FR('#000000',x-9,y-3,18,8);FR('#f8d878',x-7,y-d.dy*2,14,2);FR('#f8d878',x-5,y,10,2);FR('#f8d878',x-2,y+d.dy*2,4,2)}}s.globalAlpha=1;
+  if(D(P.x,P.y,d.x,d.y)<150)T2(L2('door','wejście'),d.x-d.dx*30,d.y-d.dy*30-(d.dx?26:d.dy<0?-34:30),'#f8d878')}}
+// ---------- bonus goals stand out: a tall marker in the world and a pointer at the edge of the screen
+function objTargets(){const o=[],pr=N.prisoner;if(pr&&!pr.freed&&!pr.gone)o.push({x:pr.x,y:pr.y-84,c:'#f83800',rgb:'248,56,0',gy:pr.y,n:L2('free the prisoner','uwolnij więźnia')});
+ const v=(N.chests||[]).find(c=>c.vault&&!c.open);if(v){if(N.hasKey)o.push({x:v.x,y:v.y-46,c:'#f8d878',rgb:'248,216,120',gy:v.y,n:L2('open the vault','otwórz skarbiec')});else{const g=N.guards.find(g=>g.key);if(g&&g.ko<=0)o.push({x:g.x,y:g.y-(g.boss?110:96),c:'#f8d878',rgb:'248,216,120',gy:g.y,n:L2('vault key','klucz do skarbca'),soft:1})}}
+ if(N.letter)o.push({x:N.letter.x,y:N.letter.y-34,c:'#a4e4fc',rgb:'164,228,252',gy:N.letter.y,n:L2('letter','list')});return o}
+function objMark(o,t){if(P.layer||N.rc||!inV(o.x,o.gy))return;const k=(t*1.1)%1,b=Math.round(Math.abs(Math.sin(t*4))*6)*2,X=E2(o.x),Y=E2(o.y-b);
+ if(!o.soft){s.strokeStyle=`rgba(${o.rgb},${1-k})`;s.lineWidth=3;s.beginPath();s.ellipse(X,E2(o.gy+2),18+k*34,9+k*17,0,0,TAU);s.stroke();s.globalCompositeOperation='lighter';s.globalAlpha=0.35+0.15*Math.sin(t*5);s.drawImage(glowSpr(48,o.rgb),X-50,E2(o.gy)-70,100,100);s.globalAlpha=1;s.globalCompositeOperation='source-over'}
+ const z=o.soft?0.7:1;s.fillStyle='#000';s.beginPath();s.moveTo(X-9*z,Y-32*z);s.lineTo(X+9*z,Y-32*z);s.lineTo(X+9*z,Y-18*z);s.lineTo(X+18*z,Y-18*z);s.lineTo(X,Y+2);s.lineTo(X-18*z,Y-18*z);s.lineTo(X-9*z,Y-18*z);s.fill();
+ s.fillStyle=o.c;s.beginPath();s.moveTo(X-6*z,Y-29*z);s.lineTo(X+6*z,Y-29*z);s.lineTo(X+6*z,Y-15*z);s.lineTo(X+12*z,Y-15*z);s.lineTo(X,Y-3*z);s.lineTo(X-12*z,Y-15*z);s.lineTo(X-6*z,Y-15*z);s.fill();s.fillStyle='rgba(255,255,255,.55)';s.fillRect(X-6*z,Y-29*z,3*z,12*z);
+ if(!o.soft&&D(P.x,P.y,o.x,o.gy)<260)T2(o.n,o.x,o.y-b-44,o.c)}
+function objHud(){if(P.layer||N.rc)return;for(const o of objTargets()){if(o.soft)continue;const sx=BX(o.x),sy=BY(o.gy);if(sx>6&&sx<VWW-6&&sy>34&&sy<VHH-34)continue;const cx=clamp(sx,12,VWW-12),cy=clamp(sy,56,VHH-(touchMode?80:44)),a=Math.atan2(sy-cy,sx-cx),p=Math.round(Math.sin(N.time*6))*1;
+  s.save();s.translate(cx+Math.cos(a)*p,cy+Math.sin(a)*p);s.rotate(a);s.fillStyle='#000';s.beginPath();s.moveTo(9,0);s.lineTo(-6,-8);s.lineTo(-6,8);s.fill();s.fillStyle=o.c;s.beginPath();s.moveTo(6,0);s.lineTo(-4,-5);s.lineTo(-4,5);s.fill();s.restore()}}
+function cageDraw(pr){const x=pr.x,y=pr.y,t=N.time,wv=Math.round(Math.sin(t*3))*2;
+ FR('#000000',x-26,y+0,52,12);FR('#5c5c68',x-24,y+2,48,8);FR('#8c8c98',x-24,y+2,48,2);FR('#3c3c44',x-24,y+8,48,2);
+ for(let i=0;i<7;i++){FR('#000000',x-21+i*7-1,y-52,4,56);FR('#5c5c68',x-21+i*7,y-52,2,56);FR('#b0b0c0',x-21+i*7,y-52,1,56)}
+ FR('#000000',x-24,y-62,48,12);FR('#7a1c1c',x-22,y-60,44,8);FR('#c83030',x-22,y-60,44,2);FR('#4a0c0c',x-22,y-54,44,2);FR('#000000',x-4,y-70,8,10);FR('#9898a8',x-2,y-68,4,6);
+ FR('#000000',x-24,y-28,48,6);FR('#5c5c68',x-22,y-26,44,2);
+ FR('#000000',x-6,y-30,12,12);FR(Math.floor(t*3)%2?'#f8d878':'#ac7c00',x-4,y-28,8,8);FR('#000000',x-1,y-25,2,3);
+ FR('#000000',x-40,y-78,6,84);FR('#5a3818',x-38,y-76,2,80);FR('#000000',x-34,y-78+wv,20,16);FR('#a81000',x-32,y-76+wv,16,12);FR('#f83800',x-32,y-76+wv,16,3);FR('#fcfcfc',x-27,y-71+wv,6,2);FR('#fcfcfc',x-25,y-73+wv,2,6)}
 
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= Guide: the illustrated introduction, the step-by-step tutorial night, panels that always fit the
@@ -3706,8 +3760,7 @@ const GEMW={};
 function gemDraw(l,b,z){const im=GEM[l.hue];if(!im)return;const t=N.time+l.ph,k=(t*0.9)%1,rgb=hexRGB(l.hue).join(',');
  s.strokeStyle=`rgba(${rgb},${0.7*(1-k)})`;s.lineWidth=2;s.beginPath();s.ellipse(E2(l.x),E2(l.y+3),6+k*16,3+k*7,0,0,TAU);s.stroke();
  if(!NESF&&!PREF.low){s.globalCompositeOperation='lighter';s.globalAlpha=0.3+0.1*Math.sin(t*5);s.drawImage(glowSpr(24,rgb),l.x-12,l.y-64,24,70);s.globalAlpha=1;s.globalCompositeOperation='source-over'}
- const w=im.width*3,h=im.height*3,X=E2(l.x-w/2),Y=E2(l.y-22+b-z),o=GEMW[l.hue]||(GEMW[l.hue]=silC(im,'#fcfcfc')),d=GEMW['k']||(GEMW['k']=silC(im,'#000000'));
- for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3]])s.drawImage(d,X+dx,Y+dy,w,h);if(Math.floor(t*3)%2)for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]])s.drawImage(o,X+dx,Y+dy,w,h);s.drawImage(im,X,Y,w,h);
+ const w=im.width*3,h=im.height*3,X=E2(l.x-w/2),Y=E2(l.y-22+b-z);s.drawImage(im,X,Y,w,h);
  const q=(t*1.3)%1;if(q<0.3){const r=Math.round(q/0.3*8)+2,cx=l.x+3,cy=l.y-20+b;FR('#fcfcfc',cx-r,cy,r*2,2);FR('#fcfcfc',cx,cy-r,2,r*2)}}
 // ---------- the introduction: what this game is about, one idea per page
 const INTRO=[
@@ -3717,7 +3770,7 @@ const INTRO=[
  {h:['How to steal','Jak kraść'],t:['Coins and gems: just walk over them. A purse: stand right behind a guard for a moment. A chest: stand next to it until the lock opens.','Monety i klejnoty: po prostu po nich przejdź. Sakiewka: stań na chwilę tuż za plecami strażnika. Skrzynia: stań obok niej, aż zamek się otworzy.']},
  {h:['Sack times multiplier','Worek razy mnożnik'],t:['What you steal goes into your sack. Every clean theft raises the multiplier; being spotted lowers it. In the hideout, sack × multiplier turns into gold in your vault.','To, co ukradniesz, trafia do worka. Każda czysta kradzież podnosi mnożnik, a wpadka go obniża. W kryjówce worek × mnożnik zamienia się w złoto w skarbcu.']},
  {h:['Dawn ends the night','Świt kończy noc'],t:['The clock at the top counts down to dawn. Be inside the hideout when it reaches zero, or you lose part of your sack. Health gone means the run is over.','Zegar na górze odlicza czas do świtu. Bądź w kryjówce, gdy dojdzie do zera, bo inaczej stracisz część worka. Utrata całego zdrowia kończy run.']},
- {h:['Which button does what','Który przycisk do czego'],keys:1,t:['Everything else happens by itself when you stand in the right place.','Cała reszta dzieje się sama, gdy staniesz we właściwym miejscu.']},
+ {h:['Which button does what','Który przycisk do czego'],keys:1,t:['Everything else is automatic: it happens when you stand in the right place.','Cała reszta dzieje się automatycznie, gdy staniesz we właściwym miejscu.']},
  {h:['Twelve nights','Dwanaście nocy'],t:['Between nights you spend gold on gadgets and charms and choose where to strike next. Survive twelve nights and steal the Heart of Dawn.','Między nocami wydajesz złoto na gadżety i amulety i wybierasz, gdzie uderzysz. Przetrwaj dwanaście nocy i ukradnij Serce Świtu.']}];
 const INTP={};
 function introPic(i){if(INTP[i])return INTP[i];const w=320,h=112,c=mkC(w,h),x=c.getContext('2d'),F=mkF(x),r=lcg(17+i);
@@ -3753,11 +3806,11 @@ const TUT=[
  {h:['Dark','Ciemność'],t:()=>L2('Go back into the dark until the rim is green.','Wróć w cień, aż obwódka będzie zielona.'),ok:()=>(N.tutDark=(P.vis<0.15?(N.tutDark||0)+1/60:0))>0.5},
  {h:['Sneak','Skradanie'],k:()=>touchMode?[[L2('Sneak button','przycisk Skradanie'),L2('sneak','skradanie')]]:[[KC('sneak'),L2('hold to sneak','przytrzymaj: skradanie')]],t:()=>L2('Hold it and walk a few steps. Slow but silent.','Przytrzymaj i przejdź kilka kroków. Wolno, ale cicho.'),ok:()=>(N.tutSneak=(N.tutSneak||0)+(P.sneak&&P.moving?1/60:0))>1.2},
  {h:['Dodge','Unik'],k:()=>touchMode?[[L2('Dodge button','przycisk Unik'),L2('dodge','unik')]]:[[KC('dash'),L2('dodge','unik')]],t:()=>L2('Press it while moving to leap out of danger.','Naciśnij w ruchu, żeby odskoczyć przed niebezpieczeństwem.'),ok:()=>N.tutDash},
- {h:['Gem','Klejnot'],k:()=>[[L2('no button','bez przycisku'),'']],t:()=>L2('Walk onto the shining gem to take it.','Wejdź na błyszczący klejnot, żeby go zabrać.'),ok:()=>!N.loot.includes(N.tutGem),target:()=>N.tutGem},
- {h:['Pick a pocket','Kradzież sakiewki'],k:()=>[[L2('no button','bez przycisku'),'']],t:()=>L2('Stand right behind the guard, outside his cone, and wait a moment.','Stań tuż za plecami strażnika, poza jego stożkiem, i chwilę poczekaj.'),ok:()=>N.st.picks>0,target:()=>N.guards.find(g=>g.type==='guard')},
+ {h:['Gem','Klejnot'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Walk onto the shining gem to take it.','Wejdź na błyszczący klejnot, żeby go zabrać.'),ok:()=>!N.loot.includes(N.tutGem),target:()=>N.tutGem},
+ {h:['Pick a pocket','Kradzież sakiewki'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Stand right behind the guard, outside his cone, and wait a moment.','Stań tuż za plecami strażnika, poza jego stożkiem, i chwilę poczekaj.'),ok:()=>N.st.picks>0,target:()=>N.guards.find(g=>g.type==='guard')},
  {h:['Knock out','Ogłuszenie'],k:()=>touchMode?[[L2('Hit button','przycisk Cios'),L2('hit','cios')]]:[[KC('hit'),L2('hit','cios')]],t:()=>L2('Stand behind the guard and press it. He sleeps for a moment.','Stań za plecami strażnika i naciśnij. Zaśnie na chwilę.'),ok:()=>N.st.kos>0||N.guards.some(g=>g.ko>0),target:()=>N.guards.find(g=>g.type==='guard')},
- {h:['Chest','Skrzynia'],k:()=>[[L2('no button','bez przycisku'),'']],t:()=>L2('Stand next to the chest and wait. The lock opens by itself.','Stań obok skrzyni i poczekaj. Zamek otworzy się sam.'),ok:()=>N.st.chests>0,target:()=>N.chests.find(c=>!c.open)},
- {h:['Hideout','Kryjówka'],k:()=>[[L2('no button','bez przycisku'),'']],t:()=>L2('Carry your sack to the hideout. There it turns into gold.','Zanieś worek do kryjówki. Tam zamieni się w złoto.'),ok:()=>N.st.banked>0,target:()=>({x:N.hide.x+55,y:N.hide.y+55})}];
+ {h:['Chest','Skrzynia'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Stand next to the chest and wait. The lock opens by itself.','Stań obok skrzyni i poczekaj. Zamek otworzy się sam.'),ok:()=>N.st.chests>0,target:()=>N.chests.find(c=>!c.open)},
+ {h:['Hideout','Kryjówka'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Carry your sack to the hideout. There it turns into gold.','Zanieś worek do kryjówki. Tam zamieni się w złoto.'),ok:()=>N.st.banked>0,target:()=>({x:N.hide.x+55,y:N.hide.y+55})}];
 function tutSetup(){N.dur=999;N.curse=null;N.obj=null;N.weather='clear';N.event=null;N.passages=[];N.layers=[];const g=N.guards.find(g=>g.type==='guard');N.guards=g?[g]:[];if(g){g.purse=Math.max(g.purse,20);g.sp*=0.7;g.range*=0.8;g.key=0}N.rival=null;N.envoy=null;N.prisoner=null;N.chests=N.chests.filter(c=>!c.vault);
  const hc={x:N.hide.x+55,y:N.hide.y+55},p=randomFreePoint(hc,240)||{x:hc.x+200,y:hc.y+80};N.tutMark=p;let bt=null,bd=1e9;for(const t of N.torches){const d=D(t.x,t.y,hc.x,hc.y);if(t.out===0&&d<bd){bd=d;bt=t}}N.tutTorch=bt||p;
  const gp=randomFreePoint(p,150)||p;spawnGemAt(gp.x,gp.y);N.tutGem=N.loot[N.loot.length-1];G.tutStep=0;N.tip=null;N.tutOk=0}
@@ -3780,13 +3833,115 @@ function tutDraw(){if(!G||!G.tut)return;const st=TUT[G.tutStep];if(!st)return;co
  if(N.tutOk>0){s.globalAlpha=Math.min(1,N.tutOk*2);T(L2('Well done!','Dobrze!'),VWW/2,y+h+12,'#58f898',{al:'center'})}s.globalAlpha=1}
 // ---------- which button does what
 function controlsHtml(){const R=(k,d)=>`<li><kbd>${k}</kbd> ${d}</li>`;return `<div class="how"><div><h3>${L2('Buttons','Przyciski')}</h3><ul>${R(`${KC('up')} ${KC('left')} ${KC('down')} ${KC('right')}`,L2('or arrows: walk','lub strzałki: ruch'))}${R(KC('sneak'),L2('hold: sneak (slow, silent)','przytrzymaj: skradanie (wolno, cicho)'))}${R(KC('sneakT'),L2('switch sneaking on and off','włącz lub wyłącz skradanie'))}${R(KC('dash'),L2('dodge','unik'))}${R(KC('hit'),L2('hit: knocks a guard out from behind, smashes crates and windows','cios: ogłusza strażnika od tyłu, rozbija skrzynki i okna'))}${R(KC('arrow'),L2('fire an arrow','strzał z łuku'))}${R(KC('cycle'),L2('switch arrow','zmiana strzały'))}${R(KC('pause')+' / Esc',L2('pause','pauza'))}</ul></div>
- <div><h3>${L2('No button needed','Bez przycisku')}</h3><ul><li>${L2('Coins and gems: walk onto them.','Monety i klejnoty: wejdź na nie.')}</li><li>${L2('A purse: stand right behind a guard for a moment.','Sakiewka: stań na chwilę tuż za plecami strażnika.')}</li><li>${L2('A chest: stand next to it until the lock opens.','Skrzynia: stań obok, aż zamek się otworzy.')}</li><li>${L2('Sewers, ladders and stairs: stand on them.','Kanały, drabiny i schody: stań na nich.')}</li><li>${L2('Banking your loot: walk into the hideout.','Zamiana worka na złoto: wejdź do kryjówki.')}</li></ul><p class="tg">${L2('Gamepad: stick walks, A dodges, X hits, B or a trigger sneaks, RB fires, LB switches arrows.','Pad: gałka to ruch, A unik, X cios, B lub spust skradanie, RB strzał, LB zmiana strzały.')}</p></div></div>`}
+ <div><h3>${L2('Automatic','Automatycznie')}</h3><ul><li>${L2('Coins and gems: walk onto them.','Monety i klejnoty: wejdź na nie.')}</li><li>${L2('A purse: stand right behind a guard for a moment.','Sakiewka: stań na chwilę tuż za plecami strażnika.')}</li><li>${L2('A chest: stand next to it until the lock opens.','Skrzynia: stań obok, aż zamek się otworzy.')}</li><li>${L2('Sewers, ladders and stairs: stand on them.','Kanały, drabiny i schody: stań na nich.')}</li><li>${L2('Banking your loot: walk into the hideout.','Zamiana worka na złoto: wejdź do kryjówki.')}</li></ul><p class="tg">${L2('Gamepad: stick walks, A dodges, X hits, B or a trigger sneaks, RB fires, LB switches arrows.','Pad: gałka to ruch, A unik, X cios, B lub spust skradanie, RB strzał, LB zmiana strzały.')}</p></div></div>`}
 function guideAct(a,b){const v=+b.dataset.v;
  if(a==='chars'&&!META.intro&&!SKIPLORE){showIntro(0);return true}
  if(a==='intro'){showIntro(v);return true}
  if(a==='introgo'||a==='introtut'){META.intro=1;LS.set('hf-meta',META);if(a==='introtut'){startRun(0,{tut:1,diff:'easy'})}else showChars();return true}
  if(a==='introsee'){showIntro(0);return true}
  return false}
+// ---------- things you can pick up glow instead of wearing an outline
+function lootGl(l){return l.k==='gem'?[30,hexRGB(l.hue).join(','),0.7]:l.k==='mat'?[20,hexRGB(MATS[l.m].c).join(','),0.55]:l.k==='silver'?[16,'200,214,236',0.45]:[18,'255,206,96',0.5]}
+function pickGlow(l){const q=lootGl(l),r=q[0],t=N.time+(l.ph||0);s.globalCompositeOperation='lighter';s.globalAlpha=q[2]*(0.55+0.2*Math.sin(t*4));s.drawImage(glowSpr(24,q[1]),E2(l.x)-r,E2(l.y-8)-r,r*2,r*2);s.globalAlpha=1;s.globalCompositeOperation='source-over'}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= Humor: the story of Ashvale told with a straight face and light fingers (English and Polish)
+{const EN={LORE:{chapters:{
+ 1:{p:["Thirty winters ago the sun over <b>Ashvale</b> went grey, like porridge left out overnight. The harvests failed, the rivers froze, and the <b>Order of Dawn</b> rode into <b>Varrowgate</b> promising light, order and reasonable prices. They delivered one of the three.",
+  "From the old fae shrines of the Wildwood they took the last ember of the sun, the <b>Heart of Dawn</b>, and locked it in their cathedral \"for safekeeping\". Then came the <b>Lantern Law</b>: anyone caught at night without an official Order lantern (nine crowns, plus candle tax) hangs at sunrise. There is no sunrise, so the paperwork is a nightmare.",
+  "In twelve nights comes the <b>Feast of Last Light</b>. The Inquisitor will bind the Heart to the cathedral spire, and the sun will rise for paying members only.",
+  "None of this is your problem. You are a thief of the <b>Hollow Hand</b>, the last guild in the Sumpways beneath the city. Motto: \"What's yours is negotiable.\" All you want is to steal enough to get through the winter. The Lord-Regent's gardens are rich, badly guarded and lit by pixies in jars. Easy money.",
+  "It is never easy money."]},
+ 5:{p:["The Regent's gardens are noticeably lighter, and all of Varrowgate is whispering about \"the hand with no face\". You would have preferred a nickname with fewer anatomical problems.",
+  "Every coin squeezed from a starving realm ends up in the <b>Gilded Counting-House</b> of the Usurers' Guild, where it is counted, recounted and charged a handling fee. Somewhere among it lie the keys, the bribes and the builders' plans you would need to get into the cathedral. Not that you want to. It just keeps coming up.",
+  "The usurers trust no one. They keep hounds, captains, more locks than doors, and their own thieves: the <b>Velvet Knives</b>, who rob people politely and leave a receipt. You came for the coin. Everyone else, it seems, came for you."]},
+ 9:{p:["Its candles never go out, mostly because the candle-monk is terrified of the Inquisitor. Its bells ring the curfew. Under its vaults the faithful pray to a sun that the management keeps in a box.",
+  "You never meant to come here. But the gates are shut, the Guild wants you gone, the Order wants you hanged, and the only way out of Varrowgate runs straight through the <b>Cathedral of Dawn</b>. Its Watcher Eyes see in the dark. Its reliquaries are full of gold. Well. Since you are passing anyway."]},
+ 12:{p:["The bells are ringing. The <b>Inquisitor of Dawn</b> carries the Heart through the nave himself, because the last acolyte who carried it is now a faint scorch mark on the carpet.",
+  "You could still walk away. You could also lift it from him: three touches, from behind, unseen. Every power in Ashvale would then owe you a favour or a funeral. For a thief who only wanted to survive the winter, it is a spectacularly bad idea. You were always going to do it."]}},
+ win:"On the thirteenth morning, for the first time in thirty winters, the sun rose whole and red over Ashvale. The Order called it a miracle. The Guild called it a market correction. In the Sumpways they say a hand with no face put it back in the sky, and stole the collection plate on the way out.",
+ lose:"Under the Lantern Law there is only one sentence, and it is a short one. The Hollow Hand will remember you, mostly because you still owed the Fence for the lockpicks."},
+STORY:{beats:{
+ 1:"The Fence paid half of what the gold was worth and called it \"friend price\". Rent is paid, the winter is long, and someone in the Sumpways is asking about a thief with no face. You checked. It is still there.",
+ 2:"Three were hanged in Gallows Square at sunrise, or at what passes for one. One was a pickpocket you used to drink with; he still owed you a round. Keep your head down and your hands quick.",
+ 3:"The Lord-Regent doubled his garden watch. Odd, for a man who swears he has nothing worth stealing. The guards now guard the guards. The pixies are talking about a union.",
+ 4:"The Regent's gardens are picked clean, down to the garden gnomes. The Fence says the Usurers' Guild is paying for news of you. Not for your head, yet. Just your name, address and preferred working hours.",
+ 5:"A woman in a velvet mask watched you leave the Counting-House and did not raise the alarm. Nobody in Varrowgate does anything for free. You checked your pockets. Twice.",
+ 6:"The Velvet Knives are working your streets now. They leave a velvet ribbon wherever they rob, and a small card: \"You have been burgled by professionals.\" Professional courtesy is dead. Professional envy is doing fine.",
+ 7:"Rumour: the Regent and the Guild-Mistress dined behind locked doors. The Inquisitor was not invited and has been sulking in Latin ever since. Bread doubled in price by morning.",
+ 8:"Gold is easy. Leaving Varrowgate before the Feast is not: the Order has closed the gates and charges a fee to look at them. Whatever happens at the cathedral, you are part of it now. You do not remember signing anything.",
+ 9:"The curfew bells rang an hour early. The Inquisitor preaches that the sun is angry. The bakers say the flour is gone. The rats say nothing, but they are looking very well fed.",
+ 10:"In a reliquary you found fae writing scratched into the gold: the Heart is not a stolen sun. It is alive. It is dying. And, according to the last line, it would like a window seat.",
+ 11:"Tomorrow is the Feast of Last Light. The Regent wants the Heart. The Guild wants it. The Order would kill for it. You just want to get paid. As usual, nobody asked you."},
+ envoy:{1:{lines:[["The Lord-Regent sends his regards.","Regards don't jingle."],["The Feast must not happen.","Then the Heart must change hands."],["And this faceless thief?","Useful. Like a spoon."]],intel:"The Regent is paying the Usurers' Guild to stop the Feast. They called you \"useful, like a spoon\". You have been called worse, but never cutlery."},
+  2:{lines:[["The Mistress wants the cathedral plans.","The Knives will fetch them."],["And if the Order finds out?","Then the Regent hangs. We send flowers."],["The faceless one keeps robbing us.","Bill him. Then send the Knives."]],intel:"The Guild is playing the Regent against the Order, and the Velvet Knives have orders to get rid of you. Apparently there is also an invoice."},
+  3:{lines:[["The Inquisitor is unwell.","The Heart burns him from within."],["After the Feast it won't matter.","After the Feast nothing will."],["Pray the thief stays away.","I pray the thief hurries up."]],intel:"The Heart is eating the Inquisitor alive, and someone inside the Order is quietly hoping you will steal it. It is nice to be wanted."}},
+ letters:{1:["A sealed letter: \"To the Guild-Mistress. The Feast must be stopped, whatever the price. P.S. Please confirm the price. — A.\"","The Regent's seal. You would rather not have read it. You read it twice."],
+  2:["A ledger page: forty thousand crowns lent to the Order of Dawn, interest payable \"in daylight, compounded hourly\".","Someone is buying the sun on credit. The late fees must be astronomical."],
+  3:["A confession, never sent: \"The Heart whispers in the old fae tongue. It asks to go home. It also asks who keeps humming.\"","The ink is smudged with what looks like tears. Or soup. Monks are messy."]},
+ taunts:["This is Knives territory now.","Too slow, Hollow Hand!","Over here, guards! He's the ugly one!","Thanks for the warm-up.","The Guild sends its regards. And a bill."],
+ choices:{fae:{p:"Among tonight's loot is one of the Regent's garden lanterns. Something inside is knocking on the glass: a pixie no bigger than your thumb, mouthing words you cannot hear. Judging by the gestures, they are not polite words. The Fence would pay very well for a live one.",a:["Let her out","She will owe you. Fae always pay their debts, usually at the worst possible moment."]},
+  knives:{p:"A woman in a velvet mask is waiting in your hideout. She has tidied up. It is unsettling. \"The Guild wants the Heart. So, it seems, do you. Bring us the cathedral plans and the Knives stay off your streets, and on the Feast night we will make some noise for you. Refuse, and we take your streets anyway. And your good chair.\""}}}};
+const PL={LORE:{chapters:{
+ 1:{p:["Trzydzieści zim temu słońce nad <b>Ashvale</b> poszarzało jak owsianka zostawiona na noc. Zbiory przepadły, rzeki zamarzły, a <b>Zakon Świtu</b> wjechał do <b>Varrowgate</b>, obiecując światło, porządek i rozsądne ceny. Dotrzymał jednej z trzech obietnic.",
+  "Z dawnych świątyń wróżek w Dzikim Lesie zabrał ostatni żar słońca, <b>Serce Świtu</b>, i zamknął je w katedrze „na przechowanie”. Potem przyszło <b>Prawo Latarni</b>: kto nocą chodzi bez urzędowej latarni Zakonu (dziewięć koron plus podatek od świec), wisi o wschodzie słońca. Wschodu słońca nie ma, więc papierologia jest koszmarna.",
+  "Za dwanaście nocy wypada <b>Święto Ostatniego Światła</b>. Inkwizytor przykuje Serce do iglicy katedry, a słońce będzie wschodzić wyłącznie dla członków z opłaconą składką.",
+  "Nic z tego nie jest twoim problemem. Jesteś złodziejem <b>Pustej Dłoni</b>, ostatniej gildii w kanałach pod miastem. Dewiza: „Co twoje, to do negocjacji”. Chcesz tylko ukraść dość, żeby przetrwać zimę. Ogrody Lorda-Regenta są bogate, kiepsko strzeżone i oświetlone wróżkami w słoikach. Łatwy pieniądz.",
+  "To nigdy nie jest łatwy pieniądz."]},
+ 5:{p:["Ogrody Regenta zrobiły się wyraźnie lżejsze, a całe Varrowgate szepcze o „dłoni bez twarzy”. Wolałbyś przydomek z mniejszą liczbą problemów anatomicznych.",
+  "Każda moneta wyciśnięta z głodującej krainy trafia do <b>Złoconego Kantoru</b> Gildii Lichwiarzy, gdzie jest liczona, przeliczana i obciążana opłatą manipulacyjną. Gdzieś pośród niej leżą klucze, łapówki i plany budowniczych, których potrzebowałbyś, żeby wejść do katedry. Nie żebyś chciał. Po prostu ciągle wychodzi w rozmowie.",
+  "Lichwiarze nie ufają nikomu. Trzymają psy, kapitanów, więcej zamków niż drzwi i własnych złodziei: <b>Aksamitne Noże</b>, którzy okradają uprzejmie i zostawiają pokwitowanie. Ty przyszedłeś po monety. Wszyscy inni, jak się zdaje, przyszli po ciebie."]},
+ 9:{p:["Jej świece nigdy nie gasną, głównie dlatego, że mnich od świec panicznie boi się Inkwizytora. Jej dzwony biją na godzinę policyjną. Pod jej sklepieniami wierni modlą się do słońca, które kierownictwo trzyma w skrzynce.",
+  "Nigdy nie chciałeś tu trafić. Ale bramy są zamknięte, Gildia chce się ciebie pozbyć, Zakon chce cię powiesić, a jedyna droga z Varrowgate prowadzi prosto przez <b>Katedrę Świtu</b>. Jej Oka Strażnicze widzą w ciemności. Jej relikwiarze są pełne złota. No cóż. Skoro i tak przechodzisz."]},
+ 12:{p:["Biją dzwony. <b>Inkwizytor Świtu</b> osobiście niesie Serce przez nawę, bo ostatni akolita, który je niósł, jest dziś bladą przypaloną plamą na dywanie.",
+  "Wciąż możesz odejść. Możesz też mu je zabrać: trzy dotknięcia, od tyłu, niezauważenie. Każda potęga w Ashvale byłaby ci wtedy winna przysługę albo pogrzeb. Jak na złodzieja, który chciał tylko przetrwać zimę, to spektakularnie zły pomysł. Od początku było wiadomo, że to zrobisz."]}},
+ win:"Trzynastego ranka, pierwszy raz od trzydziestu zim, słońce wzeszło nad Ashvale całe i czerwone. Zakon nazwał to cudem. Gildia nazwała to korektą rynku. W kanałach mówią, że to dłoń bez twarzy oddała je niebu, a wychodząc, zwinęła jeszcze tacę na ofiarę.",
+ lose:"Prawo Latarni zna tylko jeden wyrok i jest on krótki. Pusta Dłoń będzie cię pamiętać, głównie dlatego, że wciąż wisiałeś Paserowi za wytrychy."},
+STORY:{beats:{
+ 1:"Paser zapłacił połowę tego, co warte było złoto, i nazwał to „ceną dla przyjaciół”. Czynsz zapłacony, zima długa, a ktoś w kanałach wypytuje o złodzieja bez twarzy. Sprawdziłeś. Nadal ją masz.",
+ 2:"O wschodzie słońca, czy raczej tego, co je udaje, na Placu Szubienic powieszono trzech. Jeden był kieszonkowcem, z którym kiedyś piłeś; wciąż wisiał ci kolejkę. Głowa nisko, ręce szybko.",
+ 3:"Lord-Regent podwoił straż w ogrodach. Dziwne jak na człowieka, który przysięga, że nie ma nic wartego kradzieży. Strażnicy pilnują teraz strażników. Wróżki przebąkują o związku zawodowym.",
+ 4:"Ogrody Regenta są wyczyszczone do ostatniego krasnala ogrodowego. Paser mówi, że Gildia Lichwiarzy płaci za wieści o tobie. Jeszcze nie za głowę. Na razie za nazwisko, adres i preferowane godziny pracy.",
+ 5:"Kobieta w aksamitnej masce patrzyła, jak wychodzisz z Kantoru, i nie podniosła alarmu. W Varrowgate nikt nie robi nic za darmo. Sprawdziłeś kieszenie. Dwa razy.",
+ 6:"Aksamitne Noże pracują teraz na twoich ulicach. Wszędzie, gdzie kradną, zostawiają aksamitną wstążkę i bilecik: „Zostali Państwo okradzeni przez profesjonalistów”. Zawodowa uprzejmość umarła. Zawodowa zazdrość ma się świetnie.",
+ 7:"Plotka: Regent i Mistrzyni Gildii jedli kolację za zamkniętymi drzwiami. Inkwizytora nie zaproszono i od tamtej pory dąsa się po łacinie. Do rana chleb podrożał dwukrotnie.",
+ 8:"Złoto to łatwizna. Wyjazd z Varrowgate przed Świętem już nie: Zakon zamknął bramy i pobiera opłatę za samo patrzenie na nie. Cokolwiek stanie się w katedrze, jesteś już tego częścią. Nie przypominasz sobie, żebyś coś podpisywał.",
+ 9:"Dzwony na godzinę policyjną zabiły godzinę wcześniej. Inkwizytor głosi, że słońce się gniewa. Piekarze mówią, że zniknęła mąka. Szczury nie mówią nic, ale wyglądają na bardzo dobrze odżywione.",
+ 10:"W relikwiarzu znalazłeś pismo wróżek wydrapane w złocie: Serce nie jest skradzionym słońcem. Jest żywe. Umiera. I, według ostatniej linijki, poprosiłoby o miejsce przy oknie.",
+ 11:"Jutro Święto Ostatniego Światła. Regent chce Serca. Gildia chce Serca. Zakon gotów za nie zabić. Ty chcesz tylko dostać zapłatę. Jak zwykle nikt cię nie pytał o zdanie."},
+ envoy:{1:{lines:[["Lord-Regent przesyła pozdrowienia.","Pozdrowienia nie brzęczą."],["Święto nie może się odbyć.","Więc Serce musi zmienić właściciela."],["A ten złodziej bez twarzy?","Przydatny. Jak łyżka."]],intel:"Regent płaci Gildii Lichwiarzy, żeby powstrzymała Święto. Nazwali cię „przydatnym jak łyżka”. Nazywano cię już gorzej, ale nigdy sztućcem."},
+  2:{lines:[["Mistrzyni chce planów katedry.","Noże je przyniosą."],["A jeśli Zakon się dowie?","To Regent zawiśnie. Wyślemy kwiaty."],["Ten bez twarzy ciągle nas okrada.","Wystaw mu rachunek. Potem wyślij Noże."]],intel:"Gildia rozgrywa Regenta przeciw Zakonowi, a Aksamitne Noże mają rozkaz się ciebie pozbyć. Podobno jest też faktura."},
+  3:{lines:[["Inkwizytor niedomaga.","Serce wypala go od środka."],["Po Święcie to bez znaczenia.","Po Święcie nic nie będzie miało znaczenia."],["Módl się, by złodziej trzymał się z daleka.","Modlę się, żeby się pospieszył."]],intel:"Serce zjada Inkwizytora żywcem, a ktoś w Zakonie po cichu liczy, że je ukradniesz. Miło być potrzebnym."}},
+ letters:{1:["Zapieczętowany list: „Do Mistrzyni Gildii. Święto trzeba powstrzymać za każdą cenę. P.S. Proszę o potwierdzenie ceny. — A.”","Pieczęć Regenta. Wolałbyś tego nie czytać. Przeczytałeś dwa razy."],
+  2:["Karta z księgi: czterdzieści tysięcy koron pożyczone Zakonowi Świtu, odsetki płatne „w świetle dziennym, kapitalizowane co godzinę”.","Ktoś kupuje słońce na kredyt. Odsetki karne muszą być astronomiczne."],
+  3:["Niewysłana spowiedź: „Serce szepcze w dawnej mowie wróżek. Prosi, żeby je zabrać do domu. Pyta też, kto tak ciągle nuci.”","Atrament rozmazany czymś, co wygląda na łzy. Albo zupę. Mnisi jedzą niechlujnie."]},
+ taunts:["To teraz teren Noży.","Za wolno, Pusta Dłoni!","Tutaj, straż! To ten brzydszy!","Dzięki za rozgrzewkę.","Gildia przesyła pozdrowienia. I rachunek."],
+ choices:{fae:{p:"Wśród dzisiejszych łupów jest jedna z ogrodowych latarni Regenta. Coś w środku puka w szybkę: wróżka nie większa od kciuka porusza ustami, ale nic nie słychać. Sądząc po gestach, nie są to uprzejme słowa. Paser zapłaciłby za żywą bardzo dobrze.",a:["Wypuść ją","Będzie ci coś winna. Wróżki zawsze spłacają długi, zwykle w najgorszym możliwym momencie."]},
+  knives:{p:"W twojej kryjówce czeka kobieta w aksamitnej masce. Posprzątała. To niepokojące. „Gildia chce Serca. Ty, jak widać, też. Przynieś nam plany katedry, a Noże zejdą z twoich ulic, a w noc Święta narobimy dla ciebie hałasu. Odmów, a i tak zabierzemy ci ulice. I ten wygodny fotel.”"}}}};
+const mg=(d,s)=>{for(const k in s){if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])){d[k]=d[k]||{};mg(d[k],s[k])}else d[k]=JSON.parse(JSON.stringify(s[k]))}};
+snapData();mg(DATA_EN.LORE,EN.LORE);mg(DATA_EN.STORY,EN.STORY);if(DATA_PL){mg(DATA_PL.LORE,PL.LORE);mg(DATA_PL.STORY,PL.STORY)}applyData(LANG==='pl'&&DATA_PL?DATA_PL:DATA_EN);
+const set=(id,ps)=>CUTS[id].pan.forEach((p,i)=>{if(ps[i])p.t=ps[i]});
+set('prologue',[["Thirty winters ago the sun over Ashvale went grey. The Order of Dawn locked the last ember in its cathedral \"for safekeeping\", and the Lantern Law now hangs anyone caught in the dark without an official lantern. Lanterns cost nine crowns. Plus candle tax.","Trzydzieści zim temu słońce nad Ashvale poszarzało. Zakon Świtu zamknął ostatni żar w katedrze „na przechowanie”, a Prawo Latarni wiesza każdego, kogo złapie w ciemności bez urzędowej latarni. Latarnia kosztuje dziewięć koron. Plus podatek od świec."],
+ ["\"The Hollow Hand has one rule, little cutpurse: steal, survive, keep your head down. Fine, three rules. The Order, the Knives, the wardens… none of that is our business. Our business is other people's business. Specifically, their valuables.\"","„Pusta Dłoń ma jedną zasadę, mały złodziejaszku: kradnij, przeżyj, nie wychylaj się. No dobrze, trzy zasady. Zakon, Noże, strażnicy… to nie nasza sprawa. Nasza sprawa to cudze sprawy. A konkretnie cudze kosztowności.”"],
+ ["You only want to steal and survive the winter. Ashvale has other plans. Ashvale always has other plans, and it never asks.","Chcesz tylko kraść i przetrwać zimę. Ashvale ma inne plany. Ashvale zawsze ma inne plany i nigdy nie pyta."]]);
+set('hunter',[["The Order has hired a Thief-taker: Morrow Vane, who once brought in forty cutpurses in a single winter, and one very confused baker. He hunts by the smell of stolen coin.","Zakon wynajął Łowcę złodziei: Morrowa Vane’a, który jednej zimy złapał czterdziestu kieszonkowców i jednego bardzo zdziwionego piekarza. Poluje na zapach kradzionych monet."],
+ ["\"He is after you now. Keep your sack light, or knock him flat from behind. His bounty would buy a lot of bread. Possibly the whole bakery. Possibly the confused baker.\"","„Teraz szuka ciebie. Trzymaj worek lekki albo powal go od tyłu. Za jego nagrodę kupiłbyś dużo chleba. Może całą piekarnię. Może nawet tego zdziwionego piekarza.”"]]);
+set('seer',[["In the vaults of the usurers walks a Witch-seer of the Order. Every few breaths she sends out a wave of sight that pierces any light. Mostly she uses it to find her spectacles.","W skarbcach lichwiarzy krąży Wiedźma-widząca Zakonu. Co kilka oddechów wysyła falę wzroku, która przenika każde światło. Najczęściej szuka nią własnych okularów."],
+ ["\"Only bushes and deep shadow hide you from her,\" the masked Knife whispers. \"Silence her, and the cathedral goes blind. Also, she owes me four crowns.\"","„Przed nią ukryją cię tylko krzaki i głęboki cień” — szepcze zamaskowany Nóż. „Ucisz ją, a katedra oślepnie. Poza tym wisi mi cztery korony.”"]]);
+set('finale',[["The Feast of Dawn. The Inquisitor himself carries the Heart through the cathedral, and every faction in Ashvale wants it. There is a queue. You are not in it.","Święto Świtu. Sam Inkwizytor niesie Serce przez katedrę, a chce je każda frakcja w Ashvale. Ustawiła się kolejka. Ciebie w niej nie ma."],
+ ["You only came to steal. But tonight, whatever you take decides who rules the city when the sun comes back. No pressure. Try not to drop it.","Przyszedłeś tylko kraść. Ale dziś to, co zabierzesz, zdecyduje, kto będzie rządził miastem, gdy wróci słońce. Bez presji. Postaraj się go nie upuścić."]]);
+ENDINGS.hand.t=[["The Fence weighs the Heart of Dawn in his palm, bites it out of habit, and laughs. By spring the Hollow Hand owns every lantern in Ashvale, and the sun rises over a city that pays its thieves on time.","Paser waży Serce Świtu w dłoni, z przyzwyczajenia je nadgryza i wybucha śmiechem. Do wiosny Pusta Dłoń ma każdą latarnię w Ashvale, a słońce wschodzi nad miastem, które płaci złodziejom w terminie."],["You get a cut, a warm bed and a guild seal. You only wanted to survive. You did rather better than that, and you hate how much you like it. The Fence still pays half.","Dostajesz działkę, ciepłe łóżko i pieczęć gildii. Chciałeś tylko przetrwać. Poszło ci sporo lepiej i nie znosisz tego, jak bardzo ci się to podoba. Paser dalej płaci połowę."]];
+ENDINGS.knives.t=[["The masked Knife takes the Heart without a word, then leaves a receipt. Three days later the Regent is gone, and the Velvet Knives are sitting in his chair, complaining about the cushions.","Zamaskowany Nóż bierze Serce bez słowa, po czym zostawia pokwitowanie. Trzy dni później Regenta już nie ma, a Aksamitne Noże siedzą na jego krześle i narzekają na poduszki."],["The sun is back, but the streets are learning a new fear, and it has excellent manners. Somewhere in the dark, someone remembers who opened the door.","Słońce wróciło, ale ulice uczą się nowego strachu, a ten ma nienaganne maniery. Gdzieś w ciemności ktoś pamięta, kto otworzył drzwi."]];
+ENDINGS.sump.t=[["The Beggar King lifts the Heart above the sewers and the light pours down the drains. For one morning the poorest of Ashvale see the sun first. Several of them complain that it is too bright.","Król Żebraków unosi Serce nad kanałami, a światło spływa do ścieków. Przez jeden poranek najbiedniejsi z Ashvale widzą słońce pierwsi. Kilku narzeka, że za jasno."],["Nobody thanks you. But bread is cheaper, and the children of the Rotwater Slums draw a small thief with a lantern on the walls. They get the nose wrong every time.","Nikt ci nie dziękuje. Ale chleb tanieje, a dzieci ze Zgniłowodzia rysują na murach małego złodzieja z latarnią. Nos za każdym razem wychodzi im źle."]];
+ENDINGS.wardens.t=[["The Grey Wardens march on the cathedral at dawn. The Order falls without a single death, because you spared their men every night. Several of them still have the headaches.","Szarzy Strażnicy o świcie maszerują na katedrę. Zakon upada bez jednej ofiary, bo co noc oszczędzałeś ich ludzi. Kilku do dziś boli głowa."],["The Lantern Law is burned in the square. The captain shakes your hand, checks his purse, shakes it again, and asks you very politely to leave his city by noon.","Prawo Latarni płonie na placu. Kapitan ściska ci dłoń, sprawdza sakiewkę, ściska jeszcze raz i bardzo uprzejmie prosi, byś do południa opuścił jego miasto."]];
+ENDINGS.lone.t=[["You trust no one with the Heart. You climb the cathedral spire, which is much taller than it looked from the ground, and set it free yourself. The sun rises over Ashvale for the first time in thirty winters.","Nikomu nie powierzasz Serca. Wspinasz się na iglicę katedry, która jest o wiele wyższa, niż wyglądała z dołu, i sam je uwalniasz. Słońce wschodzi nad Ashvale pierwszy raz od trzydziestu zim."],["Every faction wants your head now. You smile, pull up your hood and walk into the crowd, lifting one last purse for the road. A thief who only wanted to survive.","Każda frakcja chce teraz twojej głowy. Uśmiechasz się, naciągasz kaptur i znikasz w tłumie, zwijając na drogę jeszcze jedną sakiewkę. Złodziej, który chciał tylko przetrwać."]];
+// a few more things guards say on a long shift
+const B={idle:[["Nine crowns for a lantern. Nine!","Dziewięć koron za latarnię. Dziewięć!"],["If I see that thief, I'll… call someone.","Jak zobaczę tego złodzieja, to… kogoś zawołam."],["My horoscope said: check your pockets.","Horoskop mówił: sprawdź kieszenie."],["I guard a garden. From what, slugs?","Pilnuję ogrodu. Przed czym, przed ślimakami?"],["The Order says the sun is on a break.","Zakon mówi, że słońce ma przerwę."]],
+ calm:[["Probably a ghost. Not my department.","Pewnie duch. Nie mój wydział."],["If it was a thief, he was a polite one.","Jeśli to był złodziej, to bardzo kulturalny."]],
+ wake:[["I was resting my eyes. Violently.","Dałem odpocząć oczom. Bardzo gwałtownie."],["Nobody tell the captain.","Tylko nie mówcie kapitanowi."]],
+ sus:[["Is that you, Gerald?","To ty, Gerald?"],["Shadows don't sneeze…","Cienie nie kichają…"]]};
+for(const k in B)for(const[e,p]of B[k]){LN[k].push(e);PLS[e]=p}
+for(const[a,b,pa,pb]of[["Why do we guard an empty garden?","Job security.","Po co pilnujemy pustego ogrodu?","Pewność zatrudnienia."],["What does the faceless thief look like?","…Think about that question.","Jak wygląda ten złodziej bez twarzy?","…Przemyśl to pytanie."],["Seen my lantern licence?","Somebody stole it. Ironic.","Widziałeś moją licencję na latarnię?","Ktoś ją ukradł. Ironia losu."]]){LN.chat.push([a,b]);PLS[a]=pa;PLS[b]=pb}}
 
 // ================= GAME FLOW AND SCREENS
 const IMGC={};
@@ -3977,7 +4132,7 @@ ov.addEventListener('click',e=>{
  else if(a==='shopback')showShop();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={x:{gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+window.__cw={x:{lore:l=>{if(l)setLang(l);return [LORE.chapters[1].p[0].slice(0,70),STORY.beats[3].slice(-45),STORY.taunts[2],LN.idle.length,tr(LN.idle[LN.idle.length-1])]},bn:()=>({mkC,FIRE,COIN,GEM,CHEST,SPR,NC,CHARS,heroSprites,houndSet,unitImg,npcSet,citSet,glowSpr,WALK6,ravenSpr,catSpr,T4,lcg}),gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sky=['#06062a','#0c0c3a','#16124c','#221a5c','#34226a'];sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*36,256,256-i*36)});
   let sd=7;const rn=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<40;i++){x.fillStyle=rn()<0.3?'#f8e8c0':'#fcfcfc';const s2=rn()<0.2?4:2;x.fillRect(rn()*256|0,rn()*150|0,s2,s2)}
   x.fillStyle='#e8e4c8';x.beginPath();x.arc(200,52,26,0,7);x.fill();x.fillStyle='#0c0c3a';x.beginPath();x.arc(212,44,23,0,7);x.fill();
