@@ -79,6 +79,7 @@ Slip through the dark, pick the guards' pockets, douse the torches, build your *
 - **Records** — a book of your best runs, fastest victory, favourite thief and the endings you have seen.
 - **Read the night at a glance** — a colour-coded rim shows how visible you are, guards carry an awareness meter, dotted rings mark where torchlight ends, and a prompt appears when a pocket is yours to pick.
 - **Art and music for every occasion** — painted cellars, bedrooms and rooftops, a hand-drawn map of Ashvale, detailed portraits, illustrated title and endings, and separate themes for market day, the festival, night bosses and the blood moon.
+- **Easy to learn** — an eight-page illustrated introduction explains the whole game one idea at a time, a practice night teaches each move with the button to press, and every menu fits on one screen.
 - **English and Polish** — switch the language at any time from the title screen or the pause menu.
 - **Look and sound** — pixel art in the spirit of 90s RTS games, modern colored lighting with soft shadows and metal armour that glints in the torchlight, and an original NES-style chiptune soundtrack.
 - **The finale** — at the Feast of Last Light, lift the Heart of Dawn from the Inquisitor and give Ashvale back its sunrise.
