@@ -103,7 +103,7 @@ function drawHero(x,y,face,alpha,anim,moving,sneak){
  const sack=Math.min(4,Math.floor(Math.sqrt(G.carried)*0.35));if(sack>0){const sp2=(x===P.x&&P.sk)?P.sk:null,sx=sp2?sp2.x-sack:x+(dirKey(face)==='l'?6:-14),sy=sp2?sp2.y-sack-6:y-18;FR('#000000',sx-2,sy-2,sack*2+6,sack*2+6);FR('#ac7c00',sx,sy,sack*2+2,sack*2+2);FR('#f8b800',sx,sy,2,sack*2)}
  s.globalAlpha=1;
 }
-function drawTorch(t){if(t.brazier){drawBrazier(t);return}if(t.lantern){drawLantern(t);return}
+function drawTorch(t){if(t.lamp){drawStreetLamp(t);return}if(t.brazier){drawBrazier(t);return}if(t.lantern){drawLantern(t);return}
  const x=t.x,y=t.y;
  if(t.wall){FR('#242424',x-2,y-8,4,8);FR('#7c7c7c',x-4,y-10,8,2)}
  else{FR('rgba(0,0,0,.4)',x-6,y+2,12,4);FR('#242424',x-2,y-14,4,18);FR('#7c7c7c',x-2,y-14,2,18);FR('#242424',x-6,y-16,12,4);FR('#7c7c7c',x-6,y-16,12,2);FR('#545454',x-4,y+2,8,2)}
@@ -150,7 +150,7 @@ function drawWorld(){
  const inB=P&&mode!=='menu'&&P.inBush?N.bushes.find(b=>D(P.x,P.y,b.x,b.y)<b.r):null;
  for(const b of N.bushes)L.push({y:b===inB?P.y+1:b.y+4,f:()=>{s.globalAlpha=b===inB?0.55:1;const sw=E2(Math.round(wind(b.x)*1.2+Math.sin(N.time*1.6+b.sway)*0.4)*2+Math.sin(N.time*28)*(b.shake||0)*3);DI(b.spr,b.x-b.spr.width+sw,b.y-b.spr.height-4);s.globalAlpha=1}});
  for(const c of N.chests)L.push({y:c.y+4,f:()=>{shadowAt(c.x,c.y+4,24);if(c.vault)DI(vaultSpr(c.open&&c.openT>0.1?1:0),c.x-16,c.y-22);else DI(CHEST[c.open&&c.openT>0.1?1:0],c.x-14,c.y-18+(c.open&&c.openT<0.12?-2:0));if(!c.open&&((N.time+c.x)%2)<0.12)DI(SPARK[2],c.x+4,c.y-20)}});
- for(const t of N.torches)L.push({y:t.y+(t.wall?-50:2),f:()=>drawTorch(t)});
+ for(const t of N.torches)L.push({y:t.y+(t.wall&&!t.lamp?-50:2),f:()=>drawTorch(t)});
  for(const g of N.guards)L.push({y:g.y+(g.ko>0||g.sleep>0?-4:0),f:()=>drawGuard(g)});
  worldSorted(L);
  if(G&&G.ally==='kid'&&N.kid){const k=N.kid;L.push({y:k.y,f:()=>{const set=npcSet('kid','#6a8a3a');const img=set[dirKey(k.face)][k.mv?[1,0,3,0][Math.floor(k.anim/8)%4]:0];shadowAt(k.x,k.y+3,12);s.drawImage(img,E2(k.x-img.width*0.75),E2(k.y+4-img.height*1.5),img.width*1.5,img.height*1.5);if(N.whistle){FR('#7ff5d2',k.x-2,k.y-34,4,4)}}})}
@@ -247,7 +247,8 @@ let VIG=null;const GLOWS=new Map();function glowSpr(r,c){const rr=Math.max(4,Mat
 function drawGlows(){
  s.globalCompositeOperation='lighter';
  const glow=(x,y,r,c,a)=>{if(a<=0.004)return;const im=glowSpr(r,c);s.globalAlpha=Math.min(1,a);s.drawImage(im,x-r,y-r,r*2,r*2);s.globalAlpha=1};
- for(const t of N.torches)if(t.out===0){glow(t.x,t.y-14,t.rad*torchMul()*0.5,'255,140,50',NESF?0.18:0.14);if(!NESF)glow(t.x,t.y-22,26,'255,220,150',0.5)}
+ for(const t of N.torches)if(t.out===0){glow(t.x,t.y-14,t.rad*torchMul()*0.5,'255,140,50',NESF?0.18:0.14);if(!NESF)glow(t.x,t.y-(t.lamp?48:22),26,'255,220,150',0.5)}
+ if(N.city)streetGlows(glow);
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x,g.y-6,g.lantern*0.5,'255,210,120',0.14);
  for(const c of N.candles)glow(c.x,c.y-7,26,'255,180,80',0.22);
  for(const c of N.crit){if(c.k==='kobold')glow(c.x,c.y-20,16,'255,190,100',0.4);else if(c.k==='wisp')glow(c.x,c.y,22,'127,245,210',0.45+0.15*Math.sin(N.time*5+c.ph))}

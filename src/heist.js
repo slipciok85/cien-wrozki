@@ -9,6 +9,7 @@ const DISTRICTS={
  docks:{n:['Saltmarsh Docks','Słone Doki'],d:['Fog rolls off the water. Fog or rain is likely, cargo crates are everywhere and a sewer grate always opens.','Mgła ciągnie od wody. Prawie zawsze mgła albo deszcz, wszędzie skrzynie z ładunkiem i zawsze otwarty kanał.'],x:20,y:84,c:'#3cbcfc',mod:{weather:1,props:6,sewer:1}},
  graves:{n:['Ashen Close','Popielny Zaułek'],d:['The old graveyard ward. More hounds prowl, but gems lie buried everywhere: +5 gems.','Stara dzielnica cmentarna. Więcej psów, ale wszędzie zakopane klejnoty: +5 klejnotów.'],x:80,y:70,c:'#a4e4fc',mod:{dogs:1,gems:5}},
  market:{n:['Lantern Market (by day)','Targ Latarników (za dnia)'],d:['A daylight heist. There is no darkness, so hide in the crowd: pick pockets, blend in and never run near a witness. Short and lucrative.','Skok za dnia. Nie ma ciemności, więc kryj się w tłumie: okradaj sakiewki, wtapiaj się w ludzi i nie biegaj przy świadkach. Krótko i opłacalnie.'],x:46,y:62,c:'#f878f8',mod:{day:1}},
+ wood:{n:['Wildwood Edge','Skraj Dzikiego Lasu'],d:['Beyond the walls: orchards, hedges and no streets at all. Six more bushes to hide in and +3 fae gems, but country purses are thin: loot ×0.9.','Za murami: sady, żywopłoty i ani jednej ulicy. Sześć krzaków więcej do ukrycia i +3 klejnoty wróżek, ale wiejskie sakiewki są chude: łup ×0,9.'],x:93,y:84,c:'#58a838',mod:{bush:6,gems:3,loot:0.9}},
  hill:{n:['Cathedral Hill','Wzgórze Katedralne'],d:['The seat of the Order of Dawn. The last night.','Siedziba Zakonu Świtu. Ostatnia noc.'],x:78,y:20,c:'#fcfcfc',mod:{}}
 };
 // ---------- factions and their contracts
@@ -92,7 +93,7 @@ function drawArrows(){for(const a of N.arrows||[])fxArrow(a);
  for(const ps of N.passages)if(ps.rope){const A=ps.a;s.strokeStyle='#c8a060';s.lineWidth=2;s.beginPath();s.moveTo(E2(A.x),E2(A.y));s.lineTo(E2(A.x)+4,E2(A.y)-60);s.stroke();FR('#8c6034',A.x-3,A.y-4,6,6)}}
 // ---------- the planning screen (between the shop and the night)
 let MAPIMG=null;
-function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
+function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
 function conOffers(nw){return withSeed('c'+nw,()=>{const fs=Object.keys(FACTIONS).sort(()=>R()-.5).slice(0,2);return fs.map(f=>{const C=pick(CONTRACTS.filter(c=>c.f===f));return{id:C.id,f,n:C.n?C.n(nw):0,g:C.g(nw)}})})}
 const SCOUT={plans:{n:['Buy the district plans','Kup plany dzielnicy'],d:['Chests and passages are marked for you all night, and sewer grates start unlocked.','Skrzynie i przejścia są oznaczone przez całą noc, a kraty kanałów otwarte.'],c:w=>14+w*3},
  patrol:{n:['Watch the patrols','Obserwuj patrole'],d:['For the first 40 seconds you see every guard and hound, even in the dark.','Przez pierwsze 40 sekund widzisz każdego strażnika i psa, nawet w ciemności.'],c:w=>12+w*3},
