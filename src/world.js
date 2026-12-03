@@ -87,14 +87,14 @@ function hitProp(){for(const p of N.props){if(p.broken||D(p.x,p.y,P.x,P.y)>28)co
   txt(p.x,p.y-26,p.k==='vase'?'*crash*':'*crack*','#fce0a8');G.tot.props=(G.tot.props||0)+1;return true}return false}
 // ---------- drawing
 function paintRoof(B,ti){const w=B.w/2,h=B.h/2+10,c=mkC(w+4,h+6),x=c.getContext('2d');
- const cr=N.city&&{slums:['#8c6a3c','#5a4020'],docks:['#7a5a30','#4a3418'],market:['#b84a2a','#74281a'],garrison:['#5a5a66','#3c3c48'],univ:['#3c7a68','#285a4c']}[N.city];const R4=cr?T4(cr[0]):ti===0?T4('#c89848'):ti===1?T4('#a83c20'):T4('#5c6478');const ridge=cr?T4(cr[1]):ti===0?T4('#8c6430'):ti===1?T4('#6c2410'):T4('#3c4458');
+ const cr=N.city&&{slums:['#8c6a3c','#5a4020'],docks:['#7a5a30','#4a3418'],market:['#b84a2a','#74281a'],garrison:['#5a5a66','#3c3c48'],univ:['#3c7a68','#285a4c'],gilded:['#4a5a78','#2c3850']}[N.city];const R4=cr?T4(cr[0]):ti===0?T4('#c89848'):ti===1?T4('#a83c20'):T4('#5c6478');const ridge=cr?T4(cr[1]):ti===0?T4('#8c6430'):ti===1?T4('#6c2410'):T4('#3c4458');
  // gable roof seen from above: two slopes meeting at a horizontal ridge, shingle rows, eaves shadow
  const mid=Math.round(h/2);
  for(let y=0;y<h;y++){const top=y<mid,k=top?y/mid:(y-mid)/(h-mid),tone=top?(k<0.15?3:2):(k<0.6?2:1);for(let xx=0;xx<w;xx++){let t=tone;const sh=ti===0?3:4,row=Math.floor(y/sh),yr=y%sh,col=(xx+(row%2)*(sh/2))%sh;
   if(ti===0){if(((xx*7+row*13)%5)===0)t=Math.max(0,t-1);if(yr===sh-1&&(xx+row)%2)t=Math.max(0,t-1)}else{if(yr===sh-1&&(col===0||col===sh-1))t=Math.max(0,t-1);if(yr===sh-1&&col>0&&col<sh-1)t=Math.max(0,t-1);if(yr===0&&col===1)t=Math.min(3,t+1)}
   if(xx<2||xx>=w-2)t=Math.max(0,t-1);x.fillStyle=R4[t];x.fillRect(xx+2,y+2,1,1)}}
  x.fillStyle='rgba(0,0,0,.5)';x.fillRect(2,h+1,w,1);
- x.fillStyle=ridge[1];x.fillRect(2,mid+1,w,3);x.fillStyle=ridge[3];x.fillRect(2,mid+1,w,1);
+ x.fillStyle=ridge[1];x.fillRect(2,mid+1,w,3);x.fillStyle=ridge[3];x.fillRect(2,mid+1,w,1);for(let i=4;i<w;i+=6){x.fillStyle=ridge[0];x.fillRect(i,mid+1,1,3)}x.fillStyle=R4[3];x.fillRect(2,2,w,1);x.fillStyle=ridge[2];x.fillRect(1,mid,3,5);x.fillRect(w,mid,3,5);x.fillStyle=ridge[3];x.fillRect(1,mid,3,1);x.fillRect(w,mid,3,1);
  // chimney with a lit cap, and a dormer window
  const cx=Math.round(w*0.72);x.fillStyle='#3c3c3c';x.fillRect(cx,mid-10,8,12);x.fillStyle='#7c7c7c';x.fillRect(cx,mid-10,7,2);x.fillStyle='#1c1c1c';x.fillRect(cx+1,mid-8,5,1);
  const dx=Math.round(w*0.3);x.fillStyle=ridge[0];x.fillRect(dx,mid+6,12,9);x.fillStyle='#f8d878';x.fillRect(dx+3,mid+9,6,4);x.fillStyle=ridge[0];x.fillRect(dx+5,mid+9,1,4);

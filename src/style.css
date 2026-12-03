@@ -204,3 +204,4 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .recipe.lock{opacity:.55}.recipe.maxed{border-color:#8a6a2a}
 @media(max-width:900px){.hidewrap{flex-direction:column}}
 .rico[width="24"]{width:24px;height:24px}
+.rico[width="24"]{width:24px!important;height:24px!important;image-rendering:pixelated}

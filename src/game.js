@@ -344,7 +344,7 @@ function steal(g){takeKey(g);
  if(third)txt(g.x,g.y-44,'Raven! ×2','#c38bff');
  if(g.ko<=0&&g.sleep<=0)g.sus=Math.min(0.9,g.sus+0.12);
 }
-function openChest(c){if(c.vault)vaultLoot(c);lockOpened(c);if(R()<0.7)dropMat(c.x,c.y);c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
+function openChest(c){if(c.vault)vaultLoot(c);lockOpened(c);if(R()<0.7)dropMat(c.x,c.y);c.open=true;debBurst(c.x,c.y-6,Array(c.vault?16:8).fill('coin'),{sp:120,z:12,up:260,set:{T:2.2,bn:0.55}});N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
 function give(v,x,y,c){const a=v*greedMul()*riskMul()*lootMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');fxGive(x,y,a);return a}
 function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;if(G.lvl%2===0){G.stats.maxHp+=1;G.hp+=1}SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
 function hurt(g){if(G.tut){tutCaught();return}if(g)g.atkT=0.3;
@@ -356,7 +356,7 @@ function hurt(g){if(G.tut){tutCaught();return}if(g)g.atkT=0.3;
  const ang=Math.atan2(P.y-g.y,P.x-g.x);P.kx=Math.cos(ang)*420;P.ky=Math.sin(ang)*420;
  if(!ic('deep')&&G.carried>1){const amt=G.carried*0.3;G.carried-=amt;const n=Math.min(10,Math.max(1,Math.ceil(amt/3)));for(let i=0;i<n;i++){const b=R()*TAU,s=rnd(120,260);N.loot.push({k:'coin',raw:1,v:amt/n,x:P.x,y:P.y,vx:Math.cos(b)*s,vy:Math.sin(b)*s,t:0,r:4,ph:R()*4})}txt(P.x,P.y-40,'Loot spilled from the sack!','#ffd36b')}
  breakChain();
- if(G.hp<=0){if(ic('second')&&!N.swUsed){N.swUsed=true;G.hp=1;P.inv=2.5;txt(P.x,P.y-50,'Second wind!','#7ff5d2')}else{gameOver(false,`Caught by a ${GT[g.type].n.toLowerCase()}.`)}}
+ if(G.hp<=0){if(ic('second')&&!N.swUsed){N.swUsed=true;G.hp=1;P.inv=2.5;txt(P.x,P.y-50,'Second wind!','#7ff5d2')}else{gameOver(false,`Caught by a ${((GT[g.type]||{}).n||{skel:'skeleton',garg:'gargoyle',wisp:'wisp'}[g.type]||g.k||g.type||'shadow').toLowerCase()}.`)}}
 }
 
 // ================= guards
@@ -470,7 +470,7 @@ function fire(gd){
   let best=null,bd=1e9;for(const g of awake()){if(g.type==='eye')continue;const ok=g.state==='alert'?t>=2:(g.sus>0.08||g.state==='sus'||g.state==='search');if(!ok)continue;const d=D(P.x,P.y,g.x,g.y);if(d<330*rm&&d<bd){bd=d;best=g}}
   if(!best)return false;let ux=best.x-P.x,uy=best.y-P.y;const l=Math.hypot(ux,uy)||1;ux/=l;uy/=l;const s=rnd(-50,50);
   const tx=clamp(best.x+ux*130-uy*s,BW+10,W-BW-10),ty=clamp(best.y+uy*130+ux*s,BW+10,H-BW-10),b=best;
-  proj('stone',P.x,P.y-8,tx,ty,0.45,()=>{SFX.stone();parts(tx,ty,6,'#9aa3ad',60,0.4);makeNoise(tx,ty,170,'distract');if(b.state==='alert'&&b.ko<=0&&b.sleep<=0){b.state='search';b.searchT=4;b.lastSeen={x:tx,y:ty};b.path=findPath(b.x,b.y,tx,ty);b.seenT=1;b.wait=0;setIcon(b,'?')}});
+  proj('stone',P.x,P.y-8,tx,ty,0.45,()=>{SFX.stone();parts(tx,ty,6,'#9aa3ad',60,0.4);{const a=Math.atan2(ty-P.y,tx-P.x);debBurst(tx,ty,['pebble','chip'],{a,sp:140,z:2,up:170,set:{T:5,bn:0.6}})}makeNoise(tx,ty,170,'distract');if(b.state==='alert'&&b.ko<=0&&b.sleep<=0){b.state='search';b.searchT=4;b.lastSeen={x:tx,y:ty};b.path=findPath(b.x,b.y,tx,ty);b.seenT=1;b.wait=0;setIcon(b,'?')}});
   return true;
  }
  if(gd.id==='water'){
