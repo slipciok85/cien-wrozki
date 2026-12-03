@@ -32,9 +32,9 @@ function seasonNight(){const s2=seasonOf(G.wave);N.season=s2;if(PREF.low&&N.tuft
  else{const pal=['#f8a4c0','#f8d878','#fcfcfc','#b8b8f8','#f878f8'];for(let i=0;i<520;i++){const x=R()*FW,y=R()*FH;F('#3c9a2c',x,y+1,1,1);F(pick(pal),x,y,1,1);if(R()<0.3)F(pick(pal),x+1,y,1,1)}}}
 // ---------- puddle reflections (and ice)
 function reflectPuddles(){if(PREF.low||NESF||!N.puddles)return;const x0=cam.x-80,x1=cam.x+VWW*2+80,y0=cam.y-80,y1=cam.y+VHH*2+120;
- const ents=[];if(P&&!P.inHide)ents.push({img:heroImg(P.face,P.anim,P.moving,P.sneak),x:P.x,y:P.y,foot:48});
- for(const g of N.guards){if(g.type==='eye'||g.type==='dog'||g.ko>0||g.sleep>0||g.trip>0)continue;const set=SPR[g.skin]||SPR[g.type];if(!set||!set.d)continue;const big=g.boss,k=dirKey(g.dir),fr=charFrame(g,g.mv,big?12:9);ents.push({img:set[k][fr],x:g.x,y:g.y,foot:big?68:48})}
- for(const c of N.crowd||[]){const set=citSet(c.sk);ents.push({img:set[dirKey(c.face)][c.moving?[1,0,3,0][Math.floor(c.anim/9)%4]:0],x:c.x,y:c.y,foot:48})}
+ const ents=[];if(P&&!P.inHide)ents.push({img:heroImg(P.face,P.anim,P.moving,P.sneak),x:P.x,y:P.y,foot:60});
+ for(const g of N.guards){if(g.type==='eye'||g.type==='dog'||g.ko>0||g.sleep>0||g.trip>0)continue;const set=SPR[g.skin]||SPR[g.type];if(!set||!set.d)continue;const big=g.boss,k=dirKey(g.dir),fr=charFrame(g,g.mv,big?12:9);ents.push({img:set[k][fr],x:g.x,y:g.y,foot:set[k][fr].height*2-6})}
+ for(const c of N.crowd||[]){const set=citSet(c.sk);ents.push({img:set[dirKey(c.face)][c.moving?[1,0,3,0][Math.floor(c.anim/9)%4]:0],x:c.x,y:c.y,foot:60})}
  for(const p of N.puddles){if(p.x<x0||p.x>x1||p.y<y0||p.y>y1)continue;const X=E2(p.x),Y=E2(p.y);
   if(p.ice){s.fillStyle='rgba(214,228,248,.55)';s.beginPath();s.ellipse(X,Y,p.rx,p.ry,0,0,TAU);s.fill();s.strokeStyle='rgba(255,255,255,.7)';s.lineWidth=1;s.beginPath();s.moveTo(X-p.rx*0.5,Y-2);s.lineTo(X,Y+1);s.lineTo(X+p.rx*0.4,Y-3);s.moveTo(X,Y+1);s.lineTo(X+2,Y+p.ry*0.6);s.stroke();continue}
   s.save();s.beginPath();s.ellipse(X,Y,p.rx,p.ry,0,0,TAU);s.clip();s.fillStyle='rgba(6,12,30,.42)';s.fillRect(X-p.rx,Y-p.ry,p.rx*2,p.ry*2);

@@ -94,7 +94,7 @@ function genNight(){
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1;o.apple=R()<0.45;o.autumn=!o.apple&&R()<0.2}
  for(const o of N.obs)if(!o.noRock&&!o.tree&&o.k==='c'&&(ti===0?R()<0.55:ti===2?R()<0.25:false))o.rock=1;
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!o.fur&&!o.tomb&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!o.fur&&!o.tomb&&!o.art&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
  const tor=[];
  if(N.under)for(const p of N.up.lamps)tor.push(p);else if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}
@@ -172,6 +172,7 @@ function buildFloor(){
   const X=p.x>>1,Y=p.y>>1;
   if(p.k==='carpet'){const w=p.w>>1,h=p.h>>1;
    if(N.under){if(N.under==='cave')strawPatch(f,X,Y,w,h)}else if(N.city)strawPatch(f,X,Y,w,h);else if(ti===0){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-x,h-y);if(e<3&&srnd()>e/3)continue;px(f,srnd()<0.3?'#005800':srnd()<0.5?'#006800':'#007800',X+x,Y+y)}}
+   else if(w>20&&h>20)carpetArt(f,X,Y,w,h,ti===1?'#8a1c18':'#3a2a9c',ti===1?'#e0a830':'#e0c060');
    else{const base=ti===1?'#a81000':'#4428bc',bord=ti===1?'#f8b800':'#f8d878';px(f,'#000000',X-1,Y-1,w+2,h+2);px(f,base,X,Y,w,h);px(f,bord,X+2,Y+2,w-4,1);px(f,bord,X+2,Y+h-3,w-4,1);px(f,bord,X+2,Y+2,1,h-4);px(f,bord,X+w-3,Y+2,1,h-4);for(let x=X+5;x<X+w-5;x+=5)for(let y=Y+5;y<Y+h-5;y+=5){px(f,shadeHex(base,0.3),x,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y,1,1);px(f,shadeHex(base,0.3),x+2,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y+2,1,1)}for(let x=X;x<X+w;x+=2){px(f,'#fce0a8',x,Y-2,1,1);px(f,'#fce0a8',x,Y+h+1,1,1)}}
   }else{const r=p.r>>1;const bed=ti===0?['#6a5434','#7c6440','#8c7450']:ti===1?['#5a4c40','#6a5a4c','#7a6a58']:['#4c4c5c','#5c5c6c','#6c6c7c'];
    for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const e=(x*x+y*y)/(r*r);if(e>1||(e>0.72&&srnd()<(e-0.72)*3.2))continue;px(f,bed[srnd()*3|0],X+x,Y+y,1,1)}
@@ -201,9 +202,8 @@ function buildFloor(){
  N.floorCv=c;
 }
 
-// ================= input (keyboard, touch, gamepad)
-const keys={};let sneakToggle=false,touchMode=false,padPrev={};
-const touch={id:null,ox:0,oy:0,x:0,y:0};
+// ================= input (keyboard, gamepad)
+const keys={};let sneakToggle=false,padPrev={};
 addEventListener('keydown',e=>{
  if(mode==='play'&&['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
  keys[e.code]=true;if(e.repeat)return;ensureMusic();
@@ -219,18 +219,7 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;if(mode==='play')togglePause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')togglePause()});
 function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
-const btnArrow=()=>({x:VW-176,y:VH-164,r:28}),btnDash=()=>({x:VW-74,y:VH-92,r:40}),btnSneak=()=>({x:VW-170,y:VH-62,r:32}),btnHit=()=>({x:VW-90,y:VH-190,r:34});
-cv.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse')return;return;auInit();if(mode!=='play')return;
- const bd=btnDash(),bs=btnSneak();
- if(D(e.clientX,e.clientY,bd.x,bd.y)<bd.r+10){tryDash();return}
- if(D(e.clientX,e.clientY,bs.x,bs.y)<bs.r+10){sneakToggle=!sneakToggle;return}
- {const bh=btnHit();if(D(e.clientX,e.clientY,bh.x,bh.y)<bh.r+10){tryHit();return}}{const ba=btnArrow();if(G&&Object.values(G.arrows||{}).some(v=>v>0)&&D(e.clientX,e.clientY,ba.x,ba.y)<ba.r+8){fireArrow();return}}
- if(touch.id===null){touch.id=e.pointerId;touch.ox=touch.x=e.clientX;touch.oy=touch.y=e.clientY}
-});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===touch.id){touch.x=e.clientX;touch.y=e.clientY}});
-const tEnd=e=>{if(e.pointerId===touch.id)touch.id=null};
-cv.addEventListener('pointerup',tEnd);cv.addEventListener('pointercancel',tEnd);
+
 let pad={x:0,y:0,sneak:false};
 function pollPad(){
  let gp=null;try{const l=navigator.getGamepads?navigator.getGamepads():[];for(const g of l)if(g&&g.connected){gp=g;break}}catch(e){}
@@ -238,7 +227,7 @@ function pollPad(){
  let x=gp.axes[0]||0,y=gp.axes[1]||0;if(Math.hypot(x,y)<0.25){x=0;y=0}
  const b=i=>gp.buttons[i]&&gp.buttons[i].pressed;
  if(b(14))x=-1;if(b(15))x=1;if(b(12))y=-1;if(b(13))y=1;
- pad={x,y,sneak:b(1)||b(6)||b(7)};if(touchMode){touchMode=false}
+ pad={x,y,sneak:b(1)||b(6)||b(7)};
  const edge=i=>b(i)&&!padPrev[i];
  if(mode==='play'){if(edge(0))tryDash();if(edge(2)||edge(3))tryHit();if(edge(5))fireArrow();if(edge(4))cycleArrow();if(edge(9))togglePause()}
  else if(ov.className!=='hid'){
@@ -249,7 +238,6 @@ function pollPad(){
 }
 function inputVec(){let x=0,y=0;if(kd('left')||keys.ArrowLeft)x--;if(kd('right')||keys.ArrowRight)x++;if(kd('up')||keys.ArrowUp)y--;if(kd('down')||keys.ArrowDown)y++;
  if(pad.x||pad.y){x=pad.x;y=pad.y}
- if(touch.id!==null){const dx=touch.x-touch.ox,dy=touch.y-touch.oy,l=Math.hypot(dx,dy);if(l>8){x=dx/Math.max(l,50);y=dy/Math.max(l,50)}}
  const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}return{x,y}}
 
 // ================= effects
@@ -530,7 +518,7 @@ function update(dt){
  N.time+=dt;N.shake=Math.max(0,N.shake-dt*20);
  const left=N.dur-N.time;N.dawn=clamp((10-left)/10,0,1);
  if(left<10&&!N.bell){N.bell=true;SFX.bell();banner(G.wave===12&&!N.hasHeart?'Dawn! The Heart is still with the Inquisitor…':'Dawn! Back to the hideout','#ffcf5a',3);tip('dawn','At dawn you lose 40% of your sack unless you are in the hideout.')}
- if(N.time<0.1)tip('start',touchMode?'The Sneak button muffles footsteps. Running makes noise — watch the rings.':'Hold Shift to sneak. Running makes noise — watch the rings.');
+ if(N.time<0.1)tip('start','Hold Shift to sneak. Running makes noise — watch the rings.');
  updatePlayer(dt);if(mode!=='play')return;
  updGadgets(dt);updateGuards(dt);AU.src=null;if(mode!=='play')return;
  N.coinT-=dt;if(N.coinT<=0){N.coinT=1.7/(1.1+G.wave*0.06);if(N.loot.filter(l=>l.k==='coin'||l.k==='silver').length<45)spawnCoin()}

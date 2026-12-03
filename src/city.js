@@ -91,7 +91,7 @@ function petUpdate(dt){const k=G.pet;if(!k||!P)return;let p=N.pet;if(!p){p=N.pet
   else{const dd=D(p.x,p.y,P.x,P.y);if(dd>34){p.x+=(P.x-p.x)/dd*Math.min(dd-28,P.moving?150:80)*dt*1.8;p.y+=(P.y-p.y)/dd*Math.min(dd-28,P.moving?150:80)*dt*1.8}
    if(p.cd<=0){const dog=N.guards.find(g=>g.type==='dog'&&g.ko<=0&&g.sleep<=0&&!g.chase&&D(g.x,g.y,P.x,P.y)<170&&g.state!=='patrol');if(dog){p.cd=25;p.run=6;p.dog=dog;const t=randomFreePoint(p,320);p.tgt=t;const fake={k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:9,vx:0,anim:0,r:5,sit:0,follow:0,sayT:99,hide:1};N.crit.push(fake);p.fake=fake;dog.chase={c:fake,t:6};dog.state='patrol';say(dog,L2('WOOF! A cat!','HAU! Kot!'),1.5);say(p,L2('Mrrrau!','Mrrrau!'),1);SFX.meow();REC.add('catSaves')}}}
   if(p.fake){p.fake.x=p.x;p.fake.y=p.y;if(p.run<=0){N.crit=N.crit.filter(c=>c!==p.fake);p.fake=null}}}}
-function drawMarks(){for(const g of N.guards){if(!(g.marked>0))continue;const a=Math.min(1,g.marked);s.globalAlpha=a*0.8;s.strokeStyle='#f83800';s.lineWidth=2;s.strokeRect(E2(g.x)-12,E2(g.y)-56,24,58);FR('#f83800',g.x-2,g.y-66,4,4);s.globalAlpha=1}}
+function drawMarks(){for(const g of N.guards){if(!(g.marked>0))continue;const a=Math.min(1,g.marked);s.globalAlpha=a*0.8;s.strokeStyle='#f83800';s.lineWidth=2;s.strokeRect(E2(g.x)-12,E2(g.y)-68,24,70);FR('#f83800',g.x-2,g.y-78,4,4);s.globalAlpha=1}}
 // ---------- endless nights
 function endlessTheme(w){return w<=12?null:((w-13)>>1)%3}
 function startEndless(){G.endless=1;G.endlessFrom=G.wave;mode='between';G.hp=maxHp();N&&(N.hasHeart=false);musPlay('shop');showShop()}
@@ -108,7 +108,7 @@ function playEnding(cb){const k=endingKey();G.ending=k;const E=ENDINGS[k];CUTS['
 let POSTC={};
 function posterImg(lvl){const key=G.ci+'|'+lvl;if(POSTC[key])return POSTC[key];const c=mkC(16,21),x=c.getContext('2d'),F=(col,X,Y,W2,H2)=>{x.fillStyle=col;x.fillRect(X,Y,W2,H2)};
  F('#000000',0,0,16,21);F('#e8d8b0',1,1,14,19);F('#d4c098',1,17,14,3);F('#3c2c1c',3,2,10,1);
- const hs=heroSprites(G.ci,G.ch.c).d[0],hw=Math.min(10,hs.width);x.drawImage(hs,Math.max(0,(hs.width-hw)>>1),2,hw,10,3,4,hw,10);
+ const hs=heroSprites(G.ci,G.ch.c).d[0],hw=Math.min(10,hs.width);x.drawImage(hs,Math.max(0,(hs.width-hw)>>1),8,hw,10,3,4,hw,10);
  const id=x.getImageData(3,4,10,10),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<10){d[i]=232;d[i+1]=216;d[i+2]=176;d[i+3]=255;continue}const l=(d[i]*0.3+d[i+1]*0.59+d[i+2]*0.11);if(lvl<=2){const v=l>90?200:l>45?120:60;d[i]=v;d[i+1]=v*0.85;d[i+2]=v*0.65;if(((i/4)%3)===0&&lvl===1){d[i]=232;d[i+1]=216;d[i+2]=176}}else if(lvl<=4){d[i]=(d[i]+l)/2;d[i+1]=(d[i+1]+l)/2*0.9;d[i+2]=(d[i+2]+l)/2*0.75}}x.putImageData(id,3,4);
  F('#a81000',2,15,12,1);for(let i=0;i<Math.min(5,lvl);i++)F('#ac7c00',3+i*2,18,1,1);c.lvl=lvl;POSTC[key]=c;return c}
 function drawPosters(){const lv=Math.max(1,Math.min(6,G.wanted||0));const im=posterImg(lv);for(const p of N.posters||[]){const sw=Math.sin(N.time*1.3+p.ph)*0.5;DI(im,p.x-im.width+sw,p.y-34)}}
@@ -156,7 +156,7 @@ function cityUpdate(dt){if(!N||!P)return;if(N.vaultTipT>0)N.vaultTipT-=dt;G.rt=(
  if(N.rc){rcUpdate(dt);P.vis=0;return}if(P.layer)P.vis=Math.min(P.vis,0.08);huntCheck();huntUpdate(dt);layerUpdate(dt);tracksUpdate(dt);cityEvUpdate(dt);petUpdate(dt);capeUpdate(dt);fxUpdate(dt);
  for(const g of N.guards)if(g.key&&g.ko>0&&D(g.x,g.y,P.x,P.y)<26)takeKey(g)}
 function cityDrawWorld(){if(N.rc)return;fxDrawWorld();drawWindows();drawGallows();drawMarks();for(const c of N.chests){drawLock(c)}
- for(const g of N.guards)if(g.key&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<340){const y=g.y-(g.boss?84:66)+Math.sin(N.time*3)*2;DI(keySpr(),g.x+14,y+26)}
+ for(const g of N.guards)if(g.key&&g.ko<=0&&D(g.x,g.y,P.x,P.y)<340){const y=g.y-(g.boss?100:78)+Math.sin(N.time*3)*2;DI(keySpr(),g.x+14,y+26)}
  drawStairs()}
 function cityHud(){if(N.rc){drawRoofChase();return}fxHud();objHud();if(N.hunt){const t=Math.max(0,N.hunt.t),txt2=N.hunt.t>0?L2('Escape','Ucieczka')+` ${t.toFixed(0)}s`:L2('Manhunt!','Obława!');T(txt2,VWW/2,58,Math.floor(N.time*4)%2?'#ff5a4e':'#f8d878',{al:'center'})}
  if(N.hasKey&&N.chests.some(c=>c.vault&&!c.open))T(L2('vault key','klucz do skarbca'),VWW-5,94,'#f8d878',{al:'right'});if(N.event&&N.time<12)T(LL(CITYEV[N.event].n),VWW/2,46,'#f8d878',{al:'center'})}

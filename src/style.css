@@ -197,3 +197,10 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .tabs{gap:0!important;border-bottom:2px solid #8a6a2a;margin-bottom:8px}.tabs .btn{min-height:34px;box-shadow:inset 0 2px 0 #5c566c,inset 2px 0 0 #3a3448,inset -2px 0 0 #121018;background:#211f2a;color:#b8a888}.tabs .btn.on{background:#3a3040;color:var(--gold);box-shadow:inset 0 3px 0 #d8b060,inset 2px 0 0 #5c566c,inset -2px 0 0 #121018;transform:translateY(2px)}
 .recipe,.card{transition:box-shadow .08s steps(2)}.recipe:hover,.card.pickable:hover{box-shadow:0 0 0 2px #d8b060}
 .recipe b{color:var(--gold)}
+
+.rico{display:inline-block;vertical-align:middle;margin:-2px 7px 0 0;background:#0c0a12;box-shadow:0 0 0 1px #3a3448,0 0 0 2px #08060c;padding:2px;box-sizing:content-box}
+.recipe b{display:block;line-height:1.5}
+.hidewrap{display:flex;gap:14px;align-items:flex-start}.hideL{flex:0 0 256px}.hideL .scene img{width:256px;height:auto}.hidewrap .recipes{flex:1;margin:0;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:6px}.hidewrap .recipe{padding:6px}
+.recipe.lock{opacity:.55}.recipe.maxed{border-color:#8a6a2a}
+@media(max-width:900px){.hidewrap{flex-direction:column}}
+.rico[width="24"]{width:24px;height:24px}

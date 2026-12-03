@@ -54,22 +54,22 @@ function showIntro(i){const S=INTRO[i],last=i===INTRO.length-1,dots=INTRO.map((_
 // ---------- the practice night: one small task at a time
 const KC=a=>keyName(a);
 const TUT=[
- {info:1,h:INTRO[0].h,k:()=>[[touchMode?L2('Hit button','przycisk Cios'):KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[0].t),ok:()=>N.tutT>0.7&&N.tutHit},
- {h:['Move','Ruch'],k:()=>touchMode?[[L2('left half of the screen','lewa połowa ekranu'),L2('walk','ruch')]]:[[`${KC('up')} ${KC('left')} ${KC('down')} ${KC('right')}`,L2('walk','ruch')]],t:()=>L2('Go to the glowing ring.','Dojdź do świecącego kręgu.'),ok:()=>D(P.x,P.y,N.tutMark.x,N.tutMark.y)<34,target:()=>N.tutMark},
- {info:1,h:INTRO[1].h,k:()=>[[touchMode?L2('Hit button','przycisk Cios'):KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[1].t),ok:()=>N.tutT>0.7&&N.tutHit},
+ {info:1,h:INTRO[0].h,k:()=>[[KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[0].t),ok:()=>N.tutT>0.7&&N.tutHit},
+ {h:['Move','Ruch'],k:()=>[[`${KC('up')} ${KC('left')} ${KC('down')} ${KC('right')}`,L2('walk','ruch')]],t:()=>L2('Go to the glowing ring.','Dojdź do świecącego kręgu.'),ok:()=>D(P.x,P.y,N.tutMark.x,N.tutMark.y)<34,target:()=>N.tutMark},
+ {info:1,h:INTRO[1].h,k:()=>[[KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[1].t),ok:()=>N.tutT>0.7&&N.tutHit},
  {h:['Light','Światło'],t:()=>L2('Step into the torchlight. The rim turns red: you can be seen.','Wejdź w światło pochodni. Obwódka robi się czerwona: widać cię.'),ok:()=>P.vis>0.45,target:()=>N.tutTorch},
  {h:['Dark','Ciemność'],t:()=>L2('Go back into the dark until the rim is green.','Wróć w cień, aż obwódka będzie zielona.'),ok:()=>(N.tutDark=(P.vis<0.15?(N.tutDark||0)+1/60:0))>0.5},
- {info:1,h:INTRO[2].h,k:()=>[[touchMode?L2('Hit button','przycisk Cios'):KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[2].t),ok:()=>N.tutT>0.7&&N.tutHit},
- {h:['Sneak','Skradanie'],k:()=>touchMode?[[L2('Sneak button','przycisk Skradanie'),L2('sneak','skradanie')]]:[[KC('sneak'),L2('hold to sneak','przytrzymaj: skradanie')]],t:()=>L2('Hold it and walk a few steps. Slow but silent.','Przytrzymaj i przejdź kilka kroków. Wolno, ale cicho.'),ok:()=>(N.tutSneak=(N.tutSneak||0)+(P.sneak&&P.moving?1/60:0))>1.2},
- {h:['Dodge','Unik'],k:()=>touchMode?[[L2('Dodge button','przycisk Unik'),L2('dodge','unik')]]:[[KC('dash'),L2('dodge','unik')]],t:()=>L2('Press it while moving to leap out of danger.','Naciśnij w ruchu, żeby odskoczyć przed niebezpieczeństwem.'),ok:()=>N.tutDash},
- {info:1,h:INTRO[4].h,k:()=>[[touchMode?L2('Hit button','przycisk Cios'):KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[4].t),ok:()=>N.tutT>0.7&&N.tutHit},
+ {info:1,h:INTRO[2].h,k:()=>[[KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[2].t),ok:()=>N.tutT>0.7&&N.tutHit},
+ {h:['Sneak','Skradanie'],k:()=>[[KC('sneak'),L2('hold to sneak','przytrzymaj: skradanie')]],t:()=>L2('Hold it and walk a few steps. Slow but silent.','Przytrzymaj i przejdź kilka kroków. Wolno, ale cicho.'),ok:()=>(N.tutSneak=(N.tutSneak||0)+(P.sneak&&P.moving?1/60:0))>1.2},
+ {h:['Dodge','Unik'],k:()=>[[KC('dash'),L2('dodge','unik')]],t:()=>L2('Press it while moving to leap out of danger.','Naciśnij w ruchu, żeby odskoczyć przed niebezpieczeństwem.'),ok:()=>N.tutDash},
+ {info:1,h:INTRO[4].h,k:()=>[[KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[4].t),ok:()=>N.tutT>0.7&&N.tutHit},
  {h:['Gem','Klejnot'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Walk onto the shining gem to take it.','Wejdź na błyszczący klejnot, żeby go zabrać.'),ok:()=>!N.loot.includes(N.tutGem),target:()=>N.tutGem},
  {h:['Pick a pocket','Kradzież sakiewki'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Stand right behind the guard, outside his cone, and wait a moment.','Stań tuż za plecami strażnika, poza jego stożkiem, i chwilę poczekaj.'),ok:()=>N.st.picks>0,target:()=>N.guards.find(g=>g.type==='guard')},
- {h:['Knock out','Ogłuszenie'],k:()=>touchMode?[[L2('Hit button','przycisk Cios'),L2('hit','cios')]]:[[KC('hit'),L2('hit','cios')]],t:()=>L2('Stand behind the guard and press it. He sleeps for a moment.','Stań za plecami strażnika i naciśnij. Zaśnie na chwilę.'),ok:()=>N.st.kos>0||N.guards.some(g=>g.ko>0),target:()=>N.guards.find(g=>g.type==='guard')},
+ {h:['Knock out','Ogłuszenie'],k:()=>[[KC('hit'),L2('hit','cios')]],t:()=>L2('Stand behind the guard and press it. He sleeps for a moment.','Stań za plecami strażnika i naciśnij. Zaśnie na chwilę.'),ok:()=>N.st.kos>0||N.guards.some(g=>g.ko>0),target:()=>N.guards.find(g=>g.type==='guard')},
  {h:['Chest','Skrzynia'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Stand next to the chest and wait. The lock opens by itself.','Stań obok skrzyni i poczekaj. Zamek otworzy się sam.'),ok:()=>N.st.chests>0,target:()=>N.chests.find(c=>!c.open)},
- {info:1,h:INTRO[5].h,k:()=>[[touchMode?L2('Hit button','przycisk Cios'):KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[5].t),ok:()=>N.tutT>0.7&&N.tutHit},
+ {info:1,h:INTRO[5].h,k:()=>[[KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[5].t),ok:()=>N.tutT>0.7&&N.tutHit},
  {h:['Hideout','Kryjówka'],k:()=>[[L2('automatic','automatycznie'),'']],t:()=>L2('Carry your sack to the hideout. There it turns into gold.','Zanieś worek do kryjówki. Tam zamieni się w złoto.'),ok:()=>N.st.banked>0,target:()=>({x:N.hide.x+55,y:N.hide.y+55})},
- {info:1,h:INTRO[7].h,k:()=>[[touchMode?L2('Hit button','przycisk Cios'):KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[7].t),ok:()=>N.tutT>0.7&&N.tutHit}];
+ {info:1,h:INTRO[7].h,k:()=>[[KC('hit'),L2('continue','dalej')]],t:()=>LL(INTRO[7].t),ok:()=>N.tutT>0.7&&N.tutHit}];
 function tutSetup(){N.dur=999;N.curse=null;N.obj=null;N.weather='clear';N.event=null;N.passages=[];N.layers=[];const g=N.guards.find(g=>g.type==='guard');N.guards=g?[g]:[];if(g){g.purse=Math.max(g.purse,20);g.sp*=0.7;g.range*=0.8;g.key=0}N.rival=null;N.envoy=null;N.prisoner=null;N.chests=N.chests.filter(c=>!c.vault);
  const hc={x:N.hide.x+55,y:N.hide.y+55},p=randomFreePoint(hc,240)||{x:hc.x+200,y:hc.y+80};N.tutMark=p;let bt=null,bd=1e9;for(const t of N.torches){const d=D(t.x,t.y,hc.x,hc.y);if(t.out===0&&d<bd){bd=d;bt=t}}N.tutTorch=bt||p;
  const gp=randomFreePoint(p,150)||p;spawnGemAt(gp.x,gp.y);N.tutGem=N.loot[N.loot.length-1];G.tutStep=0;N.tip=null;N.tutOk=0}
@@ -83,7 +83,7 @@ function tutDraw(){if(!G||!G.tut)return;const st=TUT[G.tutStep];if(!st)return;co
   s.strokeStyle=`rgba(127,245,210,${1-k})`;s.lineWidth=2;s.beginPath();s.ellipse(ax,ay,6+k*14,3+k*7,0,0,TAU);s.stroke();s.strokeStyle='#7ff5d2';s.beginPath();s.ellipse(ax,ay,8,4,0,0,TAU);s.stroke();
   const by=ay-26-Math.round(Math.abs(Math.sin(N.time*4))*4),cx=clamp(ax,8,VWW-8),cy=clamp(by,30,VHH-60);s.fillStyle='#000';s.beginPath();s.moveTo(cx-7,cy-9);s.lineTo(cx+7,cy-9);s.lineTo(cx,cy+1);s.fill();s.fillStyle='#7ff5d2';s.beginPath();s.moveTo(cx-5,cy-8);s.lineTo(cx+5,cy-8);s.lineTo(cx,cy-2);s.fill()}
  // a compact card under the top bar; it fades when you walk behind it
- const pw=Math.min(VWW-12,st.info?300:250),px0=((VWW-pw)>>1),lines=wrapT(st.t(),pw-14),ks=st.k?st.k():null,h=18+(ks?13:0)+lines.length*10,y=touchMode&&VWW<260?66:st.info?58:50;
+ const pw=Math.min(VWW-12,st.info?300:250),px0=((VWW-pw)>>1),lines=wrapT(st.t(),pw-14),ks=st.k?st.k():null,h=18+(ks?13:0)+lines.length*10,y=st.info?58:50;
  const fa=st.info?1:Math.max(0.5,hudA(px0,y,pw,h));s.globalAlpha=fa;s.fillStyle=st.info?'rgba(8,6,20,.94)':'rgba(8,6,20,.86)';s.fillRect(px0,y,pw,h);s.fillStyle='#f8d878';s.fillRect(px0,y,pw,1);s.fillRect(px0,y+h-1,pw,1);s.fillRect(px0,y,1,h);s.fillRect(px0+pw-1,y,1,h);
  T(`${G.tutStep+1}/${TUT.length}  ${LL(st.h)}`,px0+6,y+11,'#f8d878');
  for(let i=0;i<TUT.length;i++){s.fillStyle=i<G.tutStep?'#58f898':i===G.tutStep?'#f8d878':'#3c3c48';s.fillRect(px0+pw-6-(TUT.length-i)*5,y+5,3,4)}

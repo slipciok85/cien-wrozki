@@ -82,15 +82,17 @@ function heroSpec(col){return{body:shadeHex(col,-0.3),legs:'#503000',boots:NC.bl
 const SPR={};
 function scaleC(c,k){const o=mkC(Math.round(c.width*k),Math.round(c.height*k)),x=o.getContext('2d');x.imageSmoothingEnabled=false;x.drawImage(c,0,0,o.width,o.height);return o}
 function buildCharSprites(key,spec,dog,k,unit,painter){
- const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=painter||(dog?paintDogS:unit?paintUnitS:paintHumanS),q=unit?(c=>c):quantC;
- for(let f=0;f<4;f++){let d=q(fn(spec,0,f)),u=q(fn(spec,1,f)),r=q(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
- // extra poses: squashed "down" steps for a six-frame walk, a breathing frame and a blink
+ const set={d:[],u:[],r:[],l:[],ko:null,sil:null,wh:{}};const fn=painter===paintGoblinS?((S,d,f)=>paintRig({...S,race:'gob'},d,f)):painter||(dog?paintDogS:unit?paintRig:paintHumanS),q=unit?(c=>c):quantC,full=!dog&&(fn===paintRig||painter===paintGoblinS);
+ if(full){for(let f=0;f<RIGN;f++){let d=fn(spec,0,f),u=fn(spec,1,f),r=fn(spec,2,f);if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}}
+ else{for(let f=0;f<4;f++){let d=q(fn(spec,0,f)),u=q(fn(spec,1,f)),r=q(fn(spec,2,f));if(k){d=scaleC(d,k);u=scaleC(u,k);r=scaleC(r,k)}set.d.push(d);set.u.push(u);set.r.push(r);set.l.push(flipC(r))}
+ }
+ if(!full)// extra poses: squashed "down" steps for a six-frame walk, a breathing frame and a blink
  {const sq=c=>{const o=mkC(c.width,c.height),x=o.getContext('2d'),cut=Math.round(c.height*0.74);x.drawImage(c,0,cut,c.width,c.height-cut,0,cut,c.width,c.height-cut);x.drawImage(c,0,0,c.width,cut-1,0,1,c.width,cut-1);return o};
   const bs=dog?null:{...spec,eyes:spec.race==='orc'?'#24481a':'#40241c'};
   [[0,'d'],[1,'u'],[2,'r']].forEach(([di,kk])=>{const A=set[kk];if(dog){A[4]=A[1];A[5]=A[3];A[6]=A[0];A[7]=A[0];return}A[4]=sq(A[1]);A[5]=sq(A[3]);A[6]=sq(A[0]);let b=A[0];try{b=q(fn(bs,di,0));if(k)b=scaleC(b,k)}catch(e){b=A[0]}A[7]=b});
   for(let i=4;i<8;i++)set.l[i]=flipC(set.r[i])}
  // more poses made from the painted ones: a crouch for sneaking, a lunge, a startled stretch, a recoil, a forward-leaning run and a lifted step that gives the walk its bounce
- if(!dog){const mk=(c,f)=>{const o=mkC(c.width,c.height),x=o.getContext('2d');f(x,c,c.width,c.height);return o};
+ if(!dog&&!full){const mk=(c,f)=>{const o=mkC(c.width,c.height),x=o.getContext('2d');f(x,c,c.width,c.height);return o};
   const crouch=c=>mk(c,(x,c,w,h)=>{const cut=Math.round(h*0.64);x.drawImage(c,0,cut,w,h-cut,0,cut,w,h-cut);x.drawImage(c,0,0,w,cut,0,3,w,cut)});
   const shear=(c,dx)=>mk(c,(x,c,w,h)=>{for(let y=0;y<h;y++){const o2=Math.round(dx*(1-y/(h*0.8)));x.drawImage(c,0,y,w,1,Math.max(-2,Math.min(2,y>h*0.8?0:o2)),y,w,1)}});
   const stretch=c=>mk(c,(x,c,w,h)=>{const cut=Math.round(h*0.45);x.drawImage(c,0,cut,w,h-cut,0,cut,w,h-cut);x.drawImage(c,0,0,w,cut,0,-2,w,cut);x.drawImage(c,0,cut-2,w,2,0,cut-2,w,2)});
@@ -168,6 +170,7 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
  if(o.tomb)return paintTomb(o);if(o.fur)return paintFur(o);if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
+ if(ti===2&&N&&!N.city&&!N.under&&!o.bwall&&!o.rock&&!o.tree&&(o.k==='p'||o.k==='w'||o.k==='c')){o.art=1;return paintHillOb(o)}
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
  if(o.tree){if(o.tk===undefined)o.tk=treeKind(o);if(o.tk!=='oak'){o.apple=false;o.autumn=false;return paintTree2(o)}}
@@ -225,6 +228,7 @@ function paintBush(b,ti){SEED=Math.floor(b.x*3+b.y*5);const r=b.r>>1,Wd=r*2+3,Hd
   for(let i=0;i<r*1.5;i++){const a2=srnd()*6.28,d=srnd()*r*0.7;px(x,srnd()<0.5?L[3]:L[0],cx+Math.cos(a2)*d|0,cy+Math.sin(a2)*d*0.7|0,1,1)}
   if(srnd()<0.35){const bc=pick2(['#f83800','#f8d878','#f878f8','#fcfcfc']);for(let i=0;i<5;i++){const a2=srnd()*6.28,d=srnd()*r*0.6;px(x,bc,cx+Math.cos(a2)*d|0,cy+Math.sin(a2)*d*0.6|0,1,1)}}}
  else if(ti===1){for(let i=0;i<4;i++){const dx=(srnd()-0.5)*r,dy=(srnd()-0.5)*r*0.6,rr=Math.max(2,(r*0.5)|0);ditherDisc(x,cx+dx|0,cy+dy|0,rr,NC.brn2,NC.tan,-rr*0.3,-rr*0.4);px(x,NC.brn3,cx+dx|0,cy+dy-rr|0,2,1)}}
+ else if(N&&!N.city&&!N.under)return paintDrape(b);
  else{for(let i=0;i<Wd-2;i+=2){const h=Hd-2-((srnd()*3)|0);px(x,(i/2)%2?NC.purD:'#3c1c7c',1+i,1,2,h);px(x,NC.pur,1+i,1,1,h)}px(x,NC.yel,1,1,Wd-2,1)}
  return outline(c);
 }
@@ -234,7 +238,7 @@ function decor(x,X,Y,ti){X>>=1;Y>>=1;const r=srnd();
  else{if(r<0.35){px(x,NC.wh,X,Y,2,2);px(x,NC.blk,X,Y,1,1)}else if(r<0.6){px(x,NC.g3,X,Y,3,1)}else px(x,NC.dk,X,Y,2,1)}
 }
 function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();FIRE.forEach(quantC);COIN.forEach(quantC);for(const k in GEM)quantC(GEM[k]);CHEST.forEach(quantC);quantC(PURSE);buildCritters2();
- buildCharSprites('guard',SPEC.guard);buildCharSprites('lamp',SPEC.lamp);buildCharSprites('captain',SPEC.captain);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',SPEC.boss,false,1.4);
+ buildCharSprites('guard',unitSpec('guard',0,0),false,0,true);buildCharSprites('lamp',unitSpec('lamp',0,0),false,0,true);buildCharSprites('captain',unitSpec('captain',0,0),false,0,true);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',unitSpec('boss',0,0),false,1.4,true);
  SPR.eyeBase=paintEyeS();
 }
 function heroSprites(ci,col){const k='hero'+ci;if(!SPR[k])buildCharSprites(k,heroSpec2(ci,col),false,0,true);return SPR[k]}
