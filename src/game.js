@@ -12,9 +12,9 @@ const finMul=()=>Math.max(0.3,1+st('finesse')/100);
 const greedMul=()=>Math.max(0.2,1+st('greed')/100);
 const cdMul=()=>1/Math.max(0.3,1+st('gadget')/100);
 const rngMul=()=>Math.max(0.4,1+st('range')/100);
-const maxHp=()=>Math.max(1,Math.round(st('maxHp')+(G&&G.diff?DIFF[G.diff].hp:0)+hideLv('bunks')));
+const maxHp=()=>chCap(Math.max(1,Math.round(st('maxHp')+(G&&G.diff?DIFF[G.diff].hp:0)+hideLv('bunks'))));
 const torchMul=()=>Math.max(0.4,1-0.18*ic('crystal'));
-const susMul=()=>(stk(1)?1.1:1)*(ic('mirror')?0.85:1)*(curse('watch')?1.3:1)*(G&&G.diff?DIFF[G.diff].sus:1);
+const susMul=()=>(chm('sus')||1)*(stk(1)?1.1:1)*(ic('mirror')?0.85:1)*(curse('watch')?1.3:1)*(G&&G.diff?DIFF[G.diff].sus:1);
 const alvNow=()=>N.alarm>=100?3:N.alarm>=67?2:N.alarm>=34?1:0;
 const riskMul=()=>1+0.15*alvNow();
 const xpNeed=()=>(G.lvl+4)**2;
@@ -79,7 +79,7 @@ function genNight(){
  const w=G.wave,lk=nightLook(w),ti=lk.ti,th=THEMES[ti];
  N={th,ti,city:lk.city,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
  N.curse=G.curses[w]||null;
- N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?130:0)+(w===12?0:1)*Math.round((Math.min(42+w*3,72)+5*ic('hourglass'))*(curse('short')?0.75:1));
+ N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?180:0)+4*hideLv('clock')+(w===12?0:1)*Math.round((Math.min(86+w*4,120)+5*ic('hourglass'))*(curse('short')?0.75:1));
  const HC=[[44,44],[W-154,44],[44,H-154],[W-154,H-154]];const hc=pick(HC);N.hide={x:hc[0],y:hc[1],w:110,h:110};
  const hcx=N.hide.x+55,hcy=N.hide.y+55;
  if(N.city)streetPlan();else worldObstacles(ti);
@@ -297,6 +297,7 @@ function lightAt(x,y,withLos){
  for(const t of N.torches){if(t.out!==0)continue;const rad=t.rad*tm,d=D(x,y,t.x,t.y);if(d<rad&&(!withLos||los(t.x,t.y,x,y,false)))L+=Math.pow(1-d/rad,1.4)*1.15}
  for(const g of N.guards){if(!g.lantern||g.ko>0||g.sleep>0)continue;const d=D(x,y,g.x,g.y);if(d<g.lantern&&(!withLos||los(g.x,g.y,x,y,false)))L+=Math.pow(1-d/g.lantern,1.3)*1.1}
  for(const c of N.candles){const d=D(x,y,c.x,c.y);if(d<40)L+=(1-d/40)*0.35}
+ if(N.mons)for(const m of N.mons)if(m.k==='wisp'&&m.st!=='gone'){const d=D(x,y,m.x,m.y);if(d<120)L+=Math.pow(1-d/120,1.3)*0.95}
  return Math.min(1.3,L);
 }
 function updatePlayer(dt){
@@ -600,7 +601,7 @@ function say(e,str,T){if(!N||!e)return;if(e.orc&&LN.idle.includes(str))str=pick(
 function dmgGuard(g,n){if(g.type==='eye'||g.down||!g.maxHp)return;g.hp=Math.max(0,g.hp-n);g.flash=0.15;txt(g.x,g.y-24,'−'+n,'#f83800');parts(g.x,g.y-14,6,'#fcfcfc',60,0.3);
  if(g.hp<=0){if(g.boss){g.sleep=6;g.hp=Math.ceil(g.maxHp/2);banner('Inquisitor stunned!','#f87858',2);say(g,'The light… fades…',2)}
   else{g.down=true;g.ko=1e9;g.state='patrol';g.path=null;g.sus=0;g.pick=0;g.lure=null;g.found=false;say(g,pick(['Good night…','Mommy…','Oof…','Ugh…']),1.8);addMult(0.3,g.x,g.y);if(g.purse>0){N.loot.push({k:'purse',v:g.purse,x:g.x,y:g.y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});g.purse=0}}}}
-function tryHit(){if(mode!=='play')return;N.tutHit=1;if(P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;
+function tryHit(){if(mode!=='play')return;N.tutHit=1;if(P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;if(fantasyHit())return;
  let best=null,bd=1e9;for(const g of N.guards){if(g.type==='eye'||g.down)continue;const d=D(g.x,g.y,P.x,P.y);if(d<g.r+P.r+16&&d<bd){bd=d;best=g}}
  if(!best){makeNoise(P.x,P.y,30*noiseMul(),'step');return}
  P.face=Math.atan2(best.y-P.y,best.x-P.x);

@@ -186,3 +186,5 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .shop.plan{grid-template-columns:minmax(0,540px) minmax(0,1fr)}
 .plan .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-content:start}
 @media (max-width:760px){.shop.plan{grid-template-columns:minmax(0,1fr)}}
+
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:760px){.twocol{grid-template-columns:1fr}}

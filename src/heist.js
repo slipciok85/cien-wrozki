@@ -66,7 +66,7 @@ const HIDE={
  fence:{n:["Fence's favour","Przychylność pasera"],d:['Hot goods sell for 10% more per level.','Gorący towar sprzedaje się o 10% drożej na poziom.'],max:3},
  quiver:{n:['Fletching rack','Stojak strzał'],d:['Start with two arrows of each kind per level.','Zaczynasz z dwiema strzałami każdego rodzaju na poziom.'],max:2}
 };
-const hideCost=(k,l)=>[6,14,26][l]||999;
+const hideCost=(k,l)=>[6,14,26,42,64][l]||999;
 function hideLv(k){return ((META.hide||{})[k])|0}
 function earnMarks(win){if(!G||G.tut)return 0;const m=Math.floor(G.wave*1.5+(G.bank||0)/200+(win?12:0)+(G.stake||0)*3);META.marks=(META.marks||0)+m;LS.set('hf-meta',META);return m}
 // ---------- the quiver
@@ -113,10 +113,10 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
 const pmod=k=>{const d=planD();return d&&DISTRICTS[d].mod[k]};
-function heistGuards(L){let add=(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
+function heistGuards(L){let add=chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
  if(pmod('day')){L=L.filter(t=>t!=='dog'&&t!=='eye'&&t!=='boss');L.splice(0,Math.min(3,L.length-2))}
  while(add>0){L.push('guard');add--}while(add<0&&L.filter(t=>t==='guard').length>1){L.splice(L.indexOf('guard'),1);add++}
- if(pmod('dogs')&&!G.noDogs)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
+ if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
  if(!pmod('day')&&!G.tut){if(G.wave===4)L.push('hunter');if(G.wave===8)L.push('seer')}return L}
 const heistChests=()=>(pmod('chests')||0);
 const lootMul=()=>(pmod('loot')||1)*(hasPerk('knives')?1.1:1);
@@ -124,7 +124,7 @@ const dawnLoss=()=>G.ally==='runner'?0.15:stk(6)?0.6:0.4;
 const heistWantPrisoner=()=>!!(G.plan&&G.plan.w===G.wave&&G.plan.con!=null&&G.plan.cons[G.plan.con].id==='free');
 function heistNight(){const pl=G.plan&&G.plan.w===G.wave?G.plan:null;N.arrows=[];N.noisy=[];N.pulses=[];N.st.goods=0;N.district=pl?pl.d:(G.wave>=12?'hill':null);
  if(N.district)seeCodex('d_'+N.district);
- if(stk(3))N.dur=Math.round(N.dur*0.9);if(pl&&pl.scout.bribe)N.dur+=10;
+ if(chm('time'))N.dur=Math.round(N.dur*chm('time'));if(stk(3))N.dur=Math.round(N.dur*0.9);if(pl&&pl.scout.bribe)N.dur+=10;
  if(stk(7))for(const g of N.guards)g.purse=Math.round(g.purse*0.75);
  if(pmod('gems'))for(let i=0;i<pmod('gems');i++)spawnGem();
  if(pmod('props')){const pk=['crate','barrel','crate'];for(let i=0;i<pmod('props');i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>140)N.props.push({k:pick(pk),x:p.x,y:p.y,ph:R()*6,hp:1})}}
@@ -162,7 +162,7 @@ function heistShopHtml(){G.goods=G.goods||[];if(!G.mkt||G.mktW!==G.wave){rollMar
  <div class="box"><h4>${L2('Standing with the factions','Reputacja we frakcjach')}</h4>${rep}</div></div>`}
 // ---------- the daylight market heist
 const CITC=['#a84a2a','#3c6c8c','#6a8a3a','#8c6034','#7a3aa8','#b89060','#506070','#a83c5a'];
-function setupMarket(){N.day=1;N.dur=Math.min(N.dur,75);for(const t of N.torches)t.out=9999;N.crowd=[];N.hubs=[];for(let i=0;i<5;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}if(!N.hubs.length)N.hubs.push({x:W/2,y:H/2});const n=24;
+function setupMarket(){N.day=1;N.dur=Math.min(N.dur,110);for(const t of N.torches)t.out=9999;N.crowd=[];N.hubs=[];for(let i=0;i<5;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}if(!N.hubs.length)N.hubs.push({x:W/2,y:H/2});const n=24;
  for(let i=0;i<n;i++){const hub=N.hubs[i%N.hubs.length],p=randomFreePoint(hub,90);N.crowd.push({hub,x:p.x,y:p.y,face:R()*TAU,anim:0,moving:false,path:null,wait:rnd(0,3),sk:i%12,purse:Math.round(6+G.wave*2.2),picked:false,shout:0,flash:0})}
  // market stalls (props that drop coins when smashed)
  for(const h of N.hubs){const p=randomFreePoint(h,50);if(p)N.props.push({k:pick(['crate','barrel','vase']),x:p.x,y:p.y,ph:R()*6,hp:1,stall:1})}
@@ -186,7 +186,7 @@ ACH.push({id:'hunter',n:'Hunt the Hunter',d:'Knock out the Thief-taker.'},{id:'s
 let HIDEIMG=null;
 let HIDEBACK=null;
 function hideoutHtml(){HIDEIMG=null;const H2=META.hide||{},m=META.marks||0;
- const rows=Object.keys(HIDE).map(k=>{const h=HIDE[k],l=H2[k]|0,c=hideCost(k,l);return `<div class="recipe"><b>${LL(h.n)} ${'▮'.repeat(l)}${'▯'.repeat(h.max-l)}</b><p>${LL(h.d)}</p><button class="btn sm pri" data-a="hbuy" data-v2="${k}" ${l>=h.max||m<c?'disabled':''}>${l>=h.max?L2('Max','Maks.'):c+' '+L2('marks','znaków')}</button></div>`}).join('');
+ const rk=gRank(),rows=Object.keys(HIDE).map(k=>{const h=HIDE[k],l=H2[k]|0,c=hideCost(k,l),lock=(h.rk|0)>rk;return `<div class="recipe"><b>${LL(h.n)} ${'▮'.repeat(l)}${'▯'.repeat(h.max-l)}</b><p>${LL(h.d)}</p><button class="btn sm pri" data-a="hbuy" data-v2="${k}" ${lock||l>=h.max||m<c?'disabled':''}>${lock?L2('Rank','Ranga')+' '+h.rk:l>=h.max?L2('Max','Maks.'):c+' '+L2('marks','znaków')}</button></div>`}).join('');
  return `<p class="sub">${L2('Every night you live through earns a Hollow Hand mark, and every run earns more. Upgrades last forever and work at once.','Każda przeżyta noc daje znak Pustej Dłoni, a każdy run kolejne. Ulepszenia zostają na zawsze i działają od razu.')}</p><div class="scene">${IMG(paintHideout(),512,240)}</div><p class="best">${L2('Marks','Znaki')}: ${m}</p><div class="recipes">${rows}</div>`}
 function showHideout(){show(`<div class="pn"><h2>${L2('The Hideout','Kryjówka')}</h2>${hideoutHtml()}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="hideback">${L2('Back','Wróć')}</button></div></div>`)}
 function applyHideout(){const H2=META.hide||{};G.bank+=40*(H2.stash|0);G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+(H2.bench|0);G.arrows={};for(const k in ARROWS)G.arrows[k]=2*(H2.quiver|0)}
@@ -210,8 +210,8 @@ function heistAct(a,b){const v=+b.dataset.v,v2=b.dataset.v2;
  if(a==='abuy'){const p=arrowPrice(v2);if(G.bank>=p){G.bank-=p;G.arrows[v2]=(G.arrows[v2]||0)+1;G.arrSel=G.arrSel||v2;SFX.buy()}showShop();return true}
  if(a==='hide'){HIDEBACK={h:ov.innerHTML,c:ov.className};showHideout();return true}
  if(a==='hideback'){if(HIDEBACK){ov.className=HIDEBACK.c;ov.innerHTML=HIDEBACK.h;HIDEBACK=null}else showTitle();return true}
- if(a==='hbuy'){META.hide=META.hide||{};const l=META.hide[v2]|0,c=hideCost(v2,l),run=G&&G.shopOpen;if((META.marks|0)>=c&&l<HIDE[v2].max){META.marks-=c;META.hide[v2]=l+1;LS.set('hf-meta',META);achv('hide');SFX.buy();
-   if(run){if(v2==='stash')G.bank+=40;if(v2==='bench'){G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+1}if(v2==='quiver'){G.arrows=G.arrows||{};for(const k in ARROWS)G.arrows[k]=(G.arrows[k]||0)+2}}}
+ if(a==='hbuy'){META.hide=META.hide||{};const l=META.hide[v2]|0,c=hideCost(v2,l),run=G&&G.shopOpen;if((META.marks|0)>=c&&l<HIDE[v2].max&&(HIDE[v2].rk|0)<=gRank()){META.marks-=c;META.hide[v2]=l+1;LS.set('hf-meta',META);achv('hide');SFX.buy();
+   if(run){if(HIDE[v2].st)G.stats[HIDE[v2].st[0]]=(G.stats[HIDE[v2].st[0]]||0)+HIDE[v2].st[1];if(v2==='stash')G.bank+=40;if(v2==='bench'){G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+1}if(v2==='quiver'){G.arrows=G.arrows||{};for(const k in ARROWS)G.arrows[k]=(G.arrows[k]||0)+2}}}
   if(run)showShop();else showHideout();return true}
  if(a==='stake'){PREF.stake=v;LS.set('hf-pref',PREF);showChars();return true}
  return false}

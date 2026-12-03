@@ -19,7 +19,7 @@ function achv(id){if(ACHV[id])return;ACHV[id]=Date.now();LS.set('hf-ach',ACHV);c
 function charLocked(i){const c=CHARS[i];if(!c.lock)return false;return !ACHV[c.lock]}
 function metaTick(){if(!G||!N)return;if((G.tot.kos||0)>=10)achv('kos10');if((G.wanted||0)>=9)achv('wanted');if(G.tot.pass&&G.tot.pass!==META.lastPass){META.pass=(META.pass||0)+(G.tot.pass-(META.lastPass||0));META.lastPass=G.tot.pass;LS.set('hf-meta',META);if(META.pass>=5)achv('roof5')}if(G.tot.rivals)achv('rival')}
 // ---------- difficulty
-const DIFF={easy:{n:'Easy',sus:0.72,hp:3,time:12,guards:-1},normal:{n:'Normal',sus:1,hp:0,time:0,guards:0},hard:{n:'Hard',sus:1.3,hp:-2,time:-6,guards:2}};
+const DIFF={easy:{n:'Easy',sus:0.72,hp:3,time:20,guards:-1},normal:{n:'Normal',sus:1,hp:0,time:0,guards:0},hard:{n:'Hard',sus:1.3,hp:-2,time:-12,guards:2}};
 let PREF=LS.get('hf-pref',{diff:'normal',noDogs:false});
 function diff(){return DIFF[(G&&G.diff)||'normal']}
 // ---------- daily heist: same maps and shops for everybody that day

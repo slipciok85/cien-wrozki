@@ -183,7 +183,7 @@ function collectLights(){
  if(!NESF)for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+60&&Math.abs(sh.y-cam.y-VHH)<VHH+60)ls.push({x:sh.x,y:sh.y-4,rad:34,i:0.5,sh:0,c:'110,190,255'});
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)ls.push({x:g.x+Math.cos(g.dir)*9,y:g.y+Math.sin(g.dir)*9,rad:g.lantern,i:0.88,sh:1,c:'255,222,150'});
  if(mode!=='menu')ls.push({x:P.x,y:P.y-6,rad:110,i:NESF?0.62:0.5,sh:0,c:'150,175,225'});
- if(N.prisoner&&!N.prisoner.freed)ls.push({x:N.prisoner.x,y:N.prisoner.y-20,rad:120,i:0.95,sh:0,c:'255,150,110'});for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
+ if(N.mons)for(const m of N.mons)if(m.k==='wisp'&&m.st!=='gone')ls.push({x:m.x,y:m.y-18,rad:120,i:0.9,sh:0,c:m.st==='chase'?'255,250,160':'120,250,220'});if(N.prisoner&&!N.prisoner.freed)ls.push({x:N.prisoner.x,y:N.prisoner.y-20,rad:120,i:0.95,sh:0,c:'255,150,110'});for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
  for(const c of N.candles)ls.push({x:c.x,y:c.y-6,rad:52,i:0.6,sh:0,c:'255,190,110'});
  ls.push({x:N.hide.x+55,y:N.hide.y+55,rad:100,i:0.55,sh:0,c:'90,240,170'});
  if(mode==='menu')ls.push({x:cam.x+VWW,y:cam.y+VHH,rad:700,i:0.35,sh:0,c:'200,200,235'});
@@ -248,7 +248,7 @@ function drawGlows(){
  s.globalCompositeOperation='lighter';
  const glow=(x,y,r,c,a)=>{if(a<=0.004)return;const im=glowSpr(r,c);s.globalAlpha=Math.min(1,a);s.drawImage(im,x-r,y-r,r*2,r*2);s.globalAlpha=1};
  for(const t of N.torches)if(t.out===0){glow(t.x,t.y-14,t.rad*torchMul()*0.5,'255,140,50',NESF?0.18:0.14);if(!NESF)glow(t.x,t.y-(t.lamp?48:22),26,'255,220,150',0.5)}
- if(N.city)streetGlows(glow);
+ if(N.city)streetGlows(glow);fantasyGlows(glow);
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x,g.y-6,g.lantern*0.5,'255,210,120',0.14);
  for(const c of N.candles)glow(c.x,c.y-7,26,'255,180,80',0.22);
  for(const c of N.crit){if(c.k==='kobold')glow(c.x,c.y-20,16,'255,190,100',0.4);else if(c.k==='wisp')glow(c.x,c.y,22,'127,245,210',0.45+0.15*Math.sin(N.time*5+c.ph))}

@@ -199,6 +199,8 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 .plan .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-content:start}
 @media (max-width:760px){.shop.plan{grid-template-columns:minmax(0,1fr)}}
 
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}@media(max-width:760px){.twocol{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -1435,7 +1437,7 @@ function collectLights(){
  if(!NESF)for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+60&&Math.abs(sh.y-cam.y-VHH)<VHH+60)ls.push({x:sh.x,y:sh.y-4,rad:34,i:0.5,sh:0,c:'110,190,255'});
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)ls.push({x:g.x+Math.cos(g.dir)*9,y:g.y+Math.sin(g.dir)*9,rad:g.lantern,i:0.88,sh:1,c:'255,222,150'});
  if(mode!=='menu')ls.push({x:P.x,y:P.y-6,rad:110,i:NESF?0.62:0.5,sh:0,c:'150,175,225'});
- if(N.prisoner&&!N.prisoner.freed)ls.push({x:N.prisoner.x,y:N.prisoner.y-20,rad:120,i:0.95,sh:0,c:'255,150,110'});for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
+ if(N.mons)for(const m of N.mons)if(m.k==='wisp'&&m.st!=='gone')ls.push({x:m.x,y:m.y-18,rad:120,i:0.9,sh:0,c:m.st==='chase'?'255,250,160':'120,250,220'});if(N.prisoner&&!N.prisoner.freed)ls.push({x:N.prisoner.x,y:N.prisoner.y-20,rad:120,i:0.95,sh:0,c:'255,150,110'});for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
  for(const c of N.candles)ls.push({x:c.x,y:c.y-6,rad:52,i:0.6,sh:0,c:'255,190,110'});
  ls.push({x:N.hide.x+55,y:N.hide.y+55,rad:100,i:0.55,sh:0,c:'90,240,170'});
  if(mode==='menu')ls.push({x:cam.x+VWW,y:cam.y+VHH,rad:700,i:0.35,sh:0,c:'200,200,235'});
@@ -1500,7 +1502,7 @@ function drawGlows(){
  s.globalCompositeOperation='lighter';
  const glow=(x,y,r,c,a)=>{if(a<=0.004)return;const im=glowSpr(r,c);s.globalAlpha=Math.min(1,a);s.drawImage(im,x-r,y-r,r*2,r*2);s.globalAlpha=1};
  for(const t of N.torches)if(t.out===0){glow(t.x,t.y-14,t.rad*torchMul()*0.5,'255,140,50',NESF?0.18:0.14);if(!NESF)glow(t.x,t.y-(t.lamp?48:22),26,'255,220,150',0.5)}
- if(N.city)streetGlows(glow);
+ if(N.city)streetGlows(glow);fantasyGlows(glow);
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x,g.y-6,g.lantern*0.5,'255,210,120',0.14);
  for(const c of N.candles)glow(c.x,c.y-7,26,'255,180,80',0.22);
  for(const c of N.crit){if(c.k==='kobold')glow(c.x,c.y-20,16,'255,190,100',0.4);else if(c.k==='wisp')glow(c.x,c.y,22,'127,245,210',0.45+0.15*Math.sin(N.time*5+c.ph))}
@@ -1644,9 +1646,9 @@ const finMul=()=>Math.max(0.3,1+st('finesse')/100);
 const greedMul=()=>Math.max(0.2,1+st('greed')/100);
 const cdMul=()=>1/Math.max(0.3,1+st('gadget')/100);
 const rngMul=()=>Math.max(0.4,1+st('range')/100);
-const maxHp=()=>Math.max(1,Math.round(st('maxHp')+(G&&G.diff?DIFF[G.diff].hp:0)+hideLv('bunks')));
+const maxHp=()=>chCap(Math.max(1,Math.round(st('maxHp')+(G&&G.diff?DIFF[G.diff].hp:0)+hideLv('bunks'))));
 const torchMul=()=>Math.max(0.4,1-0.18*ic('crystal'));
-const susMul=()=>(stk(1)?1.1:1)*(ic('mirror')?0.85:1)*(curse('watch')?1.3:1)*(G&&G.diff?DIFF[G.diff].sus:1);
+const susMul=()=>(chm('sus')||1)*(stk(1)?1.1:1)*(ic('mirror')?0.85:1)*(curse('watch')?1.3:1)*(G&&G.diff?DIFF[G.diff].sus:1);
 const alvNow=()=>N.alarm>=100?3:N.alarm>=67?2:N.alarm>=34?1:0;
 const riskMul=()=>1+0.15*alvNow();
 const xpNeed=()=>(G.lvl+4)**2;
@@ -1711,7 +1713,7 @@ function genNight(){
  const w=G.wave,lk=nightLook(w),ti=lk.ti,th=THEMES[ti];
  N={th,ti,city:lk.city,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
  N.curse=G.curses[w]||null;
- N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?130:0)+(w===12?0:1)*Math.round((Math.min(42+w*3,72)+5*ic('hourglass'))*(curse('short')?0.75:1));
+ N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?180:0)+4*hideLv('clock')+(w===12?0:1)*Math.round((Math.min(86+w*4,120)+5*ic('hourglass'))*(curse('short')?0.75:1));
  const HC=[[44,44],[W-154,44],[44,H-154],[W-154,H-154]];const hc=pick(HC);N.hide={x:hc[0],y:hc[1],w:110,h:110};
  const hcx=N.hide.x+55,hcy=N.hide.y+55;
  if(N.city)streetPlan();else worldObstacles(ti);
@@ -1929,6 +1931,7 @@ function lightAt(x,y,withLos){
  for(const t of N.torches){if(t.out!==0)continue;const rad=t.rad*tm,d=D(x,y,t.x,t.y);if(d<rad&&(!withLos||los(t.x,t.y,x,y,false)))L+=Math.pow(1-d/rad,1.4)*1.15}
  for(const g of N.guards){if(!g.lantern||g.ko>0||g.sleep>0)continue;const d=D(x,y,g.x,g.y);if(d<g.lantern&&(!withLos||los(g.x,g.y,x,y,false)))L+=Math.pow(1-d/g.lantern,1.3)*1.1}
  for(const c of N.candles){const d=D(x,y,c.x,c.y);if(d<40)L+=(1-d/40)*0.35}
+ if(N.mons)for(const m of N.mons)if(m.k==='wisp'&&m.st!=='gone'){const d=D(x,y,m.x,m.y);if(d<120)L+=Math.pow(1-d/120,1.3)*0.95}
  return Math.min(1.3,L);
 }
 function updatePlayer(dt){
@@ -2232,7 +2235,7 @@ function say(e,str,T){if(!N||!e)return;if(e.orc&&LN.idle.includes(str))str=pick(
 function dmgGuard(g,n){if(g.type==='eye'||g.down||!g.maxHp)return;g.hp=Math.max(0,g.hp-n);g.flash=0.15;txt(g.x,g.y-24,'−'+n,'#f83800');parts(g.x,g.y-14,6,'#fcfcfc',60,0.3);
  if(g.hp<=0){if(g.boss){g.sleep=6;g.hp=Math.ceil(g.maxHp/2);banner('Inquisitor stunned!','#f87858',2);say(g,'The light… fades…',2)}
   else{g.down=true;g.ko=1e9;g.state='patrol';g.path=null;g.sus=0;g.pick=0;g.lure=null;g.found=false;say(g,pick(['Good night…','Mommy…','Oof…','Ugh…']),1.8);addMult(0.3,g.x,g.y);if(g.purse>0){N.loot.push({k:'purse',v:g.purse,x:g.x,y:g.y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});g.purse=0}}}}
-function tryHit(){if(mode!=='play')return;N.tutHit=1;if(P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;
+function tryHit(){if(mode!=='play')return;N.tutHit=1;if(P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;if(fantasyHit())return;
  let best=null,bd=1e9;for(const g of N.guards){if(g.type==='eye'||g.down)continue;const d=D(g.x,g.y,P.x,P.y);if(d<g.r+P.r+16&&d<bd){bd=d;best=g}}
  if(!best){makeNoise(P.x,P.y,30*noiseMul(),'step');return}
  P.face=Math.atan2(best.y-P.y,best.x-P.x);
@@ -2690,7 +2693,7 @@ function achv(id){if(ACHV[id])return;ACHV[id]=Date.now();LS.set('hf-ach',ACHV);c
 function charLocked(i){const c=CHARS[i];if(!c.lock)return false;return !ACHV[c.lock]}
 function metaTick(){if(!G||!N)return;if((G.tot.kos||0)>=10)achv('kos10');if((G.wanted||0)>=9)achv('wanted');if(G.tot.pass&&G.tot.pass!==META.lastPass){META.pass=(META.pass||0)+(G.tot.pass-(META.lastPass||0));META.lastPass=G.tot.pass;LS.set('hf-meta',META);if(META.pass>=5)achv('roof5')}if(G.tot.rivals)achv('rival')}
 // ---------- difficulty
-const DIFF={easy:{n:'Easy',sus:0.72,hp:3,time:12,guards:-1},normal:{n:'Normal',sus:1,hp:0,time:0,guards:0},hard:{n:'Hard',sus:1.3,hp:-2,time:-6,guards:2}};
+const DIFF={easy:{n:'Easy',sus:0.72,hp:3,time:20,guards:-1},normal:{n:'Normal',sus:1,hp:0,time:0,guards:0},hard:{n:'Hard',sus:1.3,hp:-2,time:-12,guards:2}};
 let PREF=LS.get('hf-pref',{diff:'normal',noDogs:false});
 function diff(){return DIFF[(G&&G.diff)||'normal']}
 // ---------- daily heist: same maps and shops for everybody that day
@@ -2885,7 +2888,7 @@ const HIDE={
  fence:{n:["Fence's favour","Przychylność pasera"],d:['Hot goods sell for 10% more per level.','Gorący towar sprzedaje się o 10% drożej na poziom.'],max:3},
  quiver:{n:['Fletching rack','Stojak strzał'],d:['Start with two arrows of each kind per level.','Zaczynasz z dwiema strzałami każdego rodzaju na poziom.'],max:2}
 };
-const hideCost=(k,l)=>[6,14,26][l]||999;
+const hideCost=(k,l)=>[6,14,26,42,64][l]||999;
 function hideLv(k){return ((META.hide||{})[k])|0}
 function earnMarks(win){if(!G||G.tut)return 0;const m=Math.floor(G.wave*1.5+(G.bank||0)/200+(win?12:0)+(G.stake||0)*3);META.marks=(META.marks||0)+m;LS.set('hf-meta',META);return m}
 // ---------- the quiver
@@ -2932,10 +2935,10 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
 const pmod=k=>{const d=planD();return d&&DISTRICTS[d].mod[k]};
-function heistGuards(L){let add=(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
+function heistGuards(L){let add=chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
  if(pmod('day')){L=L.filter(t=>t!=='dog'&&t!=='eye'&&t!=='boss');L.splice(0,Math.min(3,L.length-2))}
  while(add>0){L.push('guard');add--}while(add<0&&L.filter(t=>t==='guard').length>1){L.splice(L.indexOf('guard'),1);add++}
- if(pmod('dogs')&&!G.noDogs)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
+ if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
  if(!pmod('day')&&!G.tut){if(G.wave===4)L.push('hunter');if(G.wave===8)L.push('seer')}return L}
 const heistChests=()=>(pmod('chests')||0);
 const lootMul=()=>(pmod('loot')||1)*(hasPerk('knives')?1.1:1);
@@ -2943,7 +2946,7 @@ const dawnLoss=()=>G.ally==='runner'?0.15:stk(6)?0.6:0.4;
 const heistWantPrisoner=()=>!!(G.plan&&G.plan.w===G.wave&&G.plan.con!=null&&G.plan.cons[G.plan.con].id==='free');
 function heistNight(){const pl=G.plan&&G.plan.w===G.wave?G.plan:null;N.arrows=[];N.noisy=[];N.pulses=[];N.st.goods=0;N.district=pl?pl.d:(G.wave>=12?'hill':null);
  if(N.district)seeCodex('d_'+N.district);
- if(stk(3))N.dur=Math.round(N.dur*0.9);if(pl&&pl.scout.bribe)N.dur+=10;
+ if(chm('time'))N.dur=Math.round(N.dur*chm('time'));if(stk(3))N.dur=Math.round(N.dur*0.9);if(pl&&pl.scout.bribe)N.dur+=10;
  if(stk(7))for(const g of N.guards)g.purse=Math.round(g.purse*0.75);
  if(pmod('gems'))for(let i=0;i<pmod('gems');i++)spawnGem();
  if(pmod('props')){const pk=['crate','barrel','crate'];for(let i=0;i<pmod('props');i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>140)N.props.push({k:pick(pk),x:p.x,y:p.y,ph:R()*6,hp:1})}}
@@ -2981,7 +2984,7 @@ function heistShopHtml(){G.goods=G.goods||[];if(!G.mkt||G.mktW!==G.wave){rollMar
  <div class="box"><h4>${L2('Standing with the factions','Reputacja we frakcjach')}</h4>${rep}</div></div>`}
 // ---------- the daylight market heist
 const CITC=['#a84a2a','#3c6c8c','#6a8a3a','#8c6034','#7a3aa8','#b89060','#506070','#a83c5a'];
-function setupMarket(){N.day=1;N.dur=Math.min(N.dur,75);for(const t of N.torches)t.out=9999;N.crowd=[];N.hubs=[];for(let i=0;i<5;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}if(!N.hubs.length)N.hubs.push({x:W/2,y:H/2});const n=24;
+function setupMarket(){N.day=1;N.dur=Math.min(N.dur,110);for(const t of N.torches)t.out=9999;N.crowd=[];N.hubs=[];for(let i=0;i<5;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}if(!N.hubs.length)N.hubs.push({x:W/2,y:H/2});const n=24;
  for(let i=0;i<n;i++){const hub=N.hubs[i%N.hubs.length],p=randomFreePoint(hub,90);N.crowd.push({hub,x:p.x,y:p.y,face:R()*TAU,anim:0,moving:false,path:null,wait:rnd(0,3),sk:i%12,purse:Math.round(6+G.wave*2.2),picked:false,shout:0,flash:0})}
  // market stalls (props that drop coins when smashed)
  for(const h of N.hubs){const p=randomFreePoint(h,50);if(p)N.props.push({k:pick(['crate','barrel','vase']),x:p.x,y:p.y,ph:R()*6,hp:1,stall:1})}
@@ -3005,7 +3008,7 @@ ACH.push({id:'hunter',n:'Hunt the Hunter',d:'Knock out the Thief-taker.'},{id:'s
 let HIDEIMG=null;
 let HIDEBACK=null;
 function hideoutHtml(){HIDEIMG=null;const H2=META.hide||{},m=META.marks||0;
- const rows=Object.keys(HIDE).map(k=>{const h=HIDE[k],l=H2[k]|0,c=hideCost(k,l);return `<div class="recipe"><b>${LL(h.n)} ${'▮'.repeat(l)}${'▯'.repeat(h.max-l)}</b><p>${LL(h.d)}</p><button class="btn sm pri" data-a="hbuy" data-v2="${k}" ${l>=h.max||m<c?'disabled':''}>${l>=h.max?L2('Max','Maks.'):c+' '+L2('marks','znaków')}</button></div>`}).join('');
+ const rk=gRank(),rows=Object.keys(HIDE).map(k=>{const h=HIDE[k],l=H2[k]|0,c=hideCost(k,l),lock=(h.rk|0)>rk;return `<div class="recipe"><b>${LL(h.n)} ${'▮'.repeat(l)}${'▯'.repeat(h.max-l)}</b><p>${LL(h.d)}</p><button class="btn sm pri" data-a="hbuy" data-v2="${k}" ${lock||l>=h.max||m<c?'disabled':''}>${lock?L2('Rank','Ranga')+' '+h.rk:l>=h.max?L2('Max','Maks.'):c+' '+L2('marks','znaków')}</button></div>`}).join('');
  return `<p class="sub">${L2('Every night you live through earns a Hollow Hand mark, and every run earns more. Upgrades last forever and work at once.','Każda przeżyta noc daje znak Pustej Dłoni, a każdy run kolejne. Ulepszenia zostają na zawsze i działają od razu.')}</p><div class="scene">${IMG(paintHideout(),512,240)}</div><p class="best">${L2('Marks','Znaki')}: ${m}</p><div class="recipes">${rows}</div>`}
 function showHideout(){show(`<div class="pn"><h2>${L2('The Hideout','Kryjówka')}</h2>${hideoutHtml()}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="hideback">${L2('Back','Wróć')}</button></div></div>`)}
 function applyHideout(){const H2=META.hide||{};G.bank+=40*(H2.stash|0);G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+(H2.bench|0);G.arrows={};for(const k in ARROWS)G.arrows[k]=2*(H2.quiver|0)}
@@ -3029,8 +3032,8 @@ function heistAct(a,b){const v=+b.dataset.v,v2=b.dataset.v2;
  if(a==='abuy'){const p=arrowPrice(v2);if(G.bank>=p){G.bank-=p;G.arrows[v2]=(G.arrows[v2]||0)+1;G.arrSel=G.arrSel||v2;SFX.buy()}showShop();return true}
  if(a==='hide'){HIDEBACK={h:ov.innerHTML,c:ov.className};showHideout();return true}
  if(a==='hideback'){if(HIDEBACK){ov.className=HIDEBACK.c;ov.innerHTML=HIDEBACK.h;HIDEBACK=null}else showTitle();return true}
- if(a==='hbuy'){META.hide=META.hide||{};const l=META.hide[v2]|0,c=hideCost(v2,l),run=G&&G.shopOpen;if((META.marks|0)>=c&&l<HIDE[v2].max){META.marks-=c;META.hide[v2]=l+1;LS.set('hf-meta',META);achv('hide');SFX.buy();
-   if(run){if(v2==='stash')G.bank+=40;if(v2==='bench'){G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+1}if(v2==='quiver'){G.arrows=G.arrows||{};for(const k in ARROWS)G.arrows[k]=(G.arrows[k]||0)+2}}}
+ if(a==='hbuy'){META.hide=META.hide||{};const l=META.hide[v2]|0,c=hideCost(v2,l),run=G&&G.shopOpen;if((META.marks|0)>=c&&l<HIDE[v2].max&&(HIDE[v2].rk|0)<=gRank()){META.marks-=c;META.hide[v2]=l+1;LS.set('hf-meta',META);achv('hide');SFX.buy();
+   if(run){if(HIDE[v2].st)G.stats[HIDE[v2].st[0]]=(G.stats[HIDE[v2].st[0]]||0)+HIDE[v2].st[1];if(v2==='stash')G.bank+=40;if(v2==='bench'){G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+1}if(v2==='quiver'){G.arrows=G.arrows||{};for(const k in ARROWS)G.arrows[k]=(G.arrows[k]||0)+2}}}
   if(run)showShop();else showHideout();return true}
  if(a==='stake'){PREF.stake=v;LS.set('hf-pref',PREF);showChars();return true}
  return false}
@@ -3712,7 +3715,7 @@ function shopTabs(){const t=G.shopTab|0,gn=(G.goods||[]).length,Ls=[L2('Wares','
 const tabH=i=>(G.shopTab|0)===i?'':'hidden';
 // ---------- the chronicle: everything to read, in one place
 function showMore(){const B=(a,n,d)=>`<div class="recipe"><b>${n}</b><p>${d}</p><button class="btn sm pri" data-a="${a}">${L2('Open','Otwórz')}</button></div>`;
- show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
+ show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('guild',L2('The Hollow Hand','Pusta Dłoń'),L2('Guild rank, thief mastery, lifetime contracts and challenge heists.','Ranga w gildii, mistrzostwo złodziei, kontrakty i wyzwania.'))}${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
 // ---------- ladders lean on houses and lead from roof to roof; they are never dropped in the open
 function ladderSpot(B,used){for(let k=0;k<40;k++){const sd=k<20?'s':R()<0.5?'e':'w';let x,y;if(sd==='s'){x=B.x+24+R()*(B.w-48);y=B.y+B.h+18;if(B.side==='s'&&x>B.door-24&&x<B.door+2*CELL+24)continue}else{x=sd==='e'?B.x+B.w+16:B.x-16;y=B.y+B.h-10-R()*(B.h*0.4);if(B.side===sd&&y>B.door-30&&y<B.door+2*CELL+40)continue}
   if(x<40||y<40||x>W-40||y>H-40||ptBlocked(x,y,11)||ptBlocked(x,y+12,9))continue;if(used&&D(x,y,used.x,used.y)<160)continue;return{x:Math.round(x),y:Math.round(y)}}return null}
@@ -3859,6 +3862,112 @@ function guideAct(a,b){const v=+b.dataset.v;
 // ---------- things you can pick up glow instead of wearing an outline
 function lootGl(l){return l.k==='gem'?[30,hexRGB(l.hue).join(','),0.7]:l.k==='mat'?[20,hexRGB(MATS[l.m].c).join(','),0.55]:l.k==='silver'?[16,'200,214,236',0.45]:[18,'255,206,96',0.5]}
 function pickGlow(l){const q=lootGl(l),r=q[0],t=N.time+(l.ph||0);s.globalCompositeOperation='lighter';s.globalAlpha=q[2]*(0.55+0.2*Math.sin(t*4));s.drawImage(glowSpr(24,q[1]),E2(l.x)-r,E2(l.y-8)-r,r*2,r*2);s.globalAlpha=1;s.globalCompositeOperation='source-over'}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= The Hollow Hand: guild rank, thief mastery, lifetime contracts, hideout wings and challenge heists
+const RANKS=[['Cutpurse','Kieszonkowiec'],['Footpad','Rzezimieszek'],['Burglar','Włamywacz'],['Roof-walker','Dachowiec'],['Shadow','Cień'],['Master thief','Mistrz złodziejski'],['Guild lieutenant','Porucznik gildii'],['Nightlord','Władca nocy'],['Legend of the Sumpways','Legenda kanałów'],['The Hand with No Face','Dłoń bez twarzy']];
+const RANKMAX=40,rankNeed=r=>150+r*60;
+function rankOf(xp){xp=xp|0;let r=0;while(r<RANKMAX&&xp>=rankNeed(r)){xp-=rankNeed(r);r++}return{r,xp,need:rankNeed(r)}}
+const rankName=r=>LL(RANKS[Math.min(9,r>>2)])+' '+['I','II','III','IV'][r&3];
+const gRank=()=>rankOf(META.gxp).r;
+const mastNeed=l=>120+l*90;
+function mastOf(ci){let xp=((META.mast||{})[ci])|0,l=0;while(l<10&&xp>=mastNeed(l)){xp-=mastNeed(l);l++}return{l,xp,need:mastNeed(l)}}
+// ---------- more rooms for the hideout; some need rank before the Fence will sell them
+Object.assign(HIDE.bunks,{max:5});Object.assign(HIDE.stash,{max:5});Object.assign(HIDE.fence,{max:5});
+Object.assign(HIDE,{
+ soles:{n:['Soft soles','Miękkie podeszwy'],d:['+3 silence per level.','+3 ciszy na poziom.'],max:5,st:['silence',3]},
+ vat:{n:["Dyer's vat","Kadź farbiarza"],d:['+2 stealth per level.','+2 skradania na poziom.'],max:5,st:['stealth',2]},
+ ropes:{n:['Rope course','Tor linowy'],d:['+2 speed per level.','+2 szybkości na poziom.'],max:5,st:['speed',2],rk:2},
+ picks:{n:['Fine picks','Dobre wytrychy'],d:['+4 finesse per level.','+4 finezji na poziom.'],max:5,st:['finesse',4],rk:3},
+ ledger:{n:['Crooked ledger','Lewa księga'],d:['+3 greed per level.','+3 chciwości na poziom.'],max:5,st:['greed',3],rk:5},
+ shrine:{n:['Lucky-coin shrine','Kapliczka szczęśliwej monety'],d:['+4 luck per level.','+4 szczęścia na poziom.'],max:5,st:['luck',4],rk:7},
+ jerkin:{n:['Padded jerkin','Przeszywanica'],d:['+1 armour per level.','+1 pancerza na poziom.'],max:3,st:['armor',1],rk:10},
+ trophy:{n:['Trophy wall','Ściana trofeów'],d:['+6% guild experience per level.','+6% doświadczenia gildii na poziom.'],max:5,rk:4},
+ counting:{n:['Counting table','Stół rachmistrza'],d:['+10% marks from every run per level.','+10% znaków z każdego runu na poziom.'],max:5,rk:6},
+ cellar:{n:['Smuggler cellar','Piwnica przemytnika'],d:['+2 dodge per level.','+2 uniku na poziom.'],max:5,st:['dodge',2],rk:13},
+ clock:{n:['Stolen tower clock','Skradziony zegar z wieży'],d:['Every night lasts 4 seconds longer per level.','Każda noc trwa o 4 sekundy dłużej na poziom.'],max:5,rk:16}});
+{const _ah=applyHideout;applyHideout=function(){_ah();for(const k in HIDE){const h=HIDE[k];if(h.st)G.stats[h.st[0]]=(G.stats[h.st[0]]||0)+h.st[1]*hideLv(k)}}}
+// ---------- part of the Fence's stock only appears once the guild trusts you
+{let n=0;ITEMS.forEach((it,i)=>{if(it.r>=1&&i%3===1)it.rk=Math.min(30,2+Math.round(n++*1.6))})}
+const itemOK=i=>!i.rk||(G&&G.daily)||(G&&(G.rk|0)>=i.rk);
+// ---------- challenge heists: the whole campaign under a vow
+const CHAL={
+ clean:{t:1,n:['Clean hands','Czyste ręce'],d:['Knock out nobody. One knockout ends the run.','Nikogo nie ogłuszaj. Jedno ogłuszenie kończy run.'],m:{noKO:1}},
+ moon:{t:1,n:['Twelve full moons','Dwanaście pełni'],d:['Every night is a full moon and guards notice you 15% faster.','Każda noc to pełnia, a strażnicy zauważają cię 15% szybciej.'],m:{curse:'full',sus:1.15}},
+ watch:{t:1,n:['Double watch','Podwójna warta'],d:['Two more guards and one more hound every night.','Co noc dwóch strażników i jeden pies więcej.'],m:{guards:2,dogs:1}},
+ vow:{t:1,n:['Vow of thrift','Ślub oszczędności'],d:['Everything at the Fence costs two and a half times as much.','Wszystko u Pasera kosztuje dwa i pół raza więcej.'],m:{price:2.5}},
+ rush:{t:1,n:['Short candles','Krótkie świece'],d:['Every night is 40% shorter.','Każda noc jest o 40% krótsza.'],m:{time:0.6}},
+ glass:{t:1,n:['Glass thief','Szklany złodziej'],d:['Your health never exceeds 3.','Twoje zdrowie nigdy nie przekracza 3.'],m:{hp:3}},
+ ghost:{t:2,n:['Ghost of Ashvale','Duch Ashvale'],d:['Never be spotted. The first alarm ends the run.','Nie daj się zauważyć. Pierwszy alarm kończy run.'],m:{ghost:1}},
+ kennel:{t:2,n:['The kennels are open','Psiarnia otwarta'],d:['Three more hounds and one more guard every night, and half the watch are dogs.','Co noc trzy psy i jeden strażnik więcej, a połowa warty to psy.'],m:{dogs:3,guards:1,curse:'dogs'}},
+ breath:{t:2,n:['One breath','Jeden oddech'],d:['One point of health, and nights are 15% shorter.','Jeden punkt zdrowia, a noce krótsze o 15%.'],m:{hp:1,time:0.85}},
+ iron:{t:2,n:['Every stake at once','Wszystkie stawki naraz'],d:['The Black stake with all eight penalties, plus one more guard.','Czarna stawka ze wszystkimi ośmioma karami i jeszcze jeden strażnik.'],m:{stake:8,guards:1}},
+ pauper:{t:2,n:['Empty pockets','Puste kieszenie'],d:['You cannot afford anything at the Fence: prices are fifty times higher. Only what you find is yours.','Na nic u Pasera cię nie stać: ceny są pięćdziesiąt razy wyższe. Masz tylko to, co znajdziesz.'],m:{price:50}},
+ dawn:{t:3,n:['Dawnbreaker','Łamacz Świtu'],d:['The Black stake, two more guards, two more hounds, health capped at 3, nights 20% shorter and guards 20% sharper.','Czarna stawka, dwóch strażników i dwa psy więcej, zdrowie najwyżej 3, noce krótsze o 20% i strażnicy czujniejsi o 20%.'],m:{stake:8,guards:2,dogs:2,hp:3,time:0.8,sus:1.2}}};
+const CHT=[null,{n:['Hard','Trudne'],c:'#f8b800',mk:25,xp:300},{n:['Very hard','Bardzo trudne'],c:'#f85838',mk:60,xp:700},{n:['Nightmare','Koszmar'],c:'#d858f8',mk:150,xp:1500}];
+let PENDCHAL=null;
+const chm=k=>(G&&G.chal&&CHAL[G.chal]&&CHAL[G.chal].m[k])||0;
+const chCap=v=>chm('hp')?Math.min(v,chm('hp')):v;
+const chalDone=t=>Object.keys(META.chal||{}).filter(k=>CHAL[k]&&CHAL[k].t===t).length;
+const chalOpen=t=>t===1?((META.stats||{}).wins|0)>=1||gRank()>=3:t===2?chalDone(1)>=3:chalDone(2)>=3;
+{const _sr=startRun;startRun=function(ci,o){if(PENDCHAL&&!(o&&(o.tut||o.daily))){o=Object.assign({},o,{chal:PENDCHAL,diff:'normal',noDogs:false});PENDCHAL=null}_sr(ci,o)};
+ const _hs=heistStart;heistStart=function(){_hs();G.rk=gRank();G.ghostRun=0;if(!G.tut){const m=mastOf(G.ci).l;G.stats.greed+=m;G.stats.luck+=m;if(m>=5)G.stats.maxHp+=1;if(m>=10)G.stats.maxHp+=1}
+  if(G.chal){const c=CHAL[G.chal].m;G.stake=c.stake|0;if(c.curse)for(let w=1;w<=12;w++)G.curses[w]=c.curse;if(c.stake>=8){G.curses[5]=G.curses[5]||'watch';G.curses[10]=G.curses[10]||'short'}}};
+ const _mt=metaTick;metaTick=function(){_mt();if(!G||!N||mode!=='play')return;
+  if(G.chal){if(N.time<3&&!N.chalB){N.chalB=1;banner(L2('Challenge','Wyzwanie')+': '+LL(CHAL[G.chal].n),CHT[CHAL[G.chal].t].c,3)}
+   if(chm('noKO')&&N.st.kos>0)gameOver(false,L2('You broke the vow: somebody got hurt.','Złamałeś ślub: komuś stała się krzywda.'));else if(chm('ghost')&&N.st.spotted>0)gameOver(false,L2('You were seen. A ghost is never seen.','Zobaczyli cię. Ducha nikt nie widzi.'))}}}
+// ---------- lifetime contracts of the guild
+const GCON=[
+ {id:'gold',n:['Gold stolen','Skradzione złoto'],v:S=>S.gold|0,t:[2000,10000,40000,120000,400000]},
+ {id:'nights',n:['Nights survived','Przeżyte noce'],v:S=>S.nights|0,t:[12,60,200,500,1200]},
+ {id:'wins',n:['Hearts of Dawn stolen','Skradzione Serca Świtu'],v:S=>S.wins|0,t:[1,5,15,40,100]},
+ {id:'ghosts',n:['Nights unseen','Noce bez wykrycia'],v:S=>S.ghosts|0,t:[5,25,80,200,500]},
+ {id:'picks',n:['Pockets picked','Okradzione kieszenie'],v:S=>S.picks|0,t:[20,100,300,800,2000]},
+ {id:'kos',n:['Guards put to sleep','Uśpieni strażnicy'],v:S=>S.kos|0,t:[20,100,300,800,2000]},
+ {id:'thieves',n:['Thieves who have won','Złodzieje ze zwycięstwem'],v:S=>Object.keys(S.winChars||{}).length,t:[1,2,3,4,6]},
+ {id:'endings',n:['Endings seen','Poznane zakończenia'],v:S=>Object.keys(S.endings||{}).length,t:[1,2,3,4,5]},
+ {id:'stake',n:['Highest stake won','Najwyższa wygrana stawka'],v:S=>S.stakeBest|0,t:[1,2,4,6,8]},
+ {id:'dist',n:['Districts robbed','Okradzione dzielnice'],v:S=>Object.keys(S.dist||{}).length,t:[2,4,6,8,9]},
+ {id:'chal',n:['Challenges beaten','Pokonane wyzwania'],v:()=>Object.keys(META.chal||{}).length,t:[1,3,6,9,12]},
+ {id:'endless',n:['Deepest endless night','Najdalsza noc bez końca'],v:S=>S.endlessBest|0,t:[14,17,20,25,30]},
+ {id:'daily',n:['Daily heists finished','Ukończone skoki dnia'],v:S=>S.dailies|0,t:[1,5,15,40,100]},
+ {id:'puz',n:['Riddles solved','Rozwiązane zagadki'],v:S=>S.puz|0,t:[3,15,50,120,300]},
+ {id:'bones',n:['Monsters outwitted','Przechytrzone potwory'],v:S=>S.bones|0,t:[5,30,100,250,600]},
+ {id:'mast',n:['Mastery levels','Poziomy mistrzostwa'],v:()=>CHARS.reduce((a,c,i)=>a+mastOf(i).l,0),t:[5,15,30,45,60]}];
+const CONMK=[3,6,10,16,25],CONXP=[40,80,150,250,400];
+function conClaim(){const S=META.stats=META.stats||{},C=META.con=META.con||{},out=[];for(const c of GCON){let t=C[c.id]|0;while(t<5&&c.v(S)>=c.t[t]){META.marks=(META.marks||0)+CONMK[t];META.gxp=(META.gxp|0)+CONXP[t];out.push(`${LL(c.n)} ${['I','II','III','IV','V'][t]}: +${CONMK[t]} ${L2('marks','znaków')}`);t++}C[c.id]=t}return out}
+// ---------- a night nobody saw you is worth more each time in a row
+function guildNight(){if(!G||G.tut||G.sum.gn)return;G.sum.gn=1;const S=META.stats=META.stats||{};S.nights=(S.nights|0)+1;if(N&&N.district){S.dist=S.dist||{};S.dist[N.district]=(S.dist[N.district]|0)+1}else{S.dist=S.dist||{};S.dist.gardens=(S.dist.gardens|0)+1}
+ if(G.sum.spotted===0){G.ghostRun=(G.ghostRun|0)+1;S.ghosts=(S.ghosts|0)+1;const k=Math.min(6,G.ghostRun),gold=Math.round((10+G.wave*5)*k*0.5);G.bank+=gold;META.marks=(META.marks||0)+1+(k>=3?1:0);G.sum.gst={k:G.ghostRun,gold,mk:1+(k>=3?1:0)}}else G.ghostRun=0;LS.set('hf-meta',META)}
+function guildNightRows(){const g=G.sum.gst;return g?[[L2(`Unseen ${g.k} night${g.k>1?'s':''} in a row`,`Bez wykrycia ${g.k}. noc z rzędu`),`+${g.gold}g · +${g.mk} ${L2('mark','znak')}${g.mk>1?L2('s','i'):''}`]]:[]}
+// ---------- what a run is worth to the guild
+function guildOver(win){if(!G||G.tut)return '';if(G.gDone)return G.gHtml||'';G.gDone=1;const S=META.stats=META.stats||{},r0=gRank(),m0=mastOf(G.ci).l,lines=[];
+ let xp=G.wave*12+Math.round((G.tot.gold||0)/25)+(win?150:0)+(G.stake|0)*25*(win?2:1)+(G.tot.ghosts|0)*8;
+ if(win){S.winChars=S.winChars||{};S.winChars[G.ci]=1;S.stakeBest=Math.max(S.stakeBest|0,G.stake|0)}if(G.daily)S.dailies=(S.dailies|0)+1;
+ if(win&&G.chal){const c=CHAL[G.chal],T=CHT[c.t];META.chal=META.chal||{};if(!META.chal[G.chal]){META.chal[G.chal]=Date.now();META.marks=(META.marks||0)+T.mk;xp+=T.xp;lines.push(`<b style="color:${T.c}">${L2('Challenge beaten','Wyzwanie pokonane')}: ${LL(c.n)}</b> · +${T.mk} ${L2('marks','znaków')}`);achv('chal1');if(c.t>=2)achv('chal2');if(c.t>=3)achv('chal3')}else xp+=Math.round(T.xp*0.25)}
+ xp=Math.round(xp*(1+0.06*hideLv('trophy')));const bonusMk=Math.round((G.gMarks|0)*0.1*hideLv('counting'));if(bonusMk){META.marks=(META.marks||0)+bonusMk;lines.push(`${LL(HIDE.counting.n)}: +${bonusMk} ${L2('marks','znaków')}`)}
+ META.gxp=(META.gxp|0)+xp;META.mast=META.mast||{};META.mast[G.ci]=(META.mast[G.ci]|0)+xp;lines.push(...conClaim());
+ const R1=rankOf(META.gxp),m1=mastOf(G.ci).l;
+ if(R1.r>r0){const mk=(R1.r-r0)*3;META.marks=(META.marks||0)+mk;lines.unshift(`<b class="gold">${L2('Guild rank up','Awans w gildii')}: ${rankName(R1.r)}</b> · +${mk} ${L2('marks','znaków')}`);const un=ITEMS.filter(i=>i.rk>r0&&i.rk<=R1.r).map(i=>tr(i.n)).concat(Object.keys(HIDE).filter(k=>HIDE[k].rk>r0&&HIDE[k].rk<=R1.r).map(k=>LL(HIDE[k].n)));if(un.length)lines.push(L2('Unlocked','Odblokowano')+': '+un.join(', '));if(R1.r>=10)achv('rank10');if(R1.r>=20)achv('rank20');if(R1.r>=40)achv('rank40')}
+ if(m1>m0){lines.push(`<b style="color:${G.ch.c}">${G.ch.n}: ${L2('mastery','mistrzostwo')} ${m1}</b>`);if(m1>=10)achv('master')}
+ LS.set('hf-meta',META);
+ return G.gHtml=`<div class="box" style="margin:8px 0"><h4>${L2('The Hollow Hand','Pusta Dłoń')} · ${rankName(R1.r)}</h4><p class="tg">+${xp} ${L2('experience','doświadczenia')} · ${R1.r>=RANKMAX?L2('highest rank','najwyższa ranga'):`${R1.xp}/${R1.need}`}</p>${gbar(R1.r>=RANKMAX?1:R1.xp/R1.need,'#f8d878')}${lines.map(l=>`<p class="tg">${l}</p>`).join('')}</div>`}
+const gbar=(f,c)=>`<div style="height:6px;background:#1c1830;border:1px solid #3c3458;margin:3px 0"><div style="height:100%;width:${Math.round(Math.max(0,Math.min(1,f))*100)}%;background:${c}"></div></div>`;
+ACH.push({id:'chal1',n:'Under a Vow',d:'Beat a challenge heist.'},{id:'chal2',n:'Harder Than It Looks',d:'Beat a very hard challenge.'},{id:'chal3',n:'Dawnbreaker',d:'Beat the nightmare challenge.'},{id:'rank10',n:'Trusted Hand',d:'Reach guild rank 10.'},{id:'rank20',n:'Voice in the Sumpways',d:'Reach guild rank 20.'},{id:'rank40',n:'No Face At All',d:'Reach the highest guild rank.'},{id:'master',n:'Master of One',d:'Reach mastery 10 with one thief.'},{id:'riddle',n:'Three Saints and a Sinner',d:'Solve a riddle of the old shrines.'},{id:'bones',n:'Rattled',d:'Knock a skeleton to pieces.'});
+// ---------- screens
+function showGuild(){const S=META.stats||{},C=META.con||{},R1=rankOf(META.gxp),nextIt=ITEMS.filter(i=>i.rk>R1.r).sort((a,b)=>a.rk-b.rk)[0],nextH=Object.keys(HIDE).filter(k=>HIDE[k].rk>R1.r).sort((a,b)=>HIDE[a].rk-HIDE[b].rk)[0];
+ const cons=GCON.map(c=>{const t=C[c.id]|0,v=c.v(S),goal=c.t[Math.min(4,t)];return `<div class="recipe"><b>${LL(c.n)} ${'★'.repeat(t)}${'☆'.repeat(5-t)}</b><p>${t>=5?L2('Complete','Ukończone'):`${Math.min(v,goal)} / ${goal} · +${CONMK[t]} ${L2('marks','znaków')}`}</p>${gbar(t>=5?1:v/goal,'#7ff5d2')}</div>`}).join('');
+ const mast=CHARS.map((c,i)=>{const m=mastOf(i);return `<div class="recipe"><b style="color:${c.c}">${charLocked(i)?'???':c.n} · ${m.l}/10</b><p>${m.l>=10?L2('Master','Mistrz'):`${m.xp}/${m.need}`}</p>${gbar(m.l>=10?1:m.xp/m.need,c.c)}</div>`}).join('');
+ show(`<div class="pn"><h2>${L2('The Hollow Hand','Pusta Dłoń')}</h2><p class="sub">${L2('Rank','Ranga')} ${R1.r}/${RANKMAX}: <b class="gold">${rankName(R1.r)}</b> · ${R1.r>=RANKMAX?'':`${R1.xp}/${R1.need} ${L2('to the next','do następnej')}`}${nextIt?` · ${L2('rank','ranga')} ${nextIt.rk}: ${tr(nextIt.n)}`:''}${nextH?` · ${L2('rank','ranga')} ${HIDE[nextH].rk}: ${LL(HIDE[nextH].n)}`:''}</p>${gbar(R1.r>=RANKMAX?1:R1.xp/R1.need,'#f8d878')}
+ <p class="tg">${L2('Every mastery level gives that thief +1 greed and +1 luck; levels 5 and 10 add a point of health. Every rank pays 3 marks and widens the stock of the Fence.','Każdy poziom mistrzostwa daje temu złodziejowi +1 chciwości i +1 szczęścia; poziomy 5 i 10 dodają punkt zdrowia. Każda ranga to 3 znaki i szerszy towar u Pasera.')}</p>
+ <h4>${L2('Mastery','Mistrzostwo')}</h4><div class="recipes">${mast}</div><h4>${L2('Guild contracts','Kontrakty gildii')}</h4><div class="recipes">${cons}</div>
+ <div class="row" style="margin-top:12px"><button class="btn" data-a="chals">${L2('Challenges','Wyzwania')} ${Object.keys(META.chal||{}).length}/12</button><button class="btn pri" data-a="more">${L2('Back','Wróć')}</button></div></div>`)}
+function showChals(){const D0=META.chal||{};
+ const sec=t=>{const T=CHT[t],open=chalOpen(t);return `<h4 style="color:${T.c}">${LL(T.n)} · +${T.mk} ${L2('marks','znaków')}, +${T.xp} ${L2('experience','doświadczenia')}${open?'':' · '+(t===1?L2('win a run or reach rank 3','wygraj run albo zdobądź rangę 3'):t===2?L2('beat three hard challenges','pokonaj trzy trudne wyzwania'):L2('beat three very hard challenges','pokonaj trzy bardzo trudne wyzwania'))}</h4><div class="recipes">${Object.keys(CHAL).filter(k=>CHAL[k].t===t).map(k=>`<div class="recipe"><b>${D0[k]?'✔ ':''}${LL(CHAL[k].n)}</b><p>${LL(CHAL[k].d)}</p><button class="btn sm ${D0[k]?'':'pri'}" data-a="chalpick" data-v2="${k}" ${open?'':'disabled'}>${open?L2('Take the vow','Złóż ślub'):L2('Locked','Zablokowane')}</button></div>`).join('')}</div>`};
+ show(`<div class="pn"><h2>${L2('Challenge heists','Wyzwania')}</h2><p class="sub">${L2('The whole campaign under one vow, on normal difficulty. The reward is paid the first time you win.','Cała kampania pod jednym ślubem, na normalnym poziomie. Nagroda wypłacana jest przy pierwszym zwycięstwie.')}</p>${sec(1)}${sec(2)}${sec(3)}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="chars">${L2('Back','Wróć')}</button></div></div>`)}
+function chalBar(){const R1=rankOf(META.gxp);return `<p class="tg" style="text-align:center">${L2('Guild rank','Ranga gildii')} ${R1.r}: <b class="gold">${rankName(R1.r)}</b>${PENDCHAL?` · <b style="color:${CHT[CHAL[PENDCHAL].t].c}">${L2('Challenge','Wyzwanie')}: ${LL(CHAL[PENDCHAL].n)}</b> <button class="btn sm" data-a="chaloff">${L2('Drop it','Zrezygnuj')}</button>`:''}</p>`}
+function guildAct(a,b){if(a==='guild'){showGuild();return true}if(a==='chals'){showChals();return true}if(a==='chalpick'){PENDCHAL=b.dataset.v2;showChars();return true}if(a==='chaloff'){PENDCHAL=null;showChars();return true}return false}
+Object.assign(PLS,{'Under a Vow':'Pod ślubem','Beat a challenge heist.':'Pokonaj wyzwanie.','Harder Than It Looks':'Trudniejsze, niż wygląda','Beat a very hard challenge.':'Pokonaj bardzo trudne wyzwanie.','Dawnbreaker':'Łamacz Świtu','Beat the nightmare challenge.':'Pokonaj koszmarne wyzwanie.','Trusted Hand':'Zaufana dłoń','Reach guild rank 10.':'Zdobądź 10. rangę w gildii.','Voice in the Sumpways':'Głos w kanałach','Reach guild rank 20.':'Zdobądź 20. rangę w gildii.','No Face At All':'Zupełnie bez twarzy','Reach the highest guild rank.':'Zdobądź najwyższą rangę w gildii.','Master of One':'Mistrz jednego fachu','Reach mastery 10 with one thief.':'Zdobądź 10. poziom mistrzostwa jednym złodziejem.','Three Saints and a Sinner':'Trzech świętych i grzesznik','Solve a riddle of the old shrines.':'Rozwiąż zagadkę starej kapliczki.','Rattled':'Rozgrzechotany','Knock a skeleton to pieces.':'Rozbij szkielet na kawałki.'});
 
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= City streets: districts inside the walls are built from blocks of houses, lanes, alleys and a square
@@ -4140,6 +4249,84 @@ function paintCrate(o){SEED=o.x*11+o.y*5;const ow=o.w>>1,oh=o.h>>1,Hh=9,c=mkC(ow
  const oc=outline(c);return{c:oc,dx:o.x-2,dy:o.y-Hh*2-2}}
 
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= Old Ashvale: skeletons that fear the light, will-o'-wisps that give you away, gargoyles that see only movement, and the riddles of the saints' shrines
+const BONE='#e8e0c8',BONED='#a89c80';
+const skelSpr=(f,flip)=>fxSpr('sk'+f+(flip?'f':''),12,20,P0=>{const P=(c,x,y,w=1,h=1)=>P0(c,flip?12-x-w:x,y,w,h);
+ if(f===2){P('#000000',1,13,10,7);P(BONE,2,16,8,3);P(BONED,2,18,8,1);P(BONE,3,14,5,3);P('#000000',4,15,1,1);P('#000000',6,15,1,1);P(BONE,8,15,3,1);P(BONED,1,17,2,1);return}
+ P('#000000',3,0,7,7);P(BONE,4,1,5,5);P(BONED,4,5,5,1);P('#000000',5,3,1,1);P('#000000',7,3,1,1);P('#58f898',5,3,1,1);P('#58f898',7,3,1,1);P('#000000',6,5,1,1);
+ P('#000000',3,7,7,7);P(BONE,6,7,1,6);P(BONE,4,8,5,1);P(BONE,4,10,5,1);P(BONE,5,12,3,1);P(BONE,2,8+(f?1:0),1,5);P(BONE,10,8+(f?0:1),1,5);
+ P('#000000',4,13,2,7);P('#000000',7,13,2,7);P(BONE,4+(f?1:0),14,1,5);P(BONE,7+(f?0:1),14,1,5);P(BONE,3+(f?1:0),19,2,1);P(BONE,7+(f?0:1),19,2,1)});
+const gargSpr=fxSpr.bind(null,'garg',16,24,P=>{const S=T4('#7c7c8a');P('#000000',2,17,12,7);P(S[1],3,18,10,5);P(S[3],3,18,10,1);P(S[0],3,22,10,1);
+ P('#000000',3,5,10,13);P(S[1],4,6,8,11);P(S[2],4,6,3,11);P(S[0],10,7,2,10);P('#000000',4,1,8,6);P(S[2],5,2,6,4);P(S[3],5,2,2,1);P('#000000',4,0,2,2);P('#000000',10,0,2,2);P(S[2],4,0,1,2);P(S[2],11,0,1,2);
+ P('#000000',0,6,4,8);P(S[1],1,7,2,6);P('#000000',12,6,4,8);P(S[1],13,7,2,6);P(S[0],1,12,2,1);P(S[0],13,12,2,1);P(S[0],6,13,4,1);P(S[3],5,15,2,2);P(S[3],9,15,2,2)});
+const SYMC=['#f8d878','#a4c8f8','#58f8d8','#f878c8'];
+const symSpr=i=>fxSpr('sym'+i,9,9,P=>{const c=SYMC[i];if(i===0){P(c,3,3,3,3);P(c,4,0,1,2);P(c,4,7,1,2);P(c,0,4,2,1);P(c,7,4,2,1);P(c,1,1,1,1);P(c,7,1,1,1);P(c,1,7,1,1);P(c,7,7,1,1)}
+ else if(i===1){P(c,3,1,3,1);P(c,2,2,2,1);P(c,1,3,2,3);P(c,2,6,2,1);P(c,3,7,3,1);P(c,6,6,1,1);P(c,6,2,1,1)}
+ else if(i===2){P(c,4,0,1,9);P(c,0,4,9,1);P(c,3,3,3,3);P(c,2,2,1,1);P(c,6,2,1,1);P(c,2,6,1,1);P(c,6,6,1,1)}
+ else{P(c,2,2,5,1);P(c,1,3,7,3);P(c,2,6,5,1);P('#000000',3,3,3,3);P(c,4,4,1,1)}});
+function fantasyNight(){N.mons=[];N.puz=null;if(G.tut)return;const d=N.district,w=G.wave,far=()=>{for(let i=0;i<30;i++){const p=randomFreePoint(null);if(D(p.x,p.y,N.hide.x+55,N.hide.y+55)>280&&!N.mons.some(m=>D(m.x,m.y,p.x,p.y)<110))return p}return null};
+ const add=(k,n,o)=>{for(let i=0;i<n;i++){const p=far();if(p)N.mons.push(Object.assign({k,type:k,x:p.x,y:p.y,hx:p.x,hy:p.y,st:k==='skel'?'pile':'roam',t:R()*9,T:0,dir:1,r:9,hitCd:0,stun:0,ph:R()*9},o||{}))}};
+ if(d==='graves'){add('skel',5+(w>6?2:0));add('wisp',2)}else if(d==='wood'){add('wisp',3+(w>6?1:0));if(w>=6)add('skel',2)}else if(d==='hill'){add('garg',3);add('skel',2)}else if(d==='univ')add('garg',2);else if(d==='gilded')add('garg',1);else if(w>=9&&d)add('garg',1);
+ if(N.mons.length&&!(META.seenMon)){META.seenMon=1;LS.set('hf-meta',META)}
+ // a shrine riddle on most nights
+ if(w>=2&&w<12&&R()<0.75){let sh=null;for(let i=0;i<40&&!sh;i++){const p=randomFreePoint(null);if(D(p.x,p.y,N.hide.x+55,N.hide.y+55)>320&&!ptBlocked(p.x,p.y,26)&&!N.chests.some(c=>D(c.x,c.y,p.x,p.y)<90))sh=p}
+  if(sh){if(R()<0.5){const pl=[];for(let i=0;i<4;i++)for(let k=0;k<50;k++){const p=randomFreePoint(sh,330);if(D(p.x,p.y,sh.x,sh.y)>90&&!pl.some(q=>D(q.x,q.y,p.x,p.y)<90)&&!ptBlocked(p.x,p.y,12)){pl.push({x:p.x,y:p.y,sym:i,on:0});break}}
+    if(pl.length===4){const ord=[0,1,2,3].sort(()=>R()-.5).slice(0,w>=6?4:3);N.puz={k:'plates',x:sh.x,y:sh.y,pl,ord,step:0,on:null,solved:0,T:0}}}
+   else{const n=5,tg=[];for(let i=0;i<n;i++)tg.push(R()<0.5?1:0);if(!tg.includes(1))tg[2]=1;const cur=tg.slice(),flip=i=>{for(const j of[i-1,i,i+1])if(j>=0&&j<n)cur[j]^=1};let k=0;do{for(let i=0,m=ri(2,4);i<m;i++)flip(ri(0,n-1))}while(cur.every((v,i)=>v===tg[i])&&k++<9);
+    N.puz={k:'candles',x:sh.x,y:sh.y,tg,cur,solved:0,T:0,cx:i=>sh.x+(i-2)*26,cy:sh.y+34}}}}}
+function monFree(x,y){return !ptBlocked(x,y,7)&&x>BW+8&&y>BW+8&&x<W-BW-8&&y<H-BW-8}
+function fantasyUpdate(dt){if(!N||!N.mons||mode!=='play')return;const hidden=P.inHide||P.layer;
+ for(const m of N.mons){m.t+=dt;const d=D(m.x,m.y,P.x,P.y);
+  if(m.k==='skel'){
+   if(m.st==='pile'){if(!hidden&&(d<58||(d<135&&P.moving&&!P.sneak))){m.st='rise';m.T=0.8;txt(m.x,m.y-20,L2('…clack','…klek'),BONE);tip('skel',L2('Skeletons hear running feet. They fear the light, so a lit street stops them; a blow scatters them for a while.','Szkielety słyszą bieg. Boją się światła, więc zatrzyma je oświetlona ulica; cios rozsypuje je na chwilę.'))}}
+   else if(m.st==='rise'){m.T-=dt;if(m.T<=0)m.st='walk'}
+   else if(m.st==='broken'){m.T-=dt;if(m.T<=0){m.st='rise';m.T=0.8}}
+   else{const lost=hidden||d>340;m.lose=lost||P.inBush?(m.lose||0)+dt:0;if(m.lose>3){m.st='pile';m.lose=0;continue}
+    const a=Math.atan2(P.y-m.y,P.x-m.x),sp=44+G.wave*1.5,nx=m.x+Math.cos(a)*sp*dt,ny=m.y+Math.sin(a)*sp*dt;m.dir=Math.cos(a)<0?-1:1;m.mv=0;
+    if(lightAt(nx,ny,false)<0.62||lightAt(m.x,m.y,false)>=0.62){if(monFree(nx,m.y)){m.x=nx;m.mv=1}if(monFree(m.x,ny)){m.y=ny;m.mv=1}}
+    m.nT=(m.nT||0)-dt;if(m.nT<=0&&m.mv){m.nT=1.7;makeNoise(m.x,m.y,95,'step')}
+    if(d<m.r+P.r+3&&!(P.inv>0)&&!hidden){hurt(m);m.st='broken';m.T=5;parts(m.x,m.y-10,8,BONE,90,0.5)}}}
+  else if(m.k==='wisp'){
+   if(m.st==='gone'){m.T-=dt;if(m.T<=0){m.st='roam';m.x=m.hx;m.y=m.hy}continue}
+   m.cd=(m.cd||0)-dt;if(m.st==='roam'){if(!m.tg||D(m.x,m.y,m.tg.x,m.tg.y)<12)m.tg=randomFreePoint({x:m.hx,y:m.hy},260);const a=Math.atan2(m.tg.y-m.y,m.tg.x-m.x);m.x+=Math.cos(a)*18*dt;m.y+=Math.sin(a)*18*dt;if(m.cd<=0&&d<190&&!hidden&&!P.inBush){m.st='chase';tip('wisp',L2('A will-o\'-wisp follows the living and lights them up for every guard. Lose it in a bush, or swat it.','Błędny ognik podąża za żywymi i oświetla ich każdemu strażnikowi. Zgub go w krzakach albo trzepnij.'))}}
+   else{m.lose=(hidden||P.inBush)?(m.lose||0)+dt:0;if(m.lose>1.5||d>300){m.st='roam';m.cd=7;m.lose=0;m.tg=null}else if(d>26){const a=Math.atan2(P.y-m.y,P.x-m.x);m.x+=Math.cos(a)*40*dt;m.y+=Math.sin(a)*40*dt}}}
+  else{ // gargoyle: asleep, stirring, awake
+   const c=(m.t+m.ph)%9.5,st=c<5.5?0:c<6.7?1:2;if(st===1&&m.st0!==1&&d<260)txt(m.x,m.y-52,'…','#f8b800');m.st0=st;
+   if(st===2&&m.cool!==Math.floor((m.t+m.ph)/9.5)&&d<150&&!hidden&&!P.inBush&&P.moving&&los(m.x,m.y-10,P.x,P.y,true)){m.cool=Math.floor((m.t+m.ph)/9.5);m.scr=1.2;makeNoise(m.x,m.y,430,'shout');txt(m.x,m.y-56,L2('SKREEE!','SKRZEEE!'),'#f83800',true);N.shake=6;SFX.sting&&SFX.sting();tip('garg',L2('Gargoyles see only what moves. When their eyes burn, stand still.','Gargulce widzą tylko to, co się rusza. Gdy płoną im oczy, stój w miejscu.'))}
+   if(m.scr>0)m.scr-=dt;if(d<170&&st===1)tip('garg',L2('Gargoyles see only what moves. When their eyes burn, stand still.','Gargulce widzą tylko to, co się rusza. Gdy płoną im oczy, stój w miejscu.'))}}
+ // riddles
+ const z=N.puz;if(!z||z.solved)return;z.T+=dt;if(D(P.x,P.y,z.x,z.y)<150)tip('puz_'+z.k,z.k==='plates'?L2('A shrine riddle: step on the rune stones in the order carved on the tablet. A wrong stone rings the bell.','Zagadka kapliczki: stań na kamieniach runicznych w kolejności wyrytej na tablicy. Zły kamień uderza w dzwon.'):L2('A shrine riddle: strike a candle to flip it and its neighbours. Match the pattern on the tablet.','Zagadka kapliczki: uderz świecę, by przełączyć ją i sąsiednie. Ułóż wzór z tablicy.'));
+ if(z.k==='plates'){let on=null;for(const p of z.pl)if(D(P.x,P.y,p.x,p.y)<17)on=p;if(on&&on!==z.on){if(on.sym===z.ord[z.step]){on.on=1;z.step++;SFX.mult&&SFX.mult(z.step*3);parts(on.x,on.y-4,8,SYMC[on.sym],70,0.5);txt(on.x,on.y-20,z.step+'/'+z.ord.length,SYMC[on.sym]);if(z.step>=z.ord.length)puzSolved()}
+   else if(!on.on){z.step=0;for(const p of z.pl)p.on=0;makeNoise(z.x,z.y,250,'distract');txt(on.x,on.y-20,L2('Wrong stone!','Zły kamień!'),'#f83800');SFX.sting&&SFX.sting();N.shake=4}}z.on=on}}
+function puzSolved(){const z=N.puz;z.solved=1;const S=META.stats=META.stats||{};S.puz=(S.puz|0)+1;LS.set('hf-meta',META);achv('riddle');SFX.fanfare&&SFX.fanfare();banner(L2('The shrine opens','Kapliczka się otwiera'),'#7ff5d2',2.5);
+ N.loot.push({k:'purse',v:(36+G.wave*13)*(z.k==='plates'&&z.ord.length>3?1.3:1),x:z.x,y:z.y+16,vx:rnd(-60,60),vy:60,t:0,r:5,ph:0});spawnGemAt(z.x-18,z.y+22);spawnGemAt(z.x+18,z.y+22);G.crates.push(rollItem(1));addMult(0.5,z.x,z.y);parts(z.x,z.y-20,24,'#7ff5d2',120,0.9)}
+function fantasyHit(){if(!N||!N.mons)return false;
+ for(const m of N.mons){const d=D(m.x,m.y,P.x,P.y);if(m.k==='skel'&&(m.st==='walk'||m.st==='rise')&&d<34){m.st='broken';m.T=9;parts(m.x,m.y-10,14,BONE,120,0.6);txt(m.x,m.y-24,L2('Clatter!','Grzechot!'),BONE);makeNoise(m.x,m.y,120,'step');monCount();achv('bones');return true}
+  if(m.k==='wisp'&&m.st!=='gone'&&d<34){m.st='gone';m.T=10;parts(m.x,m.y-16,14,'#58f8d8',90,0.6);monCount();return true}}
+ const z=N.puz;if(z&&!z.solved&&z.k==='candles')for(let i=0;i<5;i++)if(D(P.x,P.y,z.cx(i),z.cy)<22){for(const j of[i-1,i,i+1])if(j>=0&&j<5)z.cur[j]^=1;SFX.card&&SFX.card();parts(z.cx(i),z.cy-12,5,'#f8d878',50,0.3);if(z.cur.every((v,k)=>v===z.tg[k]))puzSolved();return true}
+ return false}
+function monCount(){const S=META.stats=META.stats||{};S.bones=(S.bones|0)+1}
+function fantasySorted(L){if(!N||!N.mons)return;const t=N.time;
+ for(const m of N.mons){if(!inV(m.x,m.y))continue;
+  if(m.k==='skel')L.push({y:m.y+2,f:()=>{const pile=m.st==='pile'||m.st==='broken',rise=m.st==='rise';if(!pile)shadowAt(m.x,m.y+2,18);const im=skelSpr(pile?2:(Math.floor(t*5+m.ph)&1),m.dir<0);
+    if(rise){const k=1-m.T/0.8,h=Math.round(im.height*k);s.drawImage(im,0,0,im.width,h,BX(m.x-12),BY(m.y-h*2+2+Math.round(Math.sin(t*40)*1)),im.width,h)}else DI(im,m.x-12,m.y-38+(pile?0:Math.round(Math.sin(t*10+m.ph))*2))}});
+  else if(m.k==='wisp'){if(m.st!=='gone')L.push({y:m.y+40,f:()=>{const b=Math.round(Math.sin(t*3+m.ph)*4),c=m.st==='chase'?'#f8f878':'#58f8d8';FR('rgba(0,0,0,.3)',m.x-6,m.y+2,12,4);FR('#000000',m.x-6,m.y-26+b,12,12);FR(c,m.x-4,m.y-24+b,8,8);FR('#fcfcfc',m.x-2,m.y-22+b,4,4);for(let i=1;i<4;i++){s.globalAlpha=0.6-i*0.15;FR(c,m.x-2+Math.round(Math.sin(t*5+i)*3),m.y-14+b+i*5,4,4)}s.globalAlpha=1}})}
+  else L.push({y:m.y+4,f:()=>{const c=(m.t+m.ph)%9.5,st=c<5.5?0:c<6.7?1:2;shadowAt(m.x,m.y+2,26);DI(gargSpr(),m.x-16+(m.scr>0?Math.round(Math.sin(t*60))*2:0),m.y-44);if(st){const col=st===2?'#f83800':(Math.floor(t*10)&1?'#f8b800':'#503000');FR(col,m.x-6,m.y-38,2,2);FR(col,m.x+2,m.y-38,2,2)}}})}
+ const z=N.puz;if(z&&inV(z.x,z.y)){L.push({y:z.y+6,f:()=>{shadowAt(z.x,z.y+4,34);const St=T4('#8c8c98');FR('#000000',z.x-16,z.y-34,32,40);FR(St[1],z.x-14,z.y-32,28,36);FR(St[3],z.x-14,z.y-32,28,2);FR(St[2],z.x-14,z.y-32,4,36);FR(St[0],z.x+10,z.y-30,4,34);FR('#000000',z.x-18,z.y,36,8);FR(St[2],z.x-16,z.y+2,32,4);FR(z.solved?'#58f898':'#f8d878',z.x-4,z.y-26,8,8);FR('#fcfcfc',z.x-2,z.y-24,2,2);FR(z.solved?'#58f898':'#f8d878',z.x-2,z.y-16,4,12)}});
+  if(z.k==='plates'){for(const p of z.pl)if(inV(p.x,p.y))L.push({y:p.y-30,f:()=>{const c=SYMC[p.sym];FR('#000000',p.x-16,p.y-10,32,20);FR(p.on?'#3c4c44':'#3c3c48',p.x-14,p.y-8,28,16);FR(p.on?c:'#5c5c68',p.x-14,p.y-8,28,2);s.globalAlpha=p.on?1:0.75+0.25*Math.sin(t*3+p.sym);DI(symSpr(p.sym),p.x-9,p.y-9);s.globalAlpha=1}})}
+  else for(let i=0;i<5;i++)L.push({y:z.cy+2,f:()=>{const X=z.cx(i),on=z.cur[i];FR('#000000',X-6,z.cy-18,12,22);FR('#e8e0c8',X-4,z.cy-14,8,16);FR('#a89c80',X+2,z.cy-14,2,16);FR('#5c5c68',X-6,z.cy,12,4);if(on){const f=Math.floor(t*9+i)&1;FR('#f8b800',X-2,z.cy-22-f*2,4,8+f*2);FR('#fcf0b8',X-2,z.cy-18,2,4)}else FR('#2c2c38',X,z.cy-16,2,2)}})}}
+// tablets, rings and labels above everything
+function fantasyOver(){if(!N||!N.mons)return;const t=N.time;
+ for(const m of N.mons){if(m.k!=='garg'||!inV(m.x,m.y))continue;const c=(m.t+m.ph)%9.5,st=c<5.5?0:c<6.7?1:2;if(!st)continue;const col=cbHex(st===2?'#f83800':'#f8b800');s.globalAlpha=st===2?0.8:0.45;for(let a=0;a<48;a++){const an=a/48*TAU+t*0.3;FR(col,Math.round((m.x+Math.cos(an)*150)/2)*2,Math.round((m.y+Math.sin(an)*150)/2)*2,a%2?4:2,2)}s.globalAlpha=1}
+ const z=N.puz;if(!z||!inV(z.x,z.y))return;const near=D(P.x,P.y,z.x,z.y)<420;if(!near&&!z.solved)return;
+ const n=z.k==='plates'?z.ord.length:5,w=n*22+8,x0=Math.round((z.x-w/2)/2)*2,y0=z.y-70+Math.round(Math.sin(t*2)*1)*2;FR('#000000',x0-2,y0-2,w+4,28);FR('#1c1830',x0,y0,w,24);FR(z.solved?'#58f898':'#f8d878',x0,y0,w,2);
+ for(let i=0;i<n;i++){const X=x0+6+i*22;if(z.k==='plates'){s.globalAlpha=i<z.step||z.solved?0.35:1;DI(symSpr(z.ord[i]),X,y0+4);s.globalAlpha=1;if(i===z.step&&!z.solved)FR('#fcfcfc',X+2,y0+22,14,2)}else{const on=z.tg[i];FR(on?'#f8b800':'#3c3c48',X+4,y0+6,10,12);if(on)FR('#fcf0b8',X+6,y0+8,4,4);if(z.cur[i]===on)FR('#58f898',X+4,y0+20,10,2)}}
+ if(!z.solved)T2(L2('riddle','zagadka'),z.x,y0-12,'#7ff5d2')}
+function fantasyGlows(glow){if(!N||!N.mons)return;const t=N.time;for(const m of N.mons){if(m.k==='wisp'&&m.st!=='gone')glow(m.x,m.y-20,40,m.st==='chase'?'255,250,140':'90,250,220',0.55+0.15*Math.sin(t*6+m.ph));else if(m.k==='skel'&&m.st==='walk')glow(m.x,m.y-34,10,'90,250,160',0.5)}
+ const z=N.puz;if(z&&z.k==='candles'&&!z.solved)for(let i=0;i<5;i++)if(z.cur[i])glow(z.cx(i),z.cy-18,18,'255,200,110',0.5)}
+{const _hn=heistNight;heistNight=function(){_hn();fantasyNight()};const _hu=heistUpdate;heistUpdate=function(dt){_hu(dt);fantasyUpdate(dt)};const _ws=worldSorted;worldSorted=function(L){_ws(L);fantasySorted(L)};const _so=streetOver;streetOver=function(){_so();fantasyOver()}}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= Humor: the story of Ashvale told with a straight face and light fingers (English and Polish)
 {const EN={LORE:{chapters:{
  1:{p:["Thirty winters ago the sun over <b>Ashvale</b> went grey, like porridge left out overnight. The harvests failed, the rivers froze, and the <b>Order of Dawn</b> rode into <b>Varrowgate</b> promising light, order and reasonable prices. They delivered one of the three.",
@@ -4287,12 +4474,12 @@ function endNight(){
  heistEnd();mode='between';saveBest(false);musPlay('shop');showSummary();
 }
 function gameOver(win,why){
- if(mode==='over')return;if(win&&!G.tut&&!SKIPLORE&&!G.ending&&!G.daily){TR=null;playEnding(()=>gameOver(true));return}mode='over';TR=null;if(G.tut){showTutDone();return}saveBest(win);const b=loadBest();dropSave();const HO=heistOver(win);if(!G.ending&&win)G.ending=endingKey();recRun(win);if(G.ending&&win)achv('ending');if(win)achv('heart');let dailyHtml='';if(G.daily){achv('daily');const sc=Math.round(G.bank+(G.tot.gold||0)*0.5)+(win?500:0);const L=dailyRecord(sc,G.ci,G.wave);dailyHtml=`<div class="box" style="margin:10px 0"><h4>Daily heist · ${G.daily}</h4><p class="tg">Your score: ${sc}</p><table>${L.map((e,i)=>`<tr><td>${i+1}. ${CHARS[e.ci].n}</td><td>${e.score} · night ${e.wave}</td></tr>`).join('')}</table></div>`}
+ if(mode==='over')return;if(win&&!G.tut&&!SKIPLORE&&!G.ending&&!G.daily){TR=null;playEnding(()=>gameOver(true));return}mode='over';TR=null;if(G.tut){showTutDone();return}saveBest(win);const b=loadBest();dropSave();const HO=heistOver(win);G.gMarks=HO.marks;if(!G.ending&&win)G.ending=endingKey();recRun(win);if(G.ending&&win)achv('ending');if(win)achv('heart');let dailyHtml='';if(G.daily){achv('daily');const sc=Math.round(G.bank+(G.tot.gold||0)*0.5)+(win?500:0);const L=dailyRecord(sc,G.ci,G.wave);dailyHtml=`<div class="box" style="margin:10px 0"><h4>Daily heist · ${G.daily}</h4><p class="tg">Your score: ${sc}</p><table>${L.map((e,i)=>`<tr><td>${i+1}. ${CHARS[e.ci].n}</td><td>${e.score} · night ${e.wave}</td></tr>`).join('')}</table></div>`}
  if(win){G.bank+=G.carried*G.mult;G.carried=0}
  musPlay(win?'win':'over');
  const rank=win?(G.tot.spotted<=3?'Legend of Shadows':G.tot.spotted<=12?'Master Thief':'Loud but effective'):'';
- show(`<div class="pn nar"><p class="kick">${win?'Victory':'Run over'}</p><h2>${win?'The Heart of Dawn is yours':'Caught'}</h2>${sceneHtml(win?'win':'lose')}<div class="hd" style="margin:6px 0 12px">${IMG(sprURL(heroSprites(G.ci,G.ch.c)[win?'d':'u'][0],3),72,102)}<p class="sub" style="margin:0">${win?`Rank: <b class="gold">${rank}</b>. `+'<br><br><i>'+LORE.win+' '+epilogue()+'</i>':why+` You reached night ${G.wave}.<br><br><i>${LORE.lose}</i>`}</p></div>
- ${dailyHtml}${win&&G.ending?`<p class="best">${L2('Ending','Zakończenie')}: ${LL(ENDINGS[G.ending].n)}</p>`:''}${G.endless?`<p class="best">${L2('Endless nights: you reached night','Noce bez końca: dotarłeś do nocy')} ${G.wave}</p>`:''}<p class="best">${L2('Hollow Hand marks earned','Zdobyte znaki Pustej Dłoni')}: +${HO.marks}${HO.stake?' · '+L2('New stake unlocked','Odblokowana nowa stawka')+': '+HO.stake:''}</p><table><tr><td>Thief</td><td>${G.ch.n} · ${G.ch.t}</td></tr><tr><td>Total gold stolen</td><td>${Math.round(G.tot.gold)}g</td></tr><tr><td>Best single stash</td><td>${G.tot.best||0}g</td></tr><tr><td>Pickpockets</td><td>${G.tot.picks}</td></tr><tr><td>Guards knocked out</td><td>${G.tot.kos}</td></tr><tr><td>Times spotted</td><td>${G.tot.spotted}</td></tr><tr><td>Ghost nights</td><td>${G.tot.ghosts}</td></tr><tr><td>Record: furthest night</td><td>${b.wave||G.wave}</td></tr></table>
+ show(`<div class="pn"><p class="kick">${win?'Victory':'Run over'}</p><h2>${win?'The Heart of Dawn is yours':'Caught'}</h2><div class="twocol"><div>${sceneHtml(win?'win':'lose')}<div class="hd" style="margin:6px 0 12px">${IMG(sprURL(heroSprites(G.ci,G.ch.c)[win?'d':'u'][0],3),72,102)}<p class="sub" style="margin:0">${win?`Rank: <b class="gold">${rank}</b>. `+'<br><br><i>'+LORE.win+' '+epilogue()+'</i>':why+` You reached night ${G.wave}.<br><br><i>${LORE.lose}</i>`}</p></div></div><div>
+ ${dailyHtml}${guildOver(win)}${win&&G.ending?`<p class="best">${L2('Ending','Zakończenie')}: ${LL(ENDINGS[G.ending].n)}</p>`:''}${G.endless?`<p class="best">${L2('Endless nights: you reached night','Noce bez końca: dotarłeś do nocy')} ${G.wave}</p>`:''}<p class="best">${L2('Hollow Hand marks earned','Zdobyte znaki Pustej Dłoni')}: +${HO.marks}${HO.stake?' · '+L2('New stake unlocked','Odblokowana nowa stawka')+': '+HO.stake:''}</p><table><tr><td>Thief</td><td>${G.ch.n} · ${G.ch.t}</td></tr><tr><td>Total gold stolen</td><td>${Math.round(G.tot.gold)}g</td></tr><tr><td>Best single stash</td><td>${G.tot.best||0}g</td></tr><tr><td>Pickpockets</td><td>${G.tot.picks}</td></tr><tr><td>Guards knocked out</td><td>${G.tot.kos}</td></tr><tr><td>Times spotted</td><td>${G.tot.spotted}</td></tr><tr><td>Ghost nights</td><td>${G.tot.ghosts}</td></tr><tr><td>Record: furthest night</td><td>${b.wave||G.wave}</td></tr></table></div></div>
  <div class="row">${win&&!G.daily&&!G.endless?`<button class="btn gold" data-a="endless">${L2('Endless nights','Noce bez końca')}</button>`:''}<button class="btn pri" data-a="again">Play again</button><button class="btn" data-a="hide">${L2('Spend marks in the hideout','Wydaj znaki w kryjówce')}</button><button class="btn" data-a="menu">Main menu</button></div></div>`);
 }
 function nextStep(){G.flags=G.flags||{};if(G.wave===4&&!G.flags.fae){showChoice('fae');return}if(G.wave===8&&!G.flags.knives){showChoice('knives');return}
@@ -4307,7 +4494,7 @@ function showTitle(){
 }
 function showHow(){show(`<div class="pn"><h2>How to play</h2><p class="sub">Under the Lantern Law the guards hunt and you never fight fair: you slip past, pick pockets and steal. Between nights you build up your thief at the Back-Alley Fence.</p>${howHtml(false)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="chars">Choose a thief</button><button class="btn" data-a="menu">Back</button></div><p class="legal">Heist Fever © 2026 slipciok85. All rights reserved. This game is licensed for private, non-commercial play only. You may not copy, modify, redistribute, sell or reuse it or any part of it (code, art, music, story, characters) without written permission.</p></div>`)}
 function showChars(){
- show(`<div class="pn"><h2>Choose your thief</h2><p class="sub">Each one breaks a different rule.</p><div class="row diffrow"><span class="tg">Difficulty</span>${Object.keys(DIFF).map(k=>`<button class="btn sm ${PREF.diff===k?'pri':''}" data-a="diff" data-v="${k}">${DIFF[k].n}</button>`).join('')}<button class="btn sm ${PREF.noDogs?'pri':''}" data-a="nodogs">${PREF.noDogs?'No hounds: on':'No hounds: off'}</button></div>${stakeRow()}<div class="grid">${CHARS.map((c,i)=>charLocked(i)?`<div class="card locked"><div class="hd">${IMG(sprURL(silC(heroSprites(i,c.c).d[0],'#202028'),3),72,102,'av')}<div><div class="ti">???</div><div class="tg">Locked</div></div></div><p class="grow">${'Unlock: '+(ACH.find(a=>a.id===c.lock)||{}).d}</p></div>`:`<div class="card pickable" data-a="pick" data-v="${i}" tabindex="0" role="button"><div class="hd">${IMG(sprURL(heroSprites(i,c.c).d[0],3),72,102,'av')}<div><div class="ti" style="color:${c.c}">${c.n}</div><div class="tg">${c.t}</div></div></div><p class="grow">${c.d}</p>${modsHtml(c.m)}<div class="tg">Starts with: ${c.start.length?c.start.map(s2=>GD[s2].n).join(', '):'no gadgets'}</div></div>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn" data-a="daily">${L2('Daily heist','Skok dnia')}</button><button class="btn" data-a="menu">Back</button></div></div>`);
+ show(`<div class="pn"><h2>Choose your thief</h2><p class="sub">Each one breaks a different rule.</p><div class="row diffrow"><span class="tg">Difficulty</span>${Object.keys(DIFF).map(k=>`<button class="btn sm ${PREF.diff===k?'pri':''}" data-a="diff" data-v="${k}">${DIFF[k].n}</button>`).join('')}<button class="btn sm ${PREF.noDogs?'pri':''}" data-a="nodogs">${PREF.noDogs?'No hounds: on':'No hounds: off'}</button></div>${stakeRow()}${chalBar()}<div class="grid">${CHARS.map((c,i)=>charLocked(i)?`<div class="card locked"><div class="hd">${IMG(sprURL(silC(heroSprites(i,c.c).d[0],'#202028'),3),72,102,'av')}<div><div class="ti">???</div><div class="tg">Locked</div></div></div><p class="grow">${'Unlock: '+(ACH.find(a=>a.id===c.lock)||{}).d}</p></div>`:`<div class="card pickable" data-a="pick" data-v="${i}" tabindex="0" role="button"><div class="hd">${IMG(sprURL(heroSprites(i,c.c).d[0],3),72,102,'av')}<div><div class="ti" style="color:${c.c}">${c.n}</div><div class="tg">${c.t}</div></div></div><p class="grow">${c.d}</p>${modsHtml(c.m)}<div class="tg">Starts with: ${c.start.length?c.start.map(s2=>GD[s2].n).join(', '):'no gadgets'}</div></div>`).join('')}</div><div class="row" style="margin-top:16px"><button class="btn" data-a="daily">${L2('Daily heist','Skok dnia')}</button><button class="btn" data-a="chals">${L2('Challenges','Wyzwania')}</button><button class="btn" data-a="menu">Back</button></div></div>`);
 }
 function epilogue(){const f=G.flags||{};let t='';t+=f.fae==='free'?'A small light flew out of the cathedral ahead of you and did not come back. The pixies of the Wildwood sang that night. ':'Somewhere in the Fence\'s cellar a lantern went dark for good. ';t+=f.knives==='ally'?'The Velvet Knives took the credit, and the Guild took the city. You took your cut and a long nap.':f.knives==='enemy'?'The Knives still put a price on your head. It went up, which you choose to take as a compliment.':'Nobody knows who did it, and that is exactly how you like it.';return t}
 function showChoice(id){const c=STORY.choices[id];show(`<div class="pn nar lore"><p class="kick">${c.k}</p><h2>${c.t}</h2><div class="speaker">${portraitImg(id==='fae'?'fae':'mask',80)}<p>${c.p}</p></div><div class="choice"><button class="btn pri" data-a="choose" data-v="${id}:a">${c.a[0]}<small>${c.a[1]}</small></button><button class="btn" data-a="choose" data-v="${id}:b">${c.b[0]}<small>${c.b[1]}</small></button></div></div>`)}
@@ -4316,13 +4503,13 @@ function choose(v){const [id,o]=v.split(':');G.flags=G.flags||{};
  if(id==='knives'){if(o==='a'){G.flags.knives='ally';G.journal.push({w:G.wave,p:'mask',t:'You struck a deal with the Velvet Knives: the cathedral plans for peace on your streets, and a fire on the Feast night.'})}else{G.flags.knives='enemy';G.bank+=150;G.journal.push({w:G.wave,p:'mask',t:'You sold the velvet mask to the Order for 150 gold. The Knives found out by morning. They will be waiting in the cathedral.'})}}
  nextStep()}
 function showJournal(back){const j=(G.journal||[]).slice().reverse();show(`<div class="pn nar lore"><p class="kick">The Hollow Hand</p><h2>Journal</h2>${j.length?j.map(e=>`<p class="jentry">${e.p?portraitImg(e.p,40):''}<b>Night ${e.w}.</b> ${e.t}</p>`).join(''):'<p>Nothing yet. Keep your ears open: secret meetings, sealed letters and the whispers of the Sumpways all end up here.</p>'}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="${back}">Back</button></div></div>`)}
-function showSummary(){if(!G.sum.mk&&!G.tut){G.sum.mk=1;META.marks=(META.marks||0)+1;LS.set('hf-meta',META)}
+function showSummary(){if(!G.sum.mk&&!G.tut){G.sum.mk=1;META.marks=(META.marks||0)+1;LS.set('hf-meta',META)}guildNight();
  const s2=G.sum,line=s2.spotted===0?'Like a ghost. Nobody even knows you were here.':s2.spotted<=2?'A few raised voices, but the loot is yours.':'A noisy night. The guards will be talking about you for a while.';
  const rows=[['Loot collected tonight',Math.round(s2.gold)+'g'],['Stashed in the vault (with mult)',Math.round(s2.banked)+'g'],[s2.inH?`Dawn in the hideout: sack ${Math.round(s2.chips)} × ${fmt2(s2.mult)}`:'Dawn caught you outside the hideout',s2.inH?'+'+Math.round(s2.cashed)+'g':'-'+Math.round(s2.lost)+'g'],['Best mult of the night','x'+fmt2(s2.bestMult||1)],['Ghost bonus (no alarm)',s2.ghost?'+'+s2.ghost+'g':'—']];
  if(s2.fence)rows.push(['Fence',`+${s2.fence}g`]);if(s2.piggy)rows.push(['Piggy bank',`+${s2.piggy}g`]);
  if(s2.curse)rows.push([`Curse survived: ${CU[s2.curse].n}`,`+${s2.curseGold}g and a chest`]);
  if(s2.objT)rows.push(['Contract: '+s2.objT,s2.done?`+${s2.objGold}g and a chest`:'failed']);
- rows.push(...heistSummaryRows());rows.push(['Pickpockets · knockouts · spotted',`${s2.picks} · ${s2.kos} · ${s2.spotted}`]);
+ rows.push(...guildNightRows());rows.push(...heistSummaryRows());rows.push(['Pickpockets · knockouts · spotted',`${s2.picks} · ${s2.kos} · ${s2.spotted}`]);
  const ev=N.ev||{};if(ev.rivalOut==='escaped')rows.push([`${G.rivalName} (Velvet Knife)`,`got away with ${ev.rivalGold}g`]);else if(ev.rivalOut==='ko')rows.push([`${G.rivalName} (Velvet Knife)`,'knocked out']);else if(ev.rivalOut==='arrested')rows.push([`${G.rivalName} (Velvet Knife)`,'arrested by the guards']);
  const beat=STORY.beats[s2.w];if(beat)G.journal.push({w:s2.w,t:beat,p:'fence'});achv('night1');if(N.st.spotted===0)achv('ghost');metaTick();
  const wh=(beat||(ev.intel||[]).length)?`<div class="whisper">${portraitImg('fence',48)}<div class="tg">Whispers in the Sumpways</div>${(ev.intel||[]).map(t=>`<p class="intel">${t}</p>`).join('')}${beat?`<p>${beat}</p>`:''}</div>`:'';
@@ -4334,8 +4521,8 @@ function showLevel(){
  show(`<div class="pn"><div class="topbar"><div><p class="kick">Level up — ${G.pendingLv} left</p><h2>Choose an upgrade</h2></div><div class="bank">${Math.floor(G.bank)}g</div></div><div class="grid" style="margin-top:12px">${G.lvOpts.map((o,i)=>`<div class="card pickable r${o.t}" data-a="lv" data-v="${i}" tabindex="0" role="button"><div class="tg" style="color:${RARC[o.t]}">${RARN[o.t]}</div><div class="ti">${SN[o.k]}</div>${modsHtml({[o.k]:o.v})}<p>${SD[o.k]}</p><div class="tg">Now: ${o.k==='maxHp'?maxHp():fmt(st(o.k))+(PCT[o.k]?'%':'')}</div></div>`).join('')}</div><div class="row" style="margin-top:14px"><button class="btn" data-a="lvroll" ${G.bank>=cost?'':'disabled'}>Reroll (${cost}g)</button></div></div>`);
 }
 function rollRarity(bonus){const w=G.wave+(bonus||0)*2,l=st('luck');const pL=clamp((w-5)*0.022+l*0.001,0,0.14),pR=clamp((w-2)*0.045+l*0.002,0,0.35),pU=clamp(0.22+w*0.035+l*0.003,0,0.6);const r=R();return r<pL?3:r<pL+pR?2:r<pL+pR+pU?1:0}
-function rollItem(bonus){let r=rollRarity(bonus);let pool=[];while(!pool.length&&r>=0){pool=ITEMS.filter(i=>i.r===r&&!(i.max&&ic(i.id)>=i.max));r--}return pick(pool.length?pool:ITEMS.filter(i=>i.r===0))}
-const priceMul=()=>(1+(G.wave-1)*0.13)*1.35*(stk(2)?1.15:1)*(hasPerk('hand')?0.9:1);
+function rollItem(bonus){let r=rollRarity(bonus);let pool=[];while(!pool.length&&r>=0){pool=ITEMS.filter(i=>i.r===r&&!(i.max&&ic(i.id)>=i.max)&&itemOK(i));r--}return pick(pool.length?pool:ITEMS.filter(i=>i.r===0))}
+const priceMul=()=>(chm('price')||1)*(1+(G.wave-1)*0.13)*1.6*(stk(2)?1.15:1)*(hasPerk('hand')?0.9:1);
 const itemPrice=it=>Math.round(it.p*priceMul());
 const gadPrice=(id,t)=>Math.round(GD[id].price*[1,1.9,3.6,6.8][t]*priceMul());
 const talPrice=t=>Math.round(t.p*priceMul());
@@ -4379,7 +4566,7 @@ function showShop(){
 function ensureMusic(){auInit();if(!AU.songName){if(mode==='menu')musPlay('title');else if(mode==='between')musPlay('shop')}}
 ov.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-a]')){e.preventDefault();e.target.click()}});
 ov.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');ensureMusic();if(!b||b.disabled){if(b)SFX.deny();return}const a=b.dataset.a,v=+b.dataset.v;SFX.menu();if(guideAct(a,b)||heistAct(a,b)||extrasAct(a,b)||cityAct(a,b))return;
+ const b=e.target.closest('[data-a]');ensureMusic();if(!b||b.disabled){if(b)SFX.deny();return}const a=b.dataset.a,v=+b.dataset.v;SFX.menu();if(guideAct(a,b)||guildAct(a,b)||heistAct(a,b)||extrasAct(a,b)||cityAct(a,b))return;
  if(a==='chars')showChars();
  else if(a==='how')showHow();
  else if(a==='menu'){if(mode!=='menu'||!N)setupDemo();musPlay('title');showTitle()}
@@ -4427,7 +4614,7 @@ ov.addEventListener('click',e=>{
  else if(a==='shopback')showShop();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={x:{dist:(d,w)=>{G.wave=w||G.wave;G.plan={w:G.wave,d,ds:[d],cons:[],con:null,scout:{},ev:null};genNight();mode='play'},lore:l=>{if(l)setLang(l);return [LORE.chapters[1].p[0].slice(0,70),STORY.beats[3].slice(-45),STORY.taunts[2],LN.idle.length,tr(LN.idle[LN.idle.length-1])]},bn:()=>({mkC,FIRE,COIN,GEM,CHEST,SPR,NC,CHARS,heroSprites,houndSet,unitImg,npcSet,citSet,glowSpr,WALK6,ravenSpr,catSpr,T4,lcg}),gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+window.__cw={x:{fan:()=>({mons:N.mons,puz:N.puz}),guild:()=>({rank:rankOf(META.gxp),chm,CHAL,GCON}),dist:(d,w)=>{G.wave=w||G.wave;G.plan={w:G.wave,d,ds:[d],cons:[],con:null,scout:{},ev:null};genNight();mode='play'},lore:l=>{if(l)setLang(l);return [LORE.chapters[1].p[0].slice(0,70),STORY.beats[3].slice(-45),STORY.taunts[2],LN.idle.length,tr(LN.idle[LN.idle.length-1])]},bn:()=>({mkC,FIRE,COIN,GEM,CHEST,SPR,NC,CHARS,heroSprites,houndSet,unitImg,npcSet,citSet,glowSpr,WALK6,ravenSpr,catSpr,T4,lcg}),gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sky=['#06062a','#0c0c3a','#16124c','#221a5c','#34226a'];sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*36,256,256-i*36)});
   let sd=7;const rn=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<40;i++){x.fillStyle=rn()<0.3?'#f8e8c0':'#fcfcfc';const s2=rn()<0.2?4:2;x.fillRect(rn()*256|0,rn()*150|0,s2,s2)}
   x.fillStyle='#e8e4c8';x.beginPath();x.arc(200,52,26,0,7);x.fill();x.fillStyle='#0c0c3a';x.beginPath();x.arc(212,44,23,0,7);x.fill();
@@ -4444,7 +4631,7 @@ addEventListener('resize',fontUnit);fontUnit();
 resize();initGfx();
 (document.fonts&&document.fonts.load?document.fonts.load('8px Pyl'):Promise.resolve()).catch(()=>{}).then(()=>{setupDemo();showTitle();requestAnimationFrame(frame)});
 
-function showAch(){show(`<div class="pn nar"><h2>Achievements</h2><p class="sub">${Object.keys(ACHV).length}/${ACH.length}</p><div class="achs">${ACH.map(a=>`<div class="achv ${ACHV[a.id]?'on':''}"><b>${a.n}</b><span>${a.d}</span>${a.unlock?`<i>${ACHV[a.id]?'Unlocked':'Unlocks'}: ${a.unlock}</i>`:''}</div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="menu">Back</button></div></div>`)}
+function showAch(){show(`<div class="pn"><h2>Achievements</h2><p class="sub">${Object.keys(ACHV).length}/${ACH.length}</p><div class="achs">${ACH.map(a=>`<div class="achv ${ACHV[a.id]?'on':''}"><b>${a.n}</b><span>${a.d}</span>${a.unlock?`<i>${ACHV[a.id]?'Unlocked':'Unlocks'}: ${a.unlock}</i>`:''}</div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="menu">Back</button></div></div>`)}
 function showTutDone(){G.tut=0;META.tutDone=1;META.intro=1;LS.set('hf-meta',META);show(`<div class="pn nar lore"><p class="kick">Night zero</p><h2>Tutorial complete</h2><div class="speaker">${portraitImg('fence',80)}<p>"Not bad, kid. You can walk, hide, lift a purse and crack a lock. Now go and do it twelve nights in a row, with hounds." — the Fence</p></div>${controlsHtml()}<div class="row" style="margin-top:14px"><button class="btn pri" data-a="chars">New heist</button><button class="btn" data-a="menu">Main menu</button></div></div>`)}
 
 // tekstura kamienia dla paneli
