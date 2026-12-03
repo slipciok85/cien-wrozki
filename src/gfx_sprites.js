@@ -174,7 +174,7 @@ function paintObstacle(o,ti){
  if(ti===0&&N&&!N.city&&!N.under&&o.k==='w'&&!o.tree&&!o.rock&&!o.bwall){o.art=1;return paintHedge(o)}
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
- if(o.tree){if(o.tk===undefined)o.tk=treeKind(o);if(o.tk!=='oak'){o.apple=false;o.autumn=false;return paintTree2(o)}}
+ if(o.tree){if(o.tk===undefined)o.tk=treeKind(o);return paintTree2(o)}
  if(o.tree){ // broad-leaf tree: overlapping leaf clumps, 4 tones, lit from the top-left; some bear apples
   const R=Math.round(Math.max(ow,oh)*1.25)+6,Wc=R*2+6,Hc=oh+R*2+10,c=mkC(Wc,Hc),x=c.getContext('2d'),cx=Wc>>1,base=Hc-1;
   const autumn=o.autumn,L=autumn?['#5a2a08','#a0480c','#d87818','#f8c050']:['#0c3a10','#1e6a1c','#3c9a2c','#8cd050'];

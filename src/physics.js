@@ -19,6 +19,7 @@ const DEBS={
  cabbage:[6,5,P=>{P('#000',0,0,6,5);P('#4c9a3c',1,1,4,3);P('#8cd050',1,1,2,1);P('#2a6a2a',3,3,2,1)}],
  can:[5,4,P=>{P('#000',0,0,5,4);P('#7c7c88',1,1,3,2);P('#c0c0cc',1,1,1,2)}],
  chip:[4,4,P=>{P('#000',0,0,4,4);P('#8c8c8c',1,1,2,2);P('#bcbcbc',1,1,1,1)}],
+ leaf:[3,2,P=>{P('#24782e',0,0,3,2);P('#90cc50',0,0,2,1)}],leafT:[3,2,P=>{P('#1e7c48',0,0,3,2);P('#78d070',0,0,2,1)}],leafA:[3,2,P=>{P('#c06c18',0,0,3,2);P('#f8d048',0,0,2,1)}],
  plank:[9,3,P=>{P('#000',0,0,9,3);P('#8c6034',1,1,7,1);P('#c89860',1,1,3,1)}]};
 const debSpr=k=>fxSpr('deb_'+k,DEBS[k][0],DEBS[k][1],DEBS[k][2]);
 function debAdd(o){if(!N)return null;N.deb=N.deb||[];if(N.deb.length>260){const i=N.deb.findIndex(d=>!d.own&&!d.kick);if(i>=0)N.deb.splice(i,1);else return null}const d=Object.assign({z:0,vz:0,vx:0,vy:0,rot:0,vr:0,t:0,T:6,bn:0.45,fr:4},o);N.deb.push(d);return d}
@@ -32,7 +33,7 @@ function debUpdate(dt){if(!N||!N.deb)return;const Dd=N.deb;const pvx=P?(P.x-(N.d
   if(d.kick&&d.z<=0){const sp=Math.hypot(d.vx,d.vy);if(sp<60){const hit=(e,vx,vy,pw)=>{if(Math.abs(e.x-d.x)<10&&Math.abs(e.y-d.y)<8){const v=Math.hypot(vx,vy);if(v>20){const a=Math.atan2(d.y-e.y+vy*0.03,d.x-e.x+vx*0.03)*0.5+Math.atan2(vy,vx)*0.5,q=Math.min(260,v*pw);d.vx=Math.cos(a)*q+rnd(-12,12);d.vy=Math.sin(a)*q+rnd(-12,12);d.vz=q*0.45;d.vr=rnd(-16,16);return true}}return false};
     if(P&&!P.inHide&&!P.layer&&hit(P,pvx,pvy,P.sneak?0.5:1.1)){if(!P.sneak&&(N.kickS||0)<N.time){N.kickS=N.time+0.3;SFX.card&&SFX.card()}}
     else if(((N.fr|0)+i)%3===0)for(const g of N.guards){if(g.ko>0||!g.mv)continue;if(hit(g,Math.cos(g.dir)*70,Math.sin(g.dir)*70,1))break}}}
-  if(d.z>0||d.vz!==0){d.vz-=560*dt;d.z+=d.vz*dt;if(d.z<=0){d.z=0;if(d.vz<-45){d.vz=-d.vz*d.bn;d.vx*=0.72;d.vy*=0.72;d.vr*=0.7;if(d.k==='coin'&&inV(d.x,d.y)&&R()<0.3)SFX.coin&&SFX.coin();if(d.own&&inV(d.x,d.y)&&R()<0.25)SFX.card&&SFX.card()}else{d.vz=0;d.vr*=0.3}}}
+  if(d.z>0||d.vz!==0){d.vz-=(d.g||560)*dt;if(d.g){d.vx+=(wind(d.x)*26-d.vx)*dt*2+Math.sin(d.t*5+d.rot)*30*dt}d.z+=d.vz*dt;if(d.z<=0){d.z=0;if(d.vz<-45){d.vz=-d.vz*d.bn;d.vx*=0.72;d.vy*=0.72;d.vr*=0.7;if(d.k==='coin'&&inV(d.x,d.y)&&R()<0.3)SFX.coin&&SFX.coin();if(d.own&&inV(d.x,d.y)&&R()<0.25)SFX.card&&SFX.card()}else{d.vz=0;d.vr*=0.3}}}
   else{const f=Math.exp(-d.fr*dt);d.vx*=f;d.vy*=f;d.vr*=f;if(Math.abs(d.vx)+Math.abs(d.vy)<3){d.vx=d.vy=0;d.vr=0}}
   if(d.vx||d.vy){const nx=d.x+d.vx*dt,ny=d.y+d.vy*dt;if(nx<BW+4||nx>W-BW-4||ptBlocked(nx,d.y,2)){d.vx=-d.vx*0.5;d.vr=-d.vr}else d.x=nx;if(ny<BW+4||ny>H-BW-4||ptBlocked(d.x,ny,2)){d.vy=-d.vy*0.5;d.vr=-d.vr}else d.y=ny}
   d.rot+=d.vr*dt}}

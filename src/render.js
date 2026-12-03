@@ -146,7 +146,7 @@ function drawWorld(){
  for(const c of N.crit)if(c.k==='rat'||c.k==='frog'||c.k==='mouse'||c.k==='pigeon'||c.k==='sparrow')drawCritter(c);
  if(!NESF)for(const o of N.obs){if(o.water||o.mass)continue;s.fillStyle='rgba(0,0,0,.28)';s.beginPath();s.ellipse(o.x+o.w/2,o.y+o.h-2,o.w*0.62+6,Math.min(18,o.h*0.4+6),0,0,TAU);s.fill()}
  const L=[];
- for(const o of N.obs)L.push({y:o.water?o.y-9999:o.y+o.h,f:()=>{if(o.house&&houseFade(o)){s.globalAlpha=0.3;DI(o.spr.c,o.spr.dx,o.spr.dy);s.globalAlpha=1;return}if(o.tree&&!NESF){const c=o.spr.c,cut=c.height-15,sw=E2(Math.round(wind(o.x)*1.4+Math.sin(N.time*1.3+o.x)*0.5)*2);s.drawImage(c,0,cut,c.width,c.height-cut,E2(o.spr.dx),E2(o.spr.dy)+cut*2,c.width*2,(c.height-cut)*2);s.drawImage(c,0,0,c.width,cut,E2(o.spr.dx)+sw,E2(o.spr.dy),c.width*2,cut*2)}else DI(o.spr.c,o.spr.dx,o.spr.dy)}});
+ for(const o of N.obs)L.push({y:o.water?o.y-9999:o.y+o.h,f:()=>{if(o.house&&houseFade(o)){s.globalAlpha=0.3;DI(o.spr.c,o.spr.dx,o.spr.dy);s.globalAlpha=1;return}if(o.tree&&!NESF){treeDraw(o)}else DI(o.spr.c,o.spr.dx,o.spr.dy)}});
  const inB=P&&mode!=='menu'&&P.inBush?N.bushes.find(b=>D(P.x,P.y,b.x,b.y)<b.r):null;
  for(const b of N.bushes)L.push({y:b===inB?P.y+1:b.y+4,f:()=>{s.globalAlpha=b===inB?0.55:1;const sw=E2(Math.round(wind(b.x)*1.2+Math.sin(N.time*1.6+b.sway)*0.4)*2+Math.sin(N.time*28)*(b.shake||0)*3);DI(b.spr,b.x-b.spr.width+sw,b.y-b.spr.height-4);s.globalAlpha=1}});
  for(const c of N.chests)L.push({y:c.y+4,f:()=>{shadowAt(c.x,c.y+4,24);if(c.vault)DI(vaultSpr(c.open&&c.openT>0.1?1:0),c.x-16,c.y-22);else DI(CHEST[c.open&&c.openT>0.1?1:0],c.x-14,c.y-18+(c.open&&c.openT<0.12?-2:0));if(!c.open&&((N.time+c.x)%2)<0.12)DI(SPARK[2],c.x+4,c.y-20)}});
