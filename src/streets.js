@@ -4,7 +4,7 @@ const CITYD={slums:1,gilded:1,docks:1,market:1,univ:1,garrison:1};
 const SPECB={market:['tavern','church','smithy'],gilded:['hall','church','tavern'],slums:['tavern','smithy'],docks:['warehouse','warehouse','tavern'],univ:['hall','church','tower','hall','tavern'],garrison:['barracks','barracks','tower','tower','smithy']};
 const KIND={church:{roof:['#4a5a78','slate'],wall:'stone',tall:1,win:'arch',tower:1,door2:1,stain:1,lit:0.8},tavern:{wall:'timber',tall:1,lit:0.9,door2:1,tav:1},barracks:{wall:'stone',flat:1,win:'slit',ban:1,door2:1,lit:0.3},hall:{roof:['#3c7a68','slate'],wall:'stone',tall:1,cols:1,win:'arch',lit:0.75,door2:1,ban:1},warehouse:{roof:['#6a4c2c','wood'],wall:'wood',door2:1,win:'none'},smithy:{roof:['#5a5a66','slate'],wall:'brick',forge:1}};
 function nightLook(w){let ti=w<=4?0:w<=8?1:w<=12?2:endlessTheme(w),city=null;const d=planD();
- if(d&&CITYD[d]){ti=1;city=d}else if(d==='wood'||d==='graves')ti=0;else if(d==='hill')ti=2;return{ti,city}}
+ let under=null,mis=null;if(d&&d.startsWith('m_')){ti=1;under='in';mis=d.slice(2)}else if(d==='caves'){ti=0;under='cave'}else if(d==='sewer'){ti=1;under='sewer'}else if(d&&CITYD[d]){ti=1;city=d}else if(d==='wood'||d==='graves')ti=0;else if(d==='hill')ti=2;return{ti,city,under,mis}}
 const HST={
  slums:{roof:[['#b0923e','thatch'],['#7a5a30','wood'],['#a08436','thatch'],['#6c4a2a','wood']],wall:['timber','wood','plaster'],lit:0.22},
  gilded:{roof:[['#a8402a','tile'],['#4a5a78','slate'],['#3c7a68','slate'],['#b85030','tile']],wall:['stone','brick','timber'],lit:0.6},
@@ -15,10 +15,17 @@ const HST={
 // ---------- the plan: a ring road, two cross streets and a main street cut the district into blocks
 function streetPlan(){
  const S=N.sp={houses:[],lamps:[],lines:[],grates:[],birds:[],zone:new Uint8Array(GW*GH),plaza:null,vst:[],hst:[],st:N.city};N.buildings=[];N.fountain=null;
- let a,b,c;do{a=ri(7,10);b=ri(7,10);c=26-a-b}while(c<7||c>10);const r1=ri(6,8),r2=14-r1;
- const cols=[[4,a],[7+a,b],[10+a+b,c]],rows=[[4,r1],[7+r1,r2]];S.vst=[(4+a)*CELL+60,(7+a+b)*CELL+60];S.hst=[(4+r1)*CELL+60];
- const blocks=[];for(const[cx,cw]of cols)for(const[cy,ch]of rows)blocks.push({x:cx,y:cy,w:cw,h:ch});
- const pb=R()<0.7?blocks[2+ri(0,1)]:pick(blocks);pb.plaza=1;S.plaza={x:pb.x*CELL,y:pb.y*CELL,w:pb.w*CELL,h:pb.h*CELL};
+ const blocks=[],alleys=[];S.segs=[];S.water=[];S.kind=N.city==='slums'?pick(['warren','warren','canal']):N.city==='docks'?pick(['canal','canal','bsp']):pick(['bsp','bsp','canal','boul','warren']);
+ const cut=(r,d,sw0)=>{const mustV=r.w>10,mustH=r.h>8;if(!mustV&&!mustH){blocks.push(r);return}
+  const vert=mustV&&mustH?r.w/10>r.h/8:mustV,sw=sw0||(d===0?3:S.kind==='warren'?(R()<0.7?2:3):(R()<0.35?2:3));
+  if(vert){let a,k=0;do{a=ri(5,r.w-sw-5)}while((a===11||r.w-sw-a===11)&&k++<30);S.segs.push({v:1,p:(r.x+a+sw/2)*CELL,a:r.y*CELL,b:(r.y+r.h)*CELL,sw});if(sw<3)alleys.push([r.x+a,r.y,sw,r.h]);cut({x:r.x,y:r.y,w:a,h:r.h},d+1);cut({x:r.x+a+sw,y:r.y,w:r.w-a-sw,h:r.h},d+1)}
+  else{let a,k=0;do{a=ri(4,r.h-sw-4)}while((a===9||r.h-sw-a===9)&&k++<30);S.segs.push({v:0,p:(r.y+a+sw/2)*CELL,a:r.x*CELL,b:(r.x+r.w)*CELL,sw});if(sw<3)alleys.push([r.x,r.y+a,r.w,sw]);cut({x:r.x,y:r.y,w:r.w,h:a},d+1);cut({x:r.x,y:r.y+a+sw,w:r.w,h:r.h-a-sw},d+1)}};
+ if(S.kind==='canal'){const cy=ri(10,12);S.canal=cy;cut({x:4,y:4,w:32,h:cy-6},1);cut({x:4,y:cy+4,w:32,h:17-cy},1);
+  const br=[ri(5,8),ri(17,20),ri(29,32)];S.bridges=br.map(b=>({x:b*CELL,y:cy*CELL,w:2*CELL,h:2*CELL}));let x0=BW;for(const b of br.concat([99])){const x1=b===99?W-BW:b*CELL;if(x1-x0>8){const o={x:x0,y:cy*CELL+4,w:x1-x0,h:2*CELL-8,k:'w',water:1,nolos:1,noRock:1};N.obs.push(o);S.water.push(o)}x0=(b+2)*CELL}}
+ else if(S.kind==='boul'){const a=ri(6,7);S.boul=(4+a+2)*CELL;S.segs.push({v:0,p:S.boul,a:4*CELL,b:36*CELL,sw:4});cut({x:4,y:4,w:32,h:a},1);cut({x:4,y:8+a,w:32,h:13-a},1)}
+ else cut({x:4,y:4,w:32,h:17},0);
+ S.vst=[];S.hst=[];
+ const pb=blocks.filter(b=>b.w>=6&&b.h>=5).sort((p,q)=>Math.hypot(p.x+p.w/2-20,p.y+p.h/2-12.5)-Math.hypot(q.x+q.w/2-20,q.y+q.h/2-12.5))[0]||blocks.slice().sort((p,q)=>q.w*q.h-p.w*p.h)[0];pb.plaza=1;S.plaza={x:pb.x*CELL,y:pb.y*CELL,w:pb.w*CELL,h:pb.h*CELL};
  const zf=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)S.zone[j*GW+i]=v};
  const lots=[];
  for(const B of blocks){zf(B.x,B.y,B.w,B.h,B.plaza?2:1);if(B.plaza)continue;
@@ -26,6 +33,7 @@ function streetPlan(){
    for(let k=0,n=ri(1,2);k<n;k++)S.lines.push({x1:(B.x+l1)*CELL-2,x2:(B.x+l1+2)*CELL+2,y:(B.y+rnd(0.8,B.h-0.6))*CELL,ph:R()*6,n:ri(3,4),seed:ri(0,99)})}
   for(const[lx,lw]of xs){let ys=[[B.y,B.h]];if(hsp)ys=R()<0.5?[[B.y,3],[B.y+5,B.h-5]]:[[B.y,B.h-5],[B.y+B.h-3,3]];else if(B.h>=8&&R()<0.6)ys=[[B.y,3],[B.y+5,B.h-5]];
    for(const[ly,lh]of ys)lots.push({x:lx,y:ly,w:lw,h:lh,B,top:ly===B.y})}}
+ for(const a of alleys)zf(a[0],a[1],a[2],a[3],1);if(S.canal){zf(1,S.canal,38,2,5);for(const b of S.bridges)zf(b.x/CELL,S.canal,2,2,4)}
  const house=(x,y,w,h,top,kind,hs)=>{if(w<2||h<2)return null;const o={x:x*CELL,y:y*CELL,w:w*CELL,h:h*CELL,k:'h',house:1,noRock:1,tall:top&&R()<0.6,hs:hs==null?ri(0,9999):hs,kind:kind||null};if(kind==='tower'){o.x+=6;o.y+=6;o.w-=12;o.h-=12}N.obs.push(o);S.houses.push(o);zf(x,y,w,h,3);return o};
  // two or three houses can be entered; the rest of their lot becomes a neighbour or a yard
  const want=N.city==='gilded'||N.city==='univ'?3:2,used=new Set();let id=0;
@@ -58,6 +66,7 @@ function streetPlan(){
  // lamp posts: at house corners, around the square and where streets meet
  for(const h of S.houses){S.lamps.push({x:h.x+10,y:h.y+h.h+12},{x:h.x+h.w-10,y:h.y+h.h+12},{x:h.x-12,y:h.y+h.h*0.5},{x:h.x+h.w+12,y:h.y+h.h*0.5})}
  for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]])S.lamps.push({x:P0.x+14+ox*(P0.w-28),y:P0.y+18+oy*(P0.h-30)});
+ if(S.boul)for(let x=260;x<W-200;x+=230)S.lamps.push({x,y:S.boul});for(const b of S.bridges||[]){S.lamps.push({x:b.x-12,y:b.y-10},{x:b.x+b.w+12,y:b.y+b.h+22})}
  for(let i=0;i<8;i++){const h=pick(S.houses);if(h.kind!=='tower')S.birds.push({h,x:h.x+rnd(10,h.w-10),dy:rnd(4,h.h*0.4),ph:R()*9,fly:0})}
  for(const p of S.lamps){p.x=Math.round(p.x);p.y=Math.round(p.y);p.lamp=1}
  S.lamps=S.lamps.filter(p=>!ptBlocked(p.x,p.y,7)&&!N.buildings.some(B=>rectOv({x:p.x,y:p.y,w:1,h:1},B,30)));
@@ -192,12 +201,14 @@ function streetFloor(d,FW,FH,fbm,nz,nz2){
  const rc=[];for(const h of S.houses)rc.push([h.x/2,h.y/2,(h.x+h.w)/2,(h.y+h.h)/2]);for(const B of N.buildings)rc.push([B.x/2,B.y/2,(B.x+B.w)/2,(B.y+B.h)/2]);
  const CS=7,cg=[],CW=Math.floor(FW/CS)+2;for(let j=0;j<=FH/CS+1;j++)for(let i=0;i<=FW/CS+1;i++)cg.push([i*CS+srnd()*CS,j*CS+srnd()*CS,srnd()*4|0]);
  const P0=S.plaza,pcx=(P0.x+P0.w/2)/2,pcy=(P0.y+P0.h/2)/2,plank=[[112,88,60],[98,76,50],[124,98,68],[90,70,46]];
- const vs=S.vst.map(v=>v/2),hs=S.hst.map(v=>v/2),CL=CELL/2;
+ const sg=S.segs.filter(g=>g.sw>=3).map(g=>({v:g.v,p:g.p/2,a:g.a/2,b:g.b/2})),CL=CELL/2;
  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,t=fbm(x,y);
   let dm=99,ins=false,south=false;for(const r of rc){const dx=x<r[0]?r[0]-x:x>=r[2]?x-r[2]+1:0,dy=y<r[1]?r[1]-y:y>=r[3]?y-r[3]+1:0;if(!dx&&!dy){ins=true;break}const dd=dx>dy?dx:dy;if(dd<dm){dm=dd;south=dy>0&&y>=r[3]&&!dx}}
   if(ins){d[i]=34;d[i+1]=26;d[i+2]=22;d[i+3]=255;continue}
   const z=S.zone[Math.min(GH-1,(y/CL)|0)*GW+Math.min(GW-1,(x/CL)|0)];let col,k=0.9+t*0.24;
   if(st==='docks'&&y>FH-80&&z===0&&dm>5){const row=(y/5)|0,yr=y%5,sx=(x+(row%2)*13)%26;col=plank[(row*7+((x+(row%2)*13)/26|0)*3)%4];if(yr===4||sx===0)col=[44,32,22];else if(yr===0)k+=0.1;if(sx===2&&yr===2)col=[40,30,24]}
+  else if(z===4){const sx=x%5;col=plank[((x/5|0)*3+((y+(x/5|0)*7)/20|0))%4];if(sx===0||(y+(x/5|0)*7)%20===0)col=[44,32,22];const bx=x%CL;if(bx<2||bx>CL-3){col=[70,70,80];k=1}}
+  else if(z===5){col=[14,28,52];k=1}
   else if(z===2&&st==='garrison'){col=PA.mud;k=0.9+t*0.3;if(nz2(x/2.5,y/2.5)>0.7)k*=0.9;const ex=Math.min(x-P0.x/2,(P0.x+P0.w)/2-1-x,y-P0.y/2,(P0.y+P0.h)/2-1-y);if(ex<3&&ex>=0){col=ex===2?PA.joint:PA.walk;k=1}else{const r=Math.hypot(x-pcx,y-pcy);if(Math.abs(r-40)<1||Math.abs(r-22)<1){col=[200,190,160];k=0.8}}}
   else if(z===2){const dx=x-pcx,dy=y-pcy,r=Math.hypot(dx,dy),ring=(r/5)|0,u=(Math.atan2(dy,dx)+Math.PI)*Math.max(1,ring*5),seg=((u+ring*2.5)/6)|0;
    if(r<7){col=PA.walk;k+=0.05}else if(r%5<1||(u+ring*2.5)%6<1)col=PA.joint;else{col=PA.a[(ring*5+seg*3)%4];if(ring%4===0)k+=0.12}
@@ -211,13 +222,12 @@ function streetFloor(d,FW,FH,fbm,nz,nz2){
     if(d2-d1<1.1)col=PA.joint;else{col=PA.a[best[2]];if(d1<1.6)k+=0.1;else if(d2-d1<2.2)k-=0.1}}
    if(z===1)k*=0.8;
    if(z===0){ // a gutter down the middle of each street, and the ruts of cart wheels
-    for(const v of vs){const a=Math.abs(x-v);if(a<1&&y>14&&y<FH-14)k*=0.55;else if(a===1)k*=1.1;else if((a===9||a===10)&&nz2(x/3,y/9)>0.4)k*=0.84}
-    for(const v of hs){const a=Math.abs(y-v);if(a<1&&x>14&&x<FW-14)k*=0.55;else if(a===1)k*=1.1;else if((a===9||a===10)&&nz2(x/9,y/3)>0.4)k*=0.84}}}
+    for(const g of sg){const q=g.v?y:x;if(q<g.a||q>g.b)continue;const a=Math.abs((g.v?x:y)-g.p);if(a<1)k*=0.55;else if(a===1)k*=1.1;else if((a===9||a===10)&&nz2(x/(g.v?3:9),y/(g.v?9:3))>0.4)k*=0.84}}}
   if(dm<3)k*=0.74;else if(south&&dm<8)k*=0.86;
   d[i]=Math.min(255,col[0]*k);d[i+1]=Math.min(255,col[1]*k);d[i+2]=Math.min(255,col[2]*k);d[i+3]=255}}
 function streetDecals(f){const S=N.sp;
  const grate=(X,Y)=>{px(f,'#000000',X-4,Y-3,9,7);px(f,'#3c3c48',X-3,Y-2,7,5);for(let i=-3;i<4;i+=2)px(f,'#0c0c14',X+i,Y-2,1,5);px(f,'#5c5c68',X-3,Y-2,7,1)};
- for(const v of S.vst)for(const yy of[rnd(220,380),rnd(620,800)]){grate(v>>1,yy>>1);S.grates.push({x:v,y:yy&~1})}for(const v of S.hst)for(const xx of[rnd(240,500),rnd(900,1300)]){grate(xx>>1,v>>1);S.grates.push({x:xx&~1,y:v})}
+ for(const g of S.segs){if(g.sw<3)continue;const q=rnd(g.a+40,g.b-40)&~1,X=g.v?g.p:q,Y=g.v?q:g.p;grate(X>>1,Y>>1);S.grates.push({x:X,y:Y})}
  // earth beds under the hedges, straw and litter by the walls
  for(const b of N.bushes){const X=b.x>>1,Y=(b.y>>1)+2,r=(b.r>>1)+2;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const e=(x*x)/(r*r)+(y*y)/(r*r*0.6);if(e>1)continue;px(f,e>0.78?((x+y)&1?'#6c6c78':'#8c8c98'):srnd()<0.3?'#4a3420':'#3c2814',X+x,Y+y)}}
  for(const h of S.houses)for(let i=0,n=h.w/26|0;i<n;i++){const X=(h.x+srnd()*h.w)>>1,Y=((h.y+h.h)>>1)+1+(srnd()*4|0);if(N.city==='slums'||srnd()<0.4){px(f,'#c8a848',X,Y,3,1);px(f,'#a08430',X+1,Y+1,2,1)}else px(f,srnd()<0.5?'#3c3428':'#8c7c60',X,Y,1,1)}
@@ -234,7 +244,7 @@ function drawStreetLamp(t){const x=t.x,y=t.y;FR('rgba(0,0,0,.4)',x-7,y+2,14,4);
 const SIGNS=[P=>{P('#c8a060',2,2,5,5);P('#fcfcfc',2,2,5,1);P('#c8a060',7,3,2,3)},P=>{P('#8c6034',2,2,3,6);P('#8c6034',2,6,7,2)},P=>{P('#f8d878',2,2,3,3);P('#f8d878',4,4,5,1);P('#f8d878',7,5,1,2)},P=>{P('#d8a858',1,3,8,4);P('#f0c878',2,3,6,1)},P=>{P('#a4c4d8',1,4,6,3);P('#a4c4d8',7,3,2,5);P('#000000',2,5,1,1)}];
 const signBoard=k=>fxSpr('sgb'+k,11,10,P=>{P('#000000',0,0,11,10);P('#5a3818',1,1,9,8);P('#7a5028',1,1,9,1);SIGNS[k](P)});
 const banDraw=(x,y,ph,col,w,h)=>{const t=N.time,wv=wind(x);FR('#000000',x-2,y-2,w+4,4);FR('#c8a030',x,y,w,2);for(let k=0;k<h;k+=4){const sw=Math.round(Math.sin(t*2.2+ph+k*0.25)*(k/h)*(1.2+wv*3))*2;FR('#000000',x-2+sw,y+2+k,w+4,6);FR(k>h-6?shadeHex(col,-0.3):col,x+sw,y+2+k,w,4);if(k===8)FR('#f8d878',x+sw+w/2-2,y+2+k,4,4);FR(shadeHex(col,0.3),x+sw,y+2+k,2,4)}};
-function streetOver(){const S=N.sp;if(!S)return;const t=N.time,night=!N.day,low=PREF.low;
+function streetOver(){const S=N.sp;if(!S)return;waterGlints();const t=N.time,night=!N.day,low=PREF.low;
  for(const h of S.houses){if(!inV(h.x+h.w/2,h.y+h.h/2)&&!inV(h.x,h.y)&&!inV(h.x+h.w,h.y+h.h)&&!inV(h.x,h.y+h.h)&&!inV(h.x+h.w,h.y))continue;
   if(h.sign){const g=h.sign,sw=Math.round(Math.sin(t*1.6+g.ph)*(1+wind(g.x)*2));FR('#000000',g.x-4,g.y-2,14,4);FR('#34343e',g.x-2,g.y,12,2);FR('#34343e',g.x+2+sw*0.5,g.y+2,2,4);FR('#34343e',g.x+8+sw*0.5,g.y+2,2,4);DI(signBoard(g.k),g.x-4+sw*2,g.y+6)}
   if(h.vane){const v=h.vane,a=t*0.7+wind(v.x)*3+h.hs,dx=Math.round(Math.cos(a)*6)*2,up=Math.sin(a)>0;FR('#000000',v.x-2,v.y-22,4,22);FR('#c8a030',v.x,v.y-20,2,20);FR('#000000',v.x-Math.abs(dx)-2,v.y-26,Math.abs(dx)*2+4,6);FR('#f8d878',v.x-Math.abs(dx),v.y-24,Math.abs(dx)*2+2,2);FR('#fcfcfc',v.x+(up?dx:-dx),v.y-24,2,2)}
@@ -276,3 +286,9 @@ function paintCrate(o){SEED=o.x*11+o.y*5;const ow=o.w>>1,oh=o.h>>1,Hh=9,c=mkC(ow
   px(x,'#7a5630',0,oh,ow,Hh);for(let i=0;i<ow;i+=4)px(x,'#5a3c20',i,oh,1,Hh);px(x,'#4a3018',0,oh,ow,2);px(x,'#4a3018',0,oh+Hh-2,ow,2);px(x,'#4a3018',0,oh,2,Hh);px(x,'#4a3018',ow-2,oh,2,Hh);px(x,'#9a7444',2,oh+2,ow-4,1);
   if(ow>30){px(x,'#4a3018',(ow>>1)-1,0,2,oh+Hh)}if(srnd()<0.5){px(x,'#2c1c10',(ow>>2),oh+3,4,3);px(x,'#c8a060',(ow>>2)+1,oh+4,2,1)}}
  const oc=outline(c);return{c:oc,dx:o.x-2,dy:o.y-Hh*2-2}}
+
+function paintWater(o){const w=o.w>>1,h=o.h>>1,c=mkC(w,h),x=c.getContext('2d');SEED=o.x+o.y*3;px(x,'#0e2040',0,0,w,h);for(let i=0;i<w*h/26;i++){const X=srnd()*w|0,Y=6+(srnd()*(h-8)|0);px(x,srnd()<0.5?'#16305a':'#0a1830',X,Y,3+(srnd()*5|0),1)}
+ for(let X=0;X<w;X++){const j=(X%6===0);px(x,'#4c4c58',X,0,1,5);px(x,j?'#2c2c38':'#74747e',X,0,1,1);px(x,j?'#2c2c38':'#5c5c68',X,2,1,1);px(x,'#1c1c28',X,5,1,1);px(x,'#2a4a3a',X,4,1,(X*7%5===0)?2:0)}px(x,'#4c4c58',0,h-2,w,2);px(x,'#74747e',0,h-2,w,1);return{c,dx:o.x,dy:o.y}}
+function waterGlints(){const S=N.sp;if(!S||!S.water||!S.water.length)return;const t=N.time;for(const o of S.water){for(let i=0;i<o.w/40;i++){const X=o.x+((i*97+t*(14+(i%3)*6))%(o.w-12)),Y=o.y+16+((i*53)%(o.h-24));if(!inV(X,Y))continue;s.globalAlpha=0.3+0.3*Math.sin(t*2+i);FR(i%3?'#2c5a8c':'#7ab0d8',Math.round(X/2)*2,Y&~1,6+(i%3)*4,2)}}s.globalAlpha=1}
+// a roof fades when you stand behind it, so you never lose sight of the thief
+function houseFade(o){if(!P||mode!=='play'||!o.spr)return false;return P.x>o.x-6&&P.x<o.x+o.w+6&&P.y<o.y+4&&P.y>o.spr.dy-4}

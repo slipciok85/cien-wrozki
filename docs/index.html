@@ -598,7 +598,7 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 // ---------- obstacles (half resolution): returns {c,dx,dy} in world units
 function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
- if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
+ if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
  if(o.tree){ // broad-leaf tree: overlapping leaf clumps, 4 tones, lit from the top-left; some bear apples
@@ -1398,9 +1398,9 @@ function drawWorld(){
   else if(l.k==='mat')drawMat(l,z);
   else{if(!SILVER)SILVER=COIN.map(c=>silC(c,'#bcbcbc'));const fi=Math.floor(N.time*(z?20:8)+(l.ph||0))&3,im=(l.k==='silver'?SILVER:COIN)[fi];if(!im)return;DI(im,l.x-7,l.y-10+(b>>1)-z)}}
  for(const c of N.crit)if(c.k==='rat'||c.k==='frog'||c.k==='mouse'||c.k==='pigeon'||c.k==='sparrow')drawCritter(c);
- if(!NESF)for(const o of N.obs){s.fillStyle='rgba(0,0,0,.28)';s.beginPath();s.ellipse(o.x+o.w/2,o.y+o.h-2,o.w*0.62+6,Math.min(18,o.h*0.4+6),0,0,TAU);s.fill()}
+ if(!NESF)for(const o of N.obs){if(o.water||o.mass)continue;s.fillStyle='rgba(0,0,0,.28)';s.beginPath();s.ellipse(o.x+o.w/2,o.y+o.h-2,o.w*0.62+6,Math.min(18,o.h*0.4+6),0,0,TAU);s.fill()}
  const L=[];
- for(const o of N.obs)L.push({y:o.y+o.h,f:()=>{if(o.tree&&!NESF){const c=o.spr.c,cut=c.height-15,sw=E2(Math.round(wind(o.x)*1.4+Math.sin(N.time*1.3+o.x)*0.5)*2);s.drawImage(c,0,cut,c.width,c.height-cut,E2(o.spr.dx),E2(o.spr.dy)+cut*2,c.width*2,(c.height-cut)*2);s.drawImage(c,0,0,c.width,cut,E2(o.spr.dx)+sw,E2(o.spr.dy),c.width*2,cut*2)}else DI(o.spr.c,o.spr.dx,o.spr.dy)}});
+ for(const o of N.obs)L.push({y:o.water?o.y-9999:o.y+o.h,f:()=>{if(o.house&&houseFade(o)){s.globalAlpha=0.3;DI(o.spr.c,o.spr.dx,o.spr.dy);s.globalAlpha=1;return}if(o.tree&&!NESF){const c=o.spr.c,cut=c.height-15,sw=E2(Math.round(wind(o.x)*1.4+Math.sin(N.time*1.3+o.x)*0.5)*2);s.drawImage(c,0,cut,c.width,c.height-cut,E2(o.spr.dx),E2(o.spr.dy)+cut*2,c.width*2,(c.height-cut)*2);s.drawImage(c,0,0,c.width,cut,E2(o.spr.dx)+sw,E2(o.spr.dy),c.width*2,cut*2)}else DI(o.spr.c,o.spr.dx,o.spr.dy)}});
  const inB=P&&mode!=='menu'&&P.inBush?N.bushes.find(b=>D(P.x,P.y,b.x,b.y)<b.r):null;
  for(const b of N.bushes)L.push({y:b===inB?P.y+1:b.y+4,f:()=>{s.globalAlpha=b===inB?0.55:1;const sw=E2(Math.round(wind(b.x)*1.2+Math.sin(N.time*1.6+b.sway)*0.4)*2+Math.sin(N.time*28)*(b.shake||0)*3);DI(b.spr,b.x-b.spr.width+sw,b.y-b.spr.height-4);s.globalAlpha=1}});
  for(const c of N.chests)L.push({y:c.y+4,f:()=>{shadowAt(c.x,c.y+4,24);if(c.vault)DI(vaultSpr(c.open&&c.openT>0.1?1:0),c.x-16,c.y-22);else DI(CHEST[c.open&&c.openT>0.1?1:0],c.x-14,c.y-18+(c.open&&c.openT<0.12?-2:0));if(!c.open&&((N.time+c.x)%2)<0.12)DI(SPARK[2],c.x+4,c.y-20)}});
@@ -1455,10 +1455,10 @@ function renderLight(){
   [[0,I],[0.45,I],[0.451,I*0.75],[0.7,I*0.75],[0.701,I*0.45],[0.88,I*0.45],[0.881,I*0.18],[1,0]].forEach(([o,a])=>g.addColorStop(o,`rgba(0,0,0,${a})`));
   tx.fillStyle=g;tx.fillRect(0,0,size,size);
   if(L.sh){tx.globalCompositeOperation='destination-out';tx.fillStyle='#000';
-   for(const o of N.obs){if(o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;
+   for(const o of N.obs){if(o.nolos||o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;
     const cs=[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]].map(c=>[(c[0]-L.x)/2+sr,(c[1]-L.y)/2+sr]);
     for(let k=0;k<4;k++){const a=cs[k],b=cs[(k+1)%4];tx.beginPath();tx.moveTo(a[0],a[1]);tx.lineTo(b[0],b[1]);tx.lineTo(sr+(b[0]-sr)*40,sr+(b[1]-sr)*40);tx.lineTo(sr+(a[0]-sr)*40,sr+(a[1]-sr)*40);tx.closePath();tx.fill()}}
-   tx.globalCompositeOperation='source-over';tx.fillStyle=g;for(const o of N.obs){if(L.y<o.y+o.h*0.5||o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y-60>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;const r=o.spr;tx.fillRect((r.dx-L.x)/2+sr,(r.dy-L.y)/2+sr,r.c.width,r.c.height-(o.h>>2))}}
+   tx.globalCompositeOperation='source-over';tx.fillStyle=g;for(const o of N.obs){if(o.nolos||L.y<o.y+o.h*0.5||o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y-60>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;const r=o.spr;tx.fillRect((r.dx-L.x)/2+sr,(r.dy-L.y)/2+sr,r.c.width,r.c.height-(o.h>>2))}}
   lx.globalCompositeOperation='destination-out';lx.drawImage(tc,0,0,size,size,sx-sr,sy-sr,size,size);
  }
 }
@@ -1469,10 +1469,10 @@ function lightTex(L,shared){
   g.addColorStop(0,`rgba(${c},${I})`);g.addColorStop(0.3,`rgba(${c},${I*0.8})`);g.addColorStop(0.65,`rgba(${c},${I*0.35})`);g.addColorStop(1,`rgba(${c},0)`);
   tx.fillStyle=g;tx.fillRect(0,0,size,size);
   if(L.sh){tx.globalCompositeOperation='destination-out';tx.fillStyle='rgba(0,0,0,0.92)';
-   for(const o of N.obs){if(o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;
+   for(const o of N.obs){if(o.nolos||o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;
     const cs=[[o.x,o.y],[o.x+o.w,o.y],[o.x+o.w,o.y+o.h],[o.x,o.y+o.h]].map(p=>[(p[0]-L.x)/2+sr,(p[1]-L.y)/2+sr]);
     tx.beginPath();for(let k=0;k<4;k++){const a=cs[k],b=cs[(k+1)%4];tx.moveTo(a[0],a[1]);tx.lineTo(b[0],b[1]);tx.lineTo(sr+(b[0]-sr)*40,sr+(b[1]-sr)*40);tx.lineTo(sr+(a[0]-sr)*40,sr+(a[1]-sr)*40);tx.closePath()}tx.fill('nonzero')}
-   tx.globalCompositeOperation='source-over';tx.fillStyle=g;for(const o of N.obs){if(L.y<o.y+o.h*0.5||o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y-60>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;const r=o.spr;tx.fillRect((r.dx-L.x)/2+sr,(r.dy-L.y)/2+sr,r.c.width,r.c.height-(o.h>>2))}}
+   tx.globalCompositeOperation='source-over';tx.fillStyle=g;for(const o of N.obs){if(o.nolos||L.y<o.y+o.h*0.5||o.x>L.x+L.rad||o.x+o.w<L.x-L.rad||o.y-60>L.y+L.rad||o.y+o.h<L.y-L.rad)continue;const r=o.spr;tx.fillRect((r.dx-L.x)/2+sr,(r.dy-L.y)/2+sr,r.c.width,r.c.height-(o.h>>2))}}
   tx.globalCompositeOperation='source-over';return cv
 }
 let lcS=null;
@@ -1524,7 +1524,7 @@ function drawOverlays(){heistDrawWorld();
  // vision cones
  for(const g of N.guards){if(g.ko>0||g.sleep>0||g.trip>0)continue;
   const rng=g.range*(1+0.08*N.alv)*(1+N.dawn*0.3)*(g.doze>0?0.35:1),fov=g.doze>0?g.fov*0.4:g.fov,n=18;s.beginPath();s.moveTo(g.x,g.y-4);
-  for(let i=0;i<=n;i++){const a=g.dir-fov/2+fov*i/n,ex=g.x+Math.cos(a)*rng,ey=g.y+Math.sin(a)*rng;let tm=1;for(const o of N.obs){const t=segRect(g.x,g.y,ex,ey,o);if(t>=0&&t<tm)tm=t}s.lineTo(g.x+(ex-g.x)*tm,g.y+(ey-g.y)*tm)}
+  for(let i=0;i<=n;i++){const a=g.dir-fov/2+fov*i/n,ex=g.x+Math.cos(a)*rng,ey=g.y+Math.sin(a)*rng;let tm=1;for(const o of N.obs){if(o.nolos)continue;const t=segRect(g.x,g.y,ex,ey,o);if(t>=0&&t<tm)tm=t}s.lineTo(g.x+(ex-g.x)*tm,g.y+(ey-g.y)*tm)}
   s.closePath();const al=g.state==='alert',su=g.sus>0.3||g.state==='sus'||g.state==='search';
   if(NESF){s.fillStyle=al?pat('cA','#f83800',1,1):su?pat('cS','#f8b800',0,1):pat('cP','#fce0a8',-1,1);s.fill()}else{const cc=coneCol(al,su),gr=s.createRadialGradient(g.x,g.y,0,g.x,g.y,rng);gr.addColorStop(0,`rgba(${cc},${al?0.4:su?0.34:0.26})`);gr.addColorStop(1,`rgba(${cc},0.08)`);s.fillStyle=gr;s.fill();s.strokeStyle=`rgba(${cc},${al?0.85:su?0.7:0.55})`;s.lineWidth=2;s.stroke()}
   if(g.smell&&mode==='play'){const r=g.smell*visMul(),st=Math.floor(r*0.2);for(let i=0;i<st;i++){const a=i/st*TAU+N.time*0.5;FR('rgba(248,184,0,.6)',g.x+Math.cos(a)*r,g.y+Math.sin(a)*r,2,2)}}
@@ -1676,7 +1676,7 @@ function segRect(x1,y1,x2,y2,o){
  return t0;
 }
 function segCircle(x1,y1,x2,y2,cx,cy,r){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;let t=l2?((cx-x1)*dx+(cy-y1)*dy)/l2:0;t=clamp(t,0,1);return D(x1+dx*t,y1+dy*t,cx,cy)<r}
-function los(x1,y1,x2,y2,smoke){for(const o of N.obs)if(segRect(x1,y1,x2,y2,o)>=0)return false;if(smoke)for(const s of N.smokes)if(segCircle(x1,y1,x2,y2,s.x,s.y,s.r*Math.min(1,s.t/0.6+0.3)))return false;return true}
+function los(x1,y1,x2,y2,smoke){for(const o of N.obs)if(!o.nolos&&segRect(x1,y1,x2,y2,o)>=0)return false;if(smoke)for(const s of N.smokes)if(segCircle(x1,y1,x2,y2,s.x,s.y,s.r*Math.min(1,s.t/0.6+0.3)))return false;return true}
 function clearWalk(x1,y1,x2,y2){for(const o of N.obsI)if(segRect(x1,y1,x2,y2,o)>=0)return false;return true}
 function ptBlocked(x,y,m){if(x<BW+m||y<BW+m||x>W-BW-m||y>H-BW-m)return true;for(const o of N.obs)if(x>o.x-m&&x<o.x+o.w+m&&y>o.y-m&&y<o.y+o.h+m)return true;return false}
 function rectOv(a,b,m){return a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y}
@@ -1711,13 +1711,13 @@ function mkGuard0(type,x,y){const t=GT[type];return{skin:guardSkin(type),type,x,
 function waveGuards(w){const L=[];const n=Math.max(2,Math.min(13,3+Math.floor(w*0.85))+(G.f.extraGuard||0)+(G.diff?DIFF[G.diff].guards:0));const dogP=curse('dogs')?0.5:0.2;for(let i=0;i<n;i++){let t='guard';const r=R();if((w>=2||curse('dogs'))&&r<dogP)t='dog';else if(w>=3&&r<dogP+0.25)t='lamp';L.push(t)}if(G.noDogs)for(let i=0;i<L.length;i++)if(L[i]==='dog')L[i]='guard';if(w>=5)L.push('eye');if(w>=8)L.push('eye');if(w>=6)L.push('captain');if(w>=10)L.push('captain');if(w===12)L.push('boss');return cityGuards(heistGuards(L))}
 function genNight(){
  const w=G.wave,lk=nightLook(w),ti=lk.ti,th=THEMES[ti];
- N={th,ti,city:lk.city,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
+ N={th,ti,city:lk.city,under:lk.under,mis:lk.mis,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
  N.curse=G.curses[w]||null;
  N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?180:0)+4*hideLv('clock')+(w===12?0:1)*Math.round((Math.min(86+w*4,120)+5*ic('hourglass'))*(curse('short')?0.75:1));
  const HC=[[44,44],[W-154,44],[44,H-154],[W-154,H-154]];const hc=pick(HC);N.hide={x:hc[0],y:hc[1],w:110,h:110};
  const hcx=N.hide.x+55,hcy=N.hide.y+55;
- if(N.city)streetPlan();else worldObstacles(ti);
- let tries=0;const want=N.city?0:ri(22,28);
+ if(N.under)underPlan();else if(N.city)streetPlan();else worldObstacles(ti);
+ let tries=0;const want=N.city||N.under?0:ri(22,28);
  while(N.obs.length<want&&tries++<900){
   let o;const t=R();
   if(t<0.38){const s=ri(44,66);o={x:rnd(90,W-90-s)|0,y:rnd(110,H-90-s)|0,w:s,h:s,k:'p'}}
@@ -1728,14 +1728,14 @@ function genNight(){
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1;o.apple=R()<0.45;o.autumn=!o.apple&&R()<0.2}
  for(const o of N.obs)if(!o.noRock&&!o.tree&&o.k==='c'&&(ti===0?R()<0.55:ti===2?R()<0.25:false))o.rock=1;
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
  const tor=[];
- if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
+ if(N.under)for(const p of N.up.lamps)tor.push(p);else if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}
  for(let y=rnd(200,300);y<H-140;y+=rnd(260,380)){tor.push({x:BW+8,y});tor.push({x:W-BW-8,y:y+rnd(-40,40)})}
- for(const p of tor.sort(()=>R()-.5)){if(N.torches.length>=(N.city?15:13))break;if(D(p.x,p.y,hcx,hcy)<230)continue;if(N.torches.some(q=>D(p.x,p.y,q.x,q.y)<170))continue;N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(175,235),out:0,ph:R()*10,wall:!!p.wall,lamp:p.lamp})}
+ for(const p of tor.sort(()=>R()-.5)){if(N.torches.length>=(N.city?15:13))break;if(D(p.x,p.y,hcx,hcy)<230)continue;if(N.torches.some(q=>D(p.x,p.y,q.x,q.y)<170))continue;N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(175,235),out:0,ph:R()*10,wall:!!p.wall,lamp:p.lamp,brazier:p.brazier})}
  const nb=(N.city?10:[13,6,7][ti])+ri(0,3)+(pmod('bush')||0);tries=0;
- while(N.bushes.length<nb&&tries++<600){const b=N.city?cityBush():{x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(ptBlocked(b.x,b.y,0))continue;if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=ti===0||N.city?paintBush(b,0):quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
+ while(N.bushes.length<nb&&tries++<600){const b=N.city?cityBush():{x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(ptBlocked(b.x,b.y,0))continue;if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=ti===0||N.city||N.under?paintBush(b,0):quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
  for(let i=0,n=ri(3,6);i<n;i++)N.patches.push({k:'gravel',x:rnd(120,W-120)|0,y:rnd(120,H-120)|0,r:rnd(55,95)|0});
  for(let i=0,n=ri(2,3);i<n;i++){const w2=rnd(120,240)*(N.city?0.55:1)|0,h2=rnd(70,130)*(N.city?0.6:1)|0;N.patches.push({k:'carpet',x:rnd(100,W-100-w2)|0,y:rnd(100,H-100-h2)|0,w:w2,h:h2})}
  N.grid=new Uint8Array(GW*GH);
@@ -1759,7 +1759,7 @@ function genNight(){
  for(let i=0;i<34;i++){const o=R()<0.7&&N.obs.length?pick(N.obs):null;let x,y;if(o){x=o.x+rnd(-4,o.w+4);y=o.y+o.h+rnd(2,8)}else{x=rnd(BW+14,W-BW-14);y=R()<0.5?BW+rnd(14,22):rnd(BW+30,H-BW-20)}if(ptBlocked(x,y,6))continue;const n=ri(1,3),kind=ti===1?'brown':ti===2?'fae':(R()<0.55?'red':'fae');for(let j=0;j<n;j++)N.shrooms.push({x:Math.round(x+rnd(-8,8)),y:Math.round(y+rnd(-3,3)),k:kind,ph:R()*6,sp:0})}
  for(let c2=0;c2<(ti===2?1:2);c2++)if(c2===0||ti<2){const p=randomFreePoint(null);N.crit.push({k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:2,vx:0,anim:0,r:5,sit:0,follow:0,sayT:rnd(6,15)})}
  if(false){const p=randomFreePoint(null);N.crit.push({k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:2,vx:0,anim:0,r:5,sit:0,follow:0,sayT:rnd(6,15)})}
- for(let i=0;i<(N.city?70:460);i++){const x=rnd(BW+10,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(!ptBlocked(x,y,10))N.tufts.push({x,y,h:ri(2,4),ph:R()*6})}
+ for(let i=0;i<(N.city||N.under?70:460);i++){const x=rnd(BW+10,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(!ptBlocked(x,y,10))N.tufts.push({x,y,h:ri(2,4),ph:R()*6})}
  const pet=ti===0?'sheep':ti===1?'pig':null;if(pet)for(let i=0;i<ri(2,3);i++){const p=randomFreePoint(null);N.crit.push({k:pet,x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,3),vx:0,anim:0,r:7,eat:0,sayT:rnd(6,20),shorn:0,run:0})}
  for(let i=0;i<(ti===2?4:ti===0?2:0);i++){const p=randomFreePoint(null);N.crit.push({k:'crow',x:p.x,y:p.y,r:3,peck:0,sayT:rnd(8,20)})}
  if(ti===0)for(let i=0;i<3;i++){const p=randomFreePoint(null);N.crit.push({k:'frog',x:p.x,y:p.y,wait:rnd(1,4),hop:0,hx:0,hy:0,r:3,sayT:rnd(8,25)})}
@@ -1779,7 +1779,7 @@ function buildFloor(){
  const nz=mkNoise(G.wave*131+7),nz2=mkNoise(G.wave*71+3),id=f.createImageData(FW,FH),d=id.data;
  const fbm=(x,y)=>nz(x/38,y/38)*0.55+nz(x/13,y/13)*0.3+nz2(x/4.5,y/4.5)*0.15;
  const put=(i,c)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
- if(N.city)streetFloor(d,FW,FH,fbm,nz,nz2);else if(ti===0){
+ if(N.under)underFloor(d,FW,FH,fbm,nz,nz2);else if(N.city)streetFloor(d,FW,FH,fbm,nz,nz2);else if(ti===0){
   // ścieżki: łamane między bramami + plamy ziemi, z poszarpanym brzegiem
   const paths=[];const way=(x0,y0,x1,y1)=>{let x=x0,y=y0;const pts=[[x,y]];for(let i=0;i<14;i++){x=lerp(x0,x1,(i+1)/14)+(srnd()-0.5)*60;y=lerp(y0,y1,(i+1)/14)+(srnd()-0.5)*60;pts.push([x,y])}paths.push(pts)};
   way(0,FH/2,FW,FH/2);way(FW/2,0,FW/2,FH);
@@ -1805,7 +1805,7 @@ function buildFloor(){
  for(const p of N.patches){
   const X=p.x>>1,Y=p.y>>1;
   if(p.k==='carpet'){const w=p.w>>1,h=p.h>>1;
-   if(N.city)strawPatch(f,X,Y,w,h);else if(ti===0){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-x,h-y);if(e<3&&srnd()>e/3)continue;px(f,srnd()<0.3?'#005800':srnd()<0.5?'#006800':'#007800',X+x,Y+y)}}
+   if(N.under){if(N.under==='cave')strawPatch(f,X,Y,w,h)}else if(N.city)strawPatch(f,X,Y,w,h);else if(ti===0){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-x,h-y);if(e<3&&srnd()>e/3)continue;px(f,srnd()<0.3?'#005800':srnd()<0.5?'#006800':'#007800',X+x,Y+y)}}
    else{const base=ti===1?'#a81000':'#4428bc',bord=ti===1?'#f8b800':'#f8d878';px(f,'#000000',X-1,Y-1,w+2,h+2);px(f,base,X,Y,w,h);px(f,bord,X+2,Y+2,w-4,1);px(f,bord,X+2,Y+h-3,w-4,1);px(f,bord,X+2,Y+2,1,h-4);px(f,bord,X+w-3,Y+2,1,h-4);for(let x=X+5;x<X+w-5;x+=5)for(let y=Y+5;y<Y+h-5;y+=5){px(f,shadeHex(base,0.3),x,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y,1,1);px(f,shadeHex(base,0.3),x+2,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y+2,1,1)}for(let x=X;x<X+w;x+=2){px(f,'#fce0a8',x,Y-2,1,1);px(f,'#fce0a8',x,Y+h+1,1,1)}}
   }else{const r=p.r>>1;const bed=ti===0?['#6a5434','#7c6440','#8c7450']:ti===1?['#5a4c40','#6a5a4c','#7a6a58']:['#4c4c5c','#5c5c6c','#6c6c7c'];
    for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const e=(x*x+y*y)/(r*r);if(e>1||(e>0.72&&srnd()<(e-0.72)*3.2))continue;px(f,bed[srnd()*3|0],X+x,Y+y,1,1)}
@@ -1827,11 +1827,11 @@ function buildFloor(){
  // moss creeping from the walls and grass pushing between the stones
  {const id2=f.getImageData(0,0,FW,FH),d2=id2.data,nz=mkNoise(SEED+404,18),nz2=mkNoise(SEED+77,6);
   const mossC=ti===0?[[52,96,40],[66,120,48]]:ti===1?[[56,84,40],[74,104,46]]:[[48,90,64],[64,116,78]];
-  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const edge=Math.min(x,y,FW-1-x,FH-1-y),wall=Math.max(0,1-(edge-12)/26);const m=nz(x,y)*0.75+wall*(N.city?0.28:0.55)-0.62+nz2(x,y)*0.15-(N.city?0.22:0);
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const edge=Math.min(x,y,FW-1-x,FH-1-y),wall=Math.max(0,1-(edge-12)/26);const m=nz(x,y)*0.75+wall*(N.city?0.28:0.55)-0.62+nz2(x,y)*0.15-(N.city||N.under?0.22:0);
    if(m>0&&((x+y)&1||m>0.12)){const i=(y*FW+x)*4,cc=mossC[m>0.14?1:0],a=Math.min(1,m*5);d2[i]=d2[i]*(1-a)+cc[0]*a;d2[i+1]=d2[i+1]*(1-a)+cc[1]*a;d2[i+2]=d2[i+2]*(1-a)+cc[2]*a}}
   f.putImageData(id2,0,0);
   const gc=ti===0?['#3c8c2c','#5aa838']:['#3c7c2c','#58a838','#2c5c20'];
-  for(let k=0;k<(N.city?90:ti===0?260:520);k++){const x=srnd()*FW|0,y=srnd()*FH|0;for(let b=0;b<3;b++){const h=1+(srnd()*3|0);f.fillStyle=gc[srnd()*gc.length|0];f.fillRect(x+b-1,y-h,1,h)}}}
+  for(let k=0;k<(N.city||N.under?90:ti===0?260:520);k++){const x=srnd()*FW|0,y=srnd()*FH|0;for(let b=0;b<3;b++){const h=1+(srnd()*3|0);f.fillStyle=gc[srnd()*gc.length|0];f.fillRect(x+b-1,y-h,1,h)}}}
  N.floorCv=c;
 }
 
@@ -1855,7 +1855,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 const btnArrow=()=>({x:VW-176,y:VH-164,r:28}),btnDash=()=>({x:VW-74,y:VH-92,r:40}),btnSneak=()=>({x:VW-170,y:VH-62,r:32}),btnHit=()=>({x:VW-90,y:VH-190,r:34});
 cv.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse')return;touchMode=true;auInit();if(mode!=='play')return;
+ if(e.pointerType==='mouse')return;return;auInit();if(mode!=='play')return;
  const bd=btnDash(),bs=btnSneak();
  if(D(e.clientX,e.clientY,bd.x,bd.y)<bd.r+10){tryDash();return}
  if(D(e.clientX,e.clientY,bs.x,bs.y)<bs.r+10){sneakToggle=!sneakToggle;return}
@@ -2833,6 +2833,8 @@ const DISTRICTS={
  market:{n:['Lantern Market (by day)','Targ Latarników (za dnia)'],d:['A daylight heist. There is no darkness, so hide in the crowd: pick pockets, blend in and never run near a witness. Short and lucrative.','Skok za dnia. Nie ma ciemności, więc kryj się w tłumie: okradaj sakiewki, wtapiaj się w ludzi i nie biegaj przy świadkach. Krótko i opłacalnie.'],x:46,y:62,c:'#f878f8',mod:{day:1}},
  univ:{n:["Scholars' Row",'Zaułek Żaków'],d:['The university street: a library hall, an observatory tower and a chapel. Lenses and instruments lie about: +4 gems, loot ×1.1. Students never sleep, so more windows are lit.','Ulica uniwersytetu: gmach biblioteki, wieża obserwatorium i kaplica. Wszędzie leżą soczewki i przyrządy: +4 klejnoty, łup ×1,1. Żacy nigdy nie śpią, więc w oknach częściej pali się światło.'],x:40,y:33,c:'#58c8a8',mod:{gems:4,loot:1.1}},
  garrison:{n:['Garrison Quarter','Dzielnica Garnizonowa'],d:['Barracks, watchtowers and a drill yard. The pay chests of the watch are here: loot ×1.4 and an extra chest, but one more guard and one more hound.','Koszary, wieże strażnicze i plac musztry. Tu leżą skrzynie z żołdem straży: łup ×1,4 i dodatkowa skrzynia, ale o jednego strażnika i jednego psa więcej.'],x:53,y:84,c:'#c83020',mod:{guards:1,dogs:1,loot:1.4,chests:1}},
+ sewer:{n:['The Sumpways','Kanały'],d:['The sewers under Varrowgate: tunnels, sluices and almost no light. Few guards come down here, but the Cult of the Grey Sun does. Loot ×1.15.','Kanały pod Varrowgate: tunele, śluzy i prawie żadnego światła. Straż rzadko tu schodzi, za to schodzi Kult Szarego Słońca. Łup ×1,15.'],x:36,y:76,c:'#58a8a8',mod:{guards:-1,loot:1.15}},
+ caves:{n:["Robbers' Hollow",'Zbójecka Jama'],d:['Caves beyond the walls where bandits keep what they take from the poor of Rotwater. No Order, no lamps, only campfires. Whatever you carry out, the poor will ask about.','Jaskinie za murami, w których zbójcy trzymają to, co zabrali biedocie ze Zgniłowodzia. Żadnego Zakonu, żadnych latarni, tylko ogniska. O to, co stąd wyniesiesz, biedota jeszcze zapyta.'],x:95,y:58,c:'#c89040',mod:{loot:1.25,chests:1}},
  wood:{n:['Wildwood Edge','Skraj Dzikiego Lasu'],d:['Beyond the walls: orchards, hedges and no streets at all. Six more bushes to hide in and +3 fae gems, but country purses are thin: loot ×0.9.','Za murami: sady, żywopłoty i ani jednej ulicy. Sześć krzaków więcej do ukrycia i +3 klejnoty wróżek, ale wiejskie sakiewki są chude: łup ×0,9.'],x:93,y:84,c:'#58a838',mod:{bush:6,gems:3,loot:0.9}},
  hill:{n:['Cathedral Hill','Wzgórze Katedralne'],d:['The seat of the Order of Dawn. The last night.','Siedziba Zakonu Świtu. Ostatnia noc.'],x:78,y:20,c:'#fcfcfc',mod:{}}
 };
@@ -2917,7 +2919,7 @@ function drawArrows(){for(const a of N.arrows||[])fxArrow(a);
  for(const ps of N.passages)if(ps.rope){const A=ps.a;s.strokeStyle='#c8a060';s.lineWidth=2;s.beginPath();s.moveTo(E2(A.x),E2(A.y));s.lineTo(E2(A.x)+4,E2(A.y)-60);s.stroke();FR('#8c6034',A.x-3,A.y-4,6,6)}}
 // ---------- the planning screen (between the shop and the night)
 let MAPIMG=null;
-function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood','univ','garrison'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
+function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood','univ','garrison','sewer','caves'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
 function conOffers(nw){return withSeed('c'+nw,()=>{const fs=Object.keys(FACTIONS).sort(()=>R()-.5).slice(0,2);return fs.map(f=>{const C=pick(CONTRACTS.filter(c=>c.f===f));return{id:C.id,f,n:C.n?C.n(nw):0,g:C.g(nw)}})})}
 const SCOUT={plans:{n:['Buy the district plans','Kup plany dzielnicy'],d:['Chests and passages are marked for you all night, and sewer grates start unlocked.','Skrzynie i przejścia są oznaczone przez całą noc, a kraty kanałów otwarte.'],c:w=>14+w*3},
  patrol:{n:['Watch the patrols','Obserwuj patrole'],d:['For the first 40 seconds you see every guard and hound, even in the dark.','Przez pierwsze 40 sekund widzisz każdego strażnika i psa, nawet w ciemności.'],c:w=>12+w*3},
@@ -2935,7 +2937,7 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
 const pmod=k=>{const d=planD();return d&&DISTRICTS[d].mod[k]};
-function heistGuards(L){let add=chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
+function heistGuards(L){let add=gfx('guards')+chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
  if(pmod('day')){L=L.filter(t=>t!=='dog'&&t!=='eye'&&t!=='boss');L.splice(0,Math.min(3,L.length-2))}
  while(add>0){L.push('guard');add--}while(add<0&&L.filter(t=>t==='guard').length>1){L.splice(L.indexOf('guard'),1);add++}
  if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
@@ -3137,7 +3139,7 @@ const CODEX={
  f_knives:{c:3,n:['The Velvet Knives','Aksamitne Noże'],d:['Rival thieves with grand ambitions. They pay for big hauls.','Konkurencyjni złodzieje z wielkimi ambicjami. Płacą za duże łupy.'],p:'mask'},
  f_sump:{c:3,n:['Court of the Sumpways','Dwór Kanałów'],d:['The beggars under the city. Their king knows every grate.','Żebracy spod miasta. Ich król zna każdą kratę.'],p:'beggar'},
  f_wardens:{c:3,n:['The Grey Wardens','Szarzy Strażnicy'],d:['Old watchmen who hate the Order. They pay you to spare their men.','Starzy strażnicy, którzy nienawidzą Zakonu. Płacą, żebyś oszczędzał ich ludzi.'],p:'warden'},
- d_slums:{c:4,dist:'slums'},d_gilded:{c:4,dist:'gilded'},d_docks:{c:4,dist:'docks'},d_graves:{c:4,dist:'graves'},d_market:{c:4,dist:'market'},d_wood:{c:4,dist:'wood'},d_univ:{c:4,dist:'univ'},d_garrison:{c:4,dist:'garrison'},d_hill:{c:4,dist:'hill'},
+ d_slums:{c:4,dist:'slums'},d_gilded:{c:4,dist:'gilded'},d_docks:{c:4,dist:'docks'},d_graves:{c:4,dist:'graves'},d_market:{c:4,dist:'market'},d_wood:{c:4,dist:'wood'},d_sewer:{c:4,dist:'sewer'},d_caves:{c:4,dist:'caves'},d_univ:{c:4,dist:'univ'},d_garrison:{c:4,dist:'garrison'},d_hill:{c:4,dist:'hill'},
  goods:{c:4,n:['Hot goods','Gorący towar'],d:['Candlesticks, rings and relics. Worth a lot at the Fence, but the longer you keep them the more the city wants your head.','Świeczniki, pierścienie i relikwie. Paser dużo za nie da, ale im dłużej je trzymasz, tym bardziej miasto chce twojej głowy.']}
 };
 const CODC=[['Guards','Straż'],['Hounds','Psy'],['Folk','Ludzie'],['Factions','Frakcje'],['Ashvale','Ashvale']];
@@ -3715,7 +3717,7 @@ function shopTabs(){const t=G.shopTab|0,gn=(G.goods||[]).length,Ls=[L2('Wares','
 const tabH=i=>(G.shopTab|0)===i?'':'hidden';
 // ---------- the chronicle: everything to read, in one place
 function showMore(){const B=(a,n,d)=>`<div class="recipe"><b>${n}</b><p>${d}</p><button class="btn sm pri" data-a="${a}">${L2('Open','Otwórz')}</button></div>`;
- show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('guild',L2('The Hollow Hand','Pusta Dłoń'),L2('Guild rank, thief mastery, lifetime contracts and challenge heists.','Ranga w gildii, mistrzostwo złodziei, kontrakty i wyzwania.'))}${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
+ show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('guild',L2('The Hollow Hand','Pusta Dłoń'),L2('Guild rank, thief mastery, lifetime contracts and challenge heists.','Ranga w gildii, mistrzostwo złodziei, kontrakty i wyzwania.'))}${B('lorepages',L2('Chronicles of Ashvale','Kroniki Ashvale'),L2('Pages of lore you have found in the districts.','Karty kronik znalezione w dzielnicach.'))}${B('introplay',L2('Intro','Intro'),L2('Watch the opening again.','Obejrzyj czołówkę jeszcze raz.'))}${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
 // ---------- ladders lean on houses and lead from roof to roof; they are never dropped in the open
 function ladderSpot(B,used){for(let k=0;k<40;k++){const sd=k<20?'s':R()<0.5?'e':'w';let x,y;if(sd==='s'){x=B.x+24+R()*(B.w-48);y=B.y+B.h+18;if(B.side==='s'&&x>B.door-24&&x<B.door+2*CELL+24)continue}else{x=sd==='e'?B.x+B.w+16:B.x-16;y=B.y+B.h-10-R()*(B.h*0.4);if(B.side===sd&&y>B.door-30&&y<B.door+2*CELL+40)continue}
   if(x<40||y<40||x>W-40||y>H-40||ptBlocked(x,y,11)||ptBlocked(x,y+12,9))continue;if(used&&D(x,y,used.x,used.y)<160)continue;return{x:Math.round(x),y:Math.round(y)}}return null}
@@ -3975,7 +3977,7 @@ const CITYD={slums:1,gilded:1,docks:1,market:1,univ:1,garrison:1};
 const SPECB={market:['tavern','church','smithy'],gilded:['hall','church','tavern'],slums:['tavern','smithy'],docks:['warehouse','warehouse','tavern'],univ:['hall','church','tower','hall','tavern'],garrison:['barracks','barracks','tower','tower','smithy']};
 const KIND={church:{roof:['#4a5a78','slate'],wall:'stone',tall:1,win:'arch',tower:1,door2:1,stain:1,lit:0.8},tavern:{wall:'timber',tall:1,lit:0.9,door2:1,tav:1},barracks:{wall:'stone',flat:1,win:'slit',ban:1,door2:1,lit:0.3},hall:{roof:['#3c7a68','slate'],wall:'stone',tall:1,cols:1,win:'arch',lit:0.75,door2:1,ban:1},warehouse:{roof:['#6a4c2c','wood'],wall:'wood',door2:1,win:'none'},smithy:{roof:['#5a5a66','slate'],wall:'brick',forge:1}};
 function nightLook(w){let ti=w<=4?0:w<=8?1:w<=12?2:endlessTheme(w),city=null;const d=planD();
- if(d&&CITYD[d]){ti=1;city=d}else if(d==='wood'||d==='graves')ti=0;else if(d==='hill')ti=2;return{ti,city}}
+ let under=null,mis=null;if(d&&d.startsWith('m_')){ti=1;under='in';mis=d.slice(2)}else if(d==='caves'){ti=0;under='cave'}else if(d==='sewer'){ti=1;under='sewer'}else if(d&&CITYD[d]){ti=1;city=d}else if(d==='wood'||d==='graves')ti=0;else if(d==='hill')ti=2;return{ti,city,under,mis}}
 const HST={
  slums:{roof:[['#b0923e','thatch'],['#7a5a30','wood'],['#a08436','thatch'],['#6c4a2a','wood']],wall:['timber','wood','plaster'],lit:0.22},
  gilded:{roof:[['#a8402a','tile'],['#4a5a78','slate'],['#3c7a68','slate'],['#b85030','tile']],wall:['stone','brick','timber'],lit:0.6},
@@ -3986,10 +3988,17 @@ const HST={
 // ---------- the plan: a ring road, two cross streets and a main street cut the district into blocks
 function streetPlan(){
  const S=N.sp={houses:[],lamps:[],lines:[],grates:[],birds:[],zone:new Uint8Array(GW*GH),plaza:null,vst:[],hst:[],st:N.city};N.buildings=[];N.fountain=null;
- let a,b,c;do{a=ri(7,10);b=ri(7,10);c=26-a-b}while(c<7||c>10);const r1=ri(6,8),r2=14-r1;
- const cols=[[4,a],[7+a,b],[10+a+b,c]],rows=[[4,r1],[7+r1,r2]];S.vst=[(4+a)*CELL+60,(7+a+b)*CELL+60];S.hst=[(4+r1)*CELL+60];
- const blocks=[];for(const[cx,cw]of cols)for(const[cy,ch]of rows)blocks.push({x:cx,y:cy,w:cw,h:ch});
- const pb=R()<0.7?blocks[2+ri(0,1)]:pick(blocks);pb.plaza=1;S.plaza={x:pb.x*CELL,y:pb.y*CELL,w:pb.w*CELL,h:pb.h*CELL};
+ const blocks=[],alleys=[];S.segs=[];S.water=[];S.kind=N.city==='slums'?pick(['warren','warren','canal']):N.city==='docks'?pick(['canal','canal','bsp']):pick(['bsp','bsp','canal','boul','warren']);
+ const cut=(r,d,sw0)=>{const mustV=r.w>10,mustH=r.h>8;if(!mustV&&!mustH){blocks.push(r);return}
+  const vert=mustV&&mustH?r.w/10>r.h/8:mustV,sw=sw0||(d===0?3:S.kind==='warren'?(R()<0.7?2:3):(R()<0.35?2:3));
+  if(vert){let a,k=0;do{a=ri(5,r.w-sw-5)}while((a===11||r.w-sw-a===11)&&k++<30);S.segs.push({v:1,p:(r.x+a+sw/2)*CELL,a:r.y*CELL,b:(r.y+r.h)*CELL,sw});if(sw<3)alleys.push([r.x+a,r.y,sw,r.h]);cut({x:r.x,y:r.y,w:a,h:r.h},d+1);cut({x:r.x+a+sw,y:r.y,w:r.w-a-sw,h:r.h},d+1)}
+  else{let a,k=0;do{a=ri(4,r.h-sw-4)}while((a===9||r.h-sw-a===9)&&k++<30);S.segs.push({v:0,p:(r.y+a+sw/2)*CELL,a:r.x*CELL,b:(r.x+r.w)*CELL,sw});if(sw<3)alleys.push([r.x,r.y+a,r.w,sw]);cut({x:r.x,y:r.y,w:r.w,h:a},d+1);cut({x:r.x,y:r.y+a+sw,w:r.w,h:r.h-a-sw},d+1)}};
+ if(S.kind==='canal'){const cy=ri(10,12);S.canal=cy;cut({x:4,y:4,w:32,h:cy-6},1);cut({x:4,y:cy+4,w:32,h:17-cy},1);
+  const br=[ri(5,8),ri(17,20),ri(29,32)];S.bridges=br.map(b=>({x:b*CELL,y:cy*CELL,w:2*CELL,h:2*CELL}));let x0=BW;for(const b of br.concat([99])){const x1=b===99?W-BW:b*CELL;if(x1-x0>8){const o={x:x0,y:cy*CELL+4,w:x1-x0,h:2*CELL-8,k:'w',water:1,nolos:1,noRock:1};N.obs.push(o);S.water.push(o)}x0=(b+2)*CELL}}
+ else if(S.kind==='boul'){const a=ri(6,7);S.boul=(4+a+2)*CELL;S.segs.push({v:0,p:S.boul,a:4*CELL,b:36*CELL,sw:4});cut({x:4,y:4,w:32,h:a},1);cut({x:4,y:8+a,w:32,h:13-a},1)}
+ else cut({x:4,y:4,w:32,h:17},0);
+ S.vst=[];S.hst=[];
+ const pb=blocks.filter(b=>b.w>=6&&b.h>=5).sort((p,q)=>Math.hypot(p.x+p.w/2-20,p.y+p.h/2-12.5)-Math.hypot(q.x+q.w/2-20,q.y+q.h/2-12.5))[0]||blocks.slice().sort((p,q)=>q.w*q.h-p.w*p.h)[0];pb.plaza=1;S.plaza={x:pb.x*CELL,y:pb.y*CELL,w:pb.w*CELL,h:pb.h*CELL};
  const zf=(x,y,w,h,v)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)S.zone[j*GW+i]=v};
  const lots=[];
  for(const B of blocks){zf(B.x,B.y,B.w,B.h,B.plaza?2:1);if(B.plaza)continue;
@@ -3997,6 +4006,7 @@ function streetPlan(){
    for(let k=0,n=ri(1,2);k<n;k++)S.lines.push({x1:(B.x+l1)*CELL-2,x2:(B.x+l1+2)*CELL+2,y:(B.y+rnd(0.8,B.h-0.6))*CELL,ph:R()*6,n:ri(3,4),seed:ri(0,99)})}
   for(const[lx,lw]of xs){let ys=[[B.y,B.h]];if(hsp)ys=R()<0.5?[[B.y,3],[B.y+5,B.h-5]]:[[B.y,B.h-5],[B.y+B.h-3,3]];else if(B.h>=8&&R()<0.6)ys=[[B.y,3],[B.y+5,B.h-5]];
    for(const[ly,lh]of ys)lots.push({x:lx,y:ly,w:lw,h:lh,B,top:ly===B.y})}}
+ for(const a of alleys)zf(a[0],a[1],a[2],a[3],1);if(S.canal){zf(1,S.canal,38,2,5);for(const b of S.bridges)zf(b.x/CELL,S.canal,2,2,4)}
  const house=(x,y,w,h,top,kind,hs)=>{if(w<2||h<2)return null;const o={x:x*CELL,y:y*CELL,w:w*CELL,h:h*CELL,k:'h',house:1,noRock:1,tall:top&&R()<0.6,hs:hs==null?ri(0,9999):hs,kind:kind||null};if(kind==='tower'){o.x+=6;o.y+=6;o.w-=12;o.h-=12}N.obs.push(o);S.houses.push(o);zf(x,y,w,h,3);return o};
  // two or three houses can be entered; the rest of their lot becomes a neighbour or a yard
  const want=N.city==='gilded'||N.city==='univ'?3:2,used=new Set();let id=0;
@@ -4029,6 +4039,7 @@ function streetPlan(){
  // lamp posts: at house corners, around the square and where streets meet
  for(const h of S.houses){S.lamps.push({x:h.x+10,y:h.y+h.h+12},{x:h.x+h.w-10,y:h.y+h.h+12},{x:h.x-12,y:h.y+h.h*0.5},{x:h.x+h.w+12,y:h.y+h.h*0.5})}
  for(const[ox,oy]of[[0,0],[1,0],[0,1],[1,1]])S.lamps.push({x:P0.x+14+ox*(P0.w-28),y:P0.y+18+oy*(P0.h-30)});
+ if(S.boul)for(let x=260;x<W-200;x+=230)S.lamps.push({x,y:S.boul});for(const b of S.bridges||[]){S.lamps.push({x:b.x-12,y:b.y-10},{x:b.x+b.w+12,y:b.y+b.h+22})}
  for(let i=0;i<8;i++){const h=pick(S.houses);if(h.kind!=='tower')S.birds.push({h,x:h.x+rnd(10,h.w-10),dy:rnd(4,h.h*0.4),ph:R()*9,fly:0})}
  for(const p of S.lamps){p.x=Math.round(p.x);p.y=Math.round(p.y);p.lamp=1}
  S.lamps=S.lamps.filter(p=>!ptBlocked(p.x,p.y,7)&&!N.buildings.some(B=>rectOv({x:p.x,y:p.y,w:1,h:1},B,30)));
@@ -4163,12 +4174,14 @@ function streetFloor(d,FW,FH,fbm,nz,nz2){
  const rc=[];for(const h of S.houses)rc.push([h.x/2,h.y/2,(h.x+h.w)/2,(h.y+h.h)/2]);for(const B of N.buildings)rc.push([B.x/2,B.y/2,(B.x+B.w)/2,(B.y+B.h)/2]);
  const CS=7,cg=[],CW=Math.floor(FW/CS)+2;for(let j=0;j<=FH/CS+1;j++)for(let i=0;i<=FW/CS+1;i++)cg.push([i*CS+srnd()*CS,j*CS+srnd()*CS,srnd()*4|0]);
  const P0=S.plaza,pcx=(P0.x+P0.w/2)/2,pcy=(P0.y+P0.h/2)/2,plank=[[112,88,60],[98,76,50],[124,98,68],[90,70,46]];
- const vs=S.vst.map(v=>v/2),hs=S.hst.map(v=>v/2),CL=CELL/2;
+ const sg=S.segs.filter(g=>g.sw>=3).map(g=>({v:g.v,p:g.p/2,a:g.a/2,b:g.b/2})),CL=CELL/2;
  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,t=fbm(x,y);
   let dm=99,ins=false,south=false;for(const r of rc){const dx=x<r[0]?r[0]-x:x>=r[2]?x-r[2]+1:0,dy=y<r[1]?r[1]-y:y>=r[3]?y-r[3]+1:0;if(!dx&&!dy){ins=true;break}const dd=dx>dy?dx:dy;if(dd<dm){dm=dd;south=dy>0&&y>=r[3]&&!dx}}
   if(ins){d[i]=34;d[i+1]=26;d[i+2]=22;d[i+3]=255;continue}
   const z=S.zone[Math.min(GH-1,(y/CL)|0)*GW+Math.min(GW-1,(x/CL)|0)];let col,k=0.9+t*0.24;
   if(st==='docks'&&y>FH-80&&z===0&&dm>5){const row=(y/5)|0,yr=y%5,sx=(x+(row%2)*13)%26;col=plank[(row*7+((x+(row%2)*13)/26|0)*3)%4];if(yr===4||sx===0)col=[44,32,22];else if(yr===0)k+=0.1;if(sx===2&&yr===2)col=[40,30,24]}
+  else if(z===4){const sx=x%5;col=plank[((x/5|0)*3+((y+(x/5|0)*7)/20|0))%4];if(sx===0||(y+(x/5|0)*7)%20===0)col=[44,32,22];const bx=x%CL;if(bx<2||bx>CL-3){col=[70,70,80];k=1}}
+  else if(z===5){col=[14,28,52];k=1}
   else if(z===2&&st==='garrison'){col=PA.mud;k=0.9+t*0.3;if(nz2(x/2.5,y/2.5)>0.7)k*=0.9;const ex=Math.min(x-P0.x/2,(P0.x+P0.w)/2-1-x,y-P0.y/2,(P0.y+P0.h)/2-1-y);if(ex<3&&ex>=0){col=ex===2?PA.joint:PA.walk;k=1}else{const r=Math.hypot(x-pcx,y-pcy);if(Math.abs(r-40)<1||Math.abs(r-22)<1){col=[200,190,160];k=0.8}}}
   else if(z===2){const dx=x-pcx,dy=y-pcy,r=Math.hypot(dx,dy),ring=(r/5)|0,u=(Math.atan2(dy,dx)+Math.PI)*Math.max(1,ring*5),seg=((u+ring*2.5)/6)|0;
    if(r<7){col=PA.walk;k+=0.05}else if(r%5<1||(u+ring*2.5)%6<1)col=PA.joint;else{col=PA.a[(ring*5+seg*3)%4];if(ring%4===0)k+=0.12}
@@ -4182,13 +4195,12 @@ function streetFloor(d,FW,FH,fbm,nz,nz2){
     if(d2-d1<1.1)col=PA.joint;else{col=PA.a[best[2]];if(d1<1.6)k+=0.1;else if(d2-d1<2.2)k-=0.1}}
    if(z===1)k*=0.8;
    if(z===0){ // a gutter down the middle of each street, and the ruts of cart wheels
-    for(const v of vs){const a=Math.abs(x-v);if(a<1&&y>14&&y<FH-14)k*=0.55;else if(a===1)k*=1.1;else if((a===9||a===10)&&nz2(x/3,y/9)>0.4)k*=0.84}
-    for(const v of hs){const a=Math.abs(y-v);if(a<1&&x>14&&x<FW-14)k*=0.55;else if(a===1)k*=1.1;else if((a===9||a===10)&&nz2(x/9,y/3)>0.4)k*=0.84}}}
+    for(const g of sg){const q=g.v?y:x;if(q<g.a||q>g.b)continue;const a=Math.abs((g.v?x:y)-g.p);if(a<1)k*=0.55;else if(a===1)k*=1.1;else if((a===9||a===10)&&nz2(x/(g.v?3:9),y/(g.v?9:3))>0.4)k*=0.84}}}
   if(dm<3)k*=0.74;else if(south&&dm<8)k*=0.86;
   d[i]=Math.min(255,col[0]*k);d[i+1]=Math.min(255,col[1]*k);d[i+2]=Math.min(255,col[2]*k);d[i+3]=255}}
 function streetDecals(f){const S=N.sp;
  const grate=(X,Y)=>{px(f,'#000000',X-4,Y-3,9,7);px(f,'#3c3c48',X-3,Y-2,7,5);for(let i=-3;i<4;i+=2)px(f,'#0c0c14',X+i,Y-2,1,5);px(f,'#5c5c68',X-3,Y-2,7,1)};
- for(const v of S.vst)for(const yy of[rnd(220,380),rnd(620,800)]){grate(v>>1,yy>>1);S.grates.push({x:v,y:yy&~1})}for(const v of S.hst)for(const xx of[rnd(240,500),rnd(900,1300)]){grate(xx>>1,v>>1);S.grates.push({x:xx&~1,y:v})}
+ for(const g of S.segs){if(g.sw<3)continue;const q=rnd(g.a+40,g.b-40)&~1,X=g.v?g.p:q,Y=g.v?q:g.p;grate(X>>1,Y>>1);S.grates.push({x:X,y:Y})}
  // earth beds under the hedges, straw and litter by the walls
  for(const b of N.bushes){const X=b.x>>1,Y=(b.y>>1)+2,r=(b.r>>1)+2;for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const e=(x*x)/(r*r)+(y*y)/(r*r*0.6);if(e>1)continue;px(f,e>0.78?((x+y)&1?'#6c6c78':'#8c8c98'):srnd()<0.3?'#4a3420':'#3c2814',X+x,Y+y)}}
  for(const h of S.houses)for(let i=0,n=h.w/26|0;i<n;i++){const X=(h.x+srnd()*h.w)>>1,Y=((h.y+h.h)>>1)+1+(srnd()*4|0);if(N.city==='slums'||srnd()<0.4){px(f,'#c8a848',X,Y,3,1);px(f,'#a08430',X+1,Y+1,2,1)}else px(f,srnd()<0.5?'#3c3428':'#8c7c60',X,Y,1,1)}
@@ -4205,7 +4217,7 @@ function drawStreetLamp(t){const x=t.x,y=t.y;FR('rgba(0,0,0,.4)',x-7,y+2,14,4);
 const SIGNS=[P=>{P('#c8a060',2,2,5,5);P('#fcfcfc',2,2,5,1);P('#c8a060',7,3,2,3)},P=>{P('#8c6034',2,2,3,6);P('#8c6034',2,6,7,2)},P=>{P('#f8d878',2,2,3,3);P('#f8d878',4,4,5,1);P('#f8d878',7,5,1,2)},P=>{P('#d8a858',1,3,8,4);P('#f0c878',2,3,6,1)},P=>{P('#a4c4d8',1,4,6,3);P('#a4c4d8',7,3,2,5);P('#000000',2,5,1,1)}];
 const signBoard=k=>fxSpr('sgb'+k,11,10,P=>{P('#000000',0,0,11,10);P('#5a3818',1,1,9,8);P('#7a5028',1,1,9,1);SIGNS[k](P)});
 const banDraw=(x,y,ph,col,w,h)=>{const t=N.time,wv=wind(x);FR('#000000',x-2,y-2,w+4,4);FR('#c8a030',x,y,w,2);for(let k=0;k<h;k+=4){const sw=Math.round(Math.sin(t*2.2+ph+k*0.25)*(k/h)*(1.2+wv*3))*2;FR('#000000',x-2+sw,y+2+k,w+4,6);FR(k>h-6?shadeHex(col,-0.3):col,x+sw,y+2+k,w,4);if(k===8)FR('#f8d878',x+sw+w/2-2,y+2+k,4,4);FR(shadeHex(col,0.3),x+sw,y+2+k,2,4)}};
-function streetOver(){const S=N.sp;if(!S)return;const t=N.time,night=!N.day,low=PREF.low;
+function streetOver(){const S=N.sp;if(!S)return;waterGlints();const t=N.time,night=!N.day,low=PREF.low;
  for(const h of S.houses){if(!inV(h.x+h.w/2,h.y+h.h/2)&&!inV(h.x,h.y)&&!inV(h.x+h.w,h.y+h.h)&&!inV(h.x,h.y+h.h)&&!inV(h.x+h.w,h.y))continue;
   if(h.sign){const g=h.sign,sw=Math.round(Math.sin(t*1.6+g.ph)*(1+wind(g.x)*2));FR('#000000',g.x-4,g.y-2,14,4);FR('#34343e',g.x-2,g.y,12,2);FR('#34343e',g.x+2+sw*0.5,g.y+2,2,4);FR('#34343e',g.x+8+sw*0.5,g.y+2,2,4);DI(signBoard(g.k),g.x-4+sw*2,g.y+6)}
   if(h.vane){const v=h.vane,a=t*0.7+wind(v.x)*3+h.hs,dx=Math.round(Math.cos(a)*6)*2,up=Math.sin(a)>0;FR('#000000',v.x-2,v.y-22,4,22);FR('#c8a030',v.x,v.y-20,2,20);FR('#000000',v.x-Math.abs(dx)-2,v.y-26,Math.abs(dx)*2+4,6);FR('#f8d878',v.x-Math.abs(dx),v.y-24,Math.abs(dx)*2+2,2);FR('#fcfcfc',v.x+(up?dx:-dx),v.y-24,2,2)}
@@ -4248,6 +4260,51 @@ function paintCrate(o){SEED=o.x*11+o.y*5;const ow=o.w>>1,oh=o.h>>1,Hh=9,c=mkC(ow
   if(ow>30){px(x,'#4a3018',(ow>>1)-1,0,2,oh+Hh)}if(srnd()<0.5){px(x,'#2c1c10',(ow>>2),oh+3,4,3);px(x,'#c8a060',(ow>>2)+1,oh+4,2,1)}}
  const oc=outline(c);return{c:oc,dx:o.x-2,dy:o.y-Hh*2-2}}
 
+function paintWater(o){const w=o.w>>1,h=o.h>>1,c=mkC(w,h),x=c.getContext('2d');SEED=o.x+o.y*3;px(x,'#0e2040',0,0,w,h);for(let i=0;i<w*h/26;i++){const X=srnd()*w|0,Y=6+(srnd()*(h-8)|0);px(x,srnd()<0.5?'#16305a':'#0a1830',X,Y,3+(srnd()*5|0),1)}
+ for(let X=0;X<w;X++){const j=(X%6===0);px(x,'#4c4c58',X,0,1,5);px(x,j?'#2c2c38':'#74747e',X,0,1,1);px(x,j?'#2c2c38':'#5c5c68',X,2,1,1);px(x,'#1c1c28',X,5,1,1);px(x,'#2a4a3a',X,4,1,(X*7%5===0)?2:0)}px(x,'#4c4c58',0,h-2,w,2);px(x,'#74747e',0,h-2,w,1);return{c,dx:o.x,dy:o.y}}
+function waterGlints(){const S=N.sp;if(!S||!S.water||!S.water.length)return;const t=N.time;for(const o of S.water){for(let i=0;i<o.w/40;i++){const X=o.x+((i*97+t*(14+(i%3)*6))%(o.w-12)),Y=o.y+16+((i*53)%(o.h-24));if(!inV(X,Y))continue;s.globalAlpha=0.3+0.3*Math.sin(t*2+i);FR(i%3?'#2c5a8c':'#7ab0d8',Math.round(X/2)*2,Y&~1,6+(i%3)*4,2)}}s.globalAlpha=1}
+// a roof fades when you stand behind it, so you never lose sight of the thief
+function houseFade(o){if(!P||mode!=='play'||!o.spr)return false;return P.x>o.x-6&&P.x<o.x+o.w+6&&P.y<o.y+4&&P.y>o.spr.dy-4}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= Under Ashvale: the sewers of the Sumpways and the bandit caves beyond the walls
+function underPlan(){const cave=N.under==='cave',U=N.up={lamps:[],rooms:[],pools:[],g:new Uint8Array(GW*GH).fill(1)};N.buildings=[];N.fountain=null;
+ const R0=R;if(N.mis)R=seeded(hashStr('mission-'+N.mis));
+ const g=U.g,carve=(x,y,w,h)=>{for(let j=Math.max(1,y);j<Math.min(GH-1,y+h);j++)for(let i=Math.max(1,x);i<Math.min(GW-1,x+w);i++)g[j*GW+i]=0};
+ const leaves=[],split=(r,d)=>{const cv=r.w>=17,chh=r.h>=13;if(d>4||(!cv&&!chh)||(d>1&&R()<0.12)){leaves.push(r);return}
+  if(cv&&(!chh||r.w/GW>r.h/GH)){const a=ri(8,r.w-8);split({x:r.x,y:r.y,w:a,h:r.h},d+1);split({x:r.x+a,y:r.y,w:r.w-a,h:r.h},d+1)}else{const a=ri(6,r.h-6);split({x:r.x,y:r.y,w:r.w,h:a},d+1);split({x:r.x,y:r.y+a,w:r.w,h:r.h-a},d+1)}};
+ split({x:1,y:1,w:GW-2,h:GH-2},0);
+ for(const l of leaves){const w=ri(Math.min(5,l.w-2),l.w-2),h=ri(Math.min(4,l.h-2),l.h-2),x=l.x+ri(1,Math.max(1,l.w-w-1)),y=l.y+ri(1,Math.max(1,l.h-h-1)),rm={x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)};U.rooms.push(rm);carve(x,y,w,h);
+  if(cave)for(let k=0;k<3;k++)carve(x+ri(-1,w-2),y+ri(-1,h-2),ri(2,3),ri(2,3))}
+ // every room joins its nearest neighbour, then the next one along, so there is always a second way round
+ const link=(a,b)=>{const wd=cave?2:2;if(R()<0.5){carve(Math.min(a.cx,b.cx),a.cy,Math.abs(a.cx-b.cx)+wd,wd);carve(b.cx,Math.min(a.cy,b.cy),wd,Math.abs(a.cy-b.cy)+wd)}else{carve(a.cx,Math.min(a.cy,b.cy),wd,Math.abs(a.cy-b.cy)+wd);carve(Math.min(a.cx,b.cx),b.cy,Math.abs(a.cx-b.cx)+wd,wd)}};
+ const rs=U.rooms.slice().sort((a,b)=>a.cx-b.cx);for(let i=1;i<rs.length;i++)link(rs[i-1],rs[i]);const ry=U.rooms.slice().sort((a,b)=>a.cy-b.cy);for(let i=2;i<ry.length;i+=2)link(ry[i-2],ry[i]);
+ const hx=Math.floor(N.hide.x/CELL),hy=Math.floor(N.hide.y/CELL),hr={cx:hx+1,cy:hy+1};carve(hx-1,hy-1,5,5);link(hr,U.rooms.slice().sort((a,b)=>Math.hypot(a.cx-hr.cx,a.cy-hr.cy)-Math.hypot(b.cx-hr.cx,b.cy-hr.cy))[0]);
+ // rock becomes as few rectangles as possible
+ const used=new Uint8Array(GW*GH);for(let j=1;j<GH-1;j++)for(let i=1;i<GW-1;i++){if(!g[j*GW+i]||used[j*GW+i])continue;let w=0;while(i+w<GW-1&&g[j*GW+i+w]&&!used[j*GW+i+w]&&w<12)w++;let h=1;outer:while(j+h<GH-1&&h<8){for(let k=0;k<w;k++)if(!g[(j+h)*GW+i+k]||used[(j+h)*GW+i+k])break outer;h++}
+  for(let b=0;b<h;b++)for(let a=0;a<w;a++)used[(j+b)*GW+i+a]=1;const x0=i===1?BW:i*CELL,y0=j===1?BW:j*CELL,x1=i+w>=GW-1?W-BW:(i+w)*CELL,y1=j+h>=GH-1?H-BW:(j+h)*CELL;N.obs.push({x:x0,y:y0,w:x1-x0,h:y1-y0,k:'w',mass:1,noRock:1,hs:ri(0,999)})}
+ for(const r of U.rooms){const big=r.w>=6&&r.h>=5;
+  if(!cave&&big&&R()<0.6){const o={x:(r.cx-1)*CELL+6,y:(r.cy-1)*CELL+6,w:2*CELL-12,h:2*CELL-12,k:'w',water:1,nolos:1,noRock:1};N.obs.push(o);U.pools.push(o);U.lamps.push({x:r.x*CELL+18,y:r.y*CELL+40})}
+  else if(cave&&R()<0.75)U.lamps.push({x:r.cx*CELL+rnd(-10,10),y:r.cy*CELL+rnd(-6,10),brazier:1});else if(R()<0.6)U.lamps.push({x:r.x*CELL+18,y:r.y*CELL+40})}
+ R=R0;N.weather='clear'}
+const UST={manor:{top:'#5a2c30',face:['#7a5630','#3c2814'],fl:'parquet'},cult:{top:'#2c2434',face:['#4a3c58','#1c1626'],fl:'slab',tint:[58,40,62]},ship:{top:'#4a3018',face:['#6c4a28','#2c1c10'],fl:'plank'},bank:{top:'#8c8c98',face:['#b4b4c0','#5c5c68'],fl:'checker'},obs:{top:'#3c4a68',face:['#5a6a8c','#28324a'],fl:'slab',tint:[52,62,92]}};
+function paintMass(o){SEED=o.hs*13+o.x;const cave=N.under==='cave',ow=o.w>>1,oh=o.h>>1,Hh=14,c=mkC(ow,oh+Hh),x=c.getContext('2d'),ST=UST[N.mis],A=cave?T4('#5a4a3c'):ST?T4(ST.top):T4('#4a4658');
+ for(let y=0;y<oh;y++)for(let xx=0;xx<ow;xx++){let t;if(cave){const n=((xx*7+y*13+o.hs)%11)+((xx>>2)*5+(y>>2)*3+o.hs)%7;t=n<4?0:n<11?1:n<15?2:1;const e=Math.min(xx,y,ow-1-xx);if(e<2)t=Math.min(3,t+1)}else{const row=(y/5)|0,off=(row%2)*4;t=(y%5===4||(xx+off)%8===0)?0:((xx*3+row*5)%7===0?2:1)}px(x,A[t],xx,y)}
+ px(x,A[3],0,0,ow,1);
+ if(cave){for(let xx=0;xx<ow;xx++){const hgt=Hh-((xx*5+o.hs)%4);for(let y=0;y<hgt;y++){const t=y<2?2:(xx*3+y*7+o.hs)%9<2?2:y>hgt-3?0:1;px(x,shadeHex(A[t],-0.18),xx,oh+y)}}for(let i=0;i<ow/14;i++){const X=srnd()*(ow-3)|0;px(x,'#6ca048',X,oh-1,2+(srnd()*3|0),1)}}
+ else if(ST){brickFace(x,0,oh,ow,Hh,ST.face[0],ST.face[1]);if(N.mis==='manor'){px(x,'#6a2c34',0,oh,ow,6);for(let i=2;i<ow;i+=6)px(x,'#8c3c44',i,oh+2,2,2);px(x,'#c8a030',0,oh+6,ow,1);for(let i=10;i<ow-8;i+=34){px(x,'#000000',i-1,oh+1,9,9);px(x,'#c8a030',i,oh+2,7,7);px(x,['#2c5a7a','#5a7a2c','#7a2c5a'][(i+o.hs)%3],i+1,oh+3,5,5)}}else if(N.mis==='bank'){px(x,'#f8d878',0,oh,ow,1);px(x,'#c8a030',0,oh+Hh-3,ow,1)}else if(N.mis==='cult'){for(let i=6;i<ow-4;i+=22){px(x,'#a81c10',i,oh+3,1,8);px(x,'#a81c10',i-2,oh+5,5,1);px(x,'#f83800',i,oh+5,1,1)}}else if(N.mis==='ship'){for(let i=8;i<ow-6;i+=30){px(x,'#000000',i-1,oh+3,8,8);px(x,'#8c8c98',i,oh+4,6,6);px(x,'#16305a',i+1,oh+5,4,4)}}}
+ else{brickFace(x,0,oh,ow,Hh,'#5c5870','#2c2a3c');for(let i=0;i<ow/12;i++){const X=srnd()*(ow-2)|0,L=3+(srnd()*8|0);px(x,'#2a4a3a',X,oh+Hh-L,1,L);px(x,'#3c6a4a',X,oh+Hh-L,1,2)}px(x,'#1c1a28',0,oh+Hh-2,ow,2)}
+ return{c,dx:o.x,dy:o.y-Hh*2}}
+function underFloor(d,FW,FH,fbm,nz,nz2){const cave=N.under==='cave',U=N.up,CL=CELL/2,ST=UST[N.mis];
+ for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const i=(y*FW+x)*4,t=fbm(x,y);let col,k=0.88+t*0.26;
+  if(cave){const n=nz(x/22,y/22);col=n>0.6?[78,62,46]:n>0.42?[92,74,54]:[104,86,62];if(nz2(x/2,y/2)>0.78){col=[124,112,96];k=1}else if(nz2(x/3+7,y/3)>0.8)k*=0.8}
+  else if(ST&&ST.fl==='plank'){const row=(y/6)|0,sx=(x+(row%2)*17)%34;col=[[150,118,78],[136,106,70],[162,128,86]][(row*5+((x+(row%2)*17)/34|0)*3)%3];if(y%6===5||sx===0)col=[70,50,30];else if(y%6===0)k+=0.08}
+  else if(ST&&ST.fl==='parquet'){const bx=(x/8)|0,by=(y/8)|0,hz=(bx+by)%2,q=hz?y%8:x%8;col=[[146,104,62],[132,92,54],[158,114,70]][(bx*3+by*5)%3];if(q%4===3)col=[92,62,36];if(x%8===0||y%8===0)col=[78,52,30];
+   for(const r of U.rooms){if(r.w<5||r.h<4)continue;const rx=(r.x+1)*CL,ry=(r.y+1)*CL,rw=(r.w-2)*CL,rh=(r.h-2)*CL;if(x>=rx&&x<rx+rw&&y>=ry&&y<ry+rh){const e=Math.min(x-rx,y-ry,rx+rw-1-x,ry+rh-1-y);col=e<1?[200,160,48]:e<3?[110,28,36]:e===3?[200,160,48]:((x+y)%6===0||(x-y+600)%6===0)?[150,44,52]:[128,34,42];k=0.95+t*0.1}}}
+  else if(ST&&ST.fl==='checker'){const q=((x/10|0)+(y/10|0))%2;col=q?[196,196,204]:[52,52,64];if(x%10===0||y%10===0)col=[30,30,40];else if(q&&(x*7+y*3)%13===0)col=[170,170,182]}
+  else{const row=(y/8)|0,off=(row%2)*6,jt=y%8===0||(x+off)%12===0;col=jt?[26,28,36]:[[70,74,84],[62,66,78],[78,80,90]][(((x+off)/12|0)*5+row*3)%3];if(!jt&&y%8===1)k+=0.08;if(ST&&ST.tint){if(!jt)col=[ST.tint[0]+(((x+off)/12|0)*5+row*3)%3*8,ST.tint[1]+(((x+off)/12|0)*3+row)%3*6,ST.tint[2]+((x+off)/12|0)%2*8];if(N.mis==='cult'&&(x*13+y*7)%211===0){col=[200,40,24];k=1}if(N.mis==='obs'&&(x*11+y*17)%173===0){col=[248,216,120];k=1}}else if(nz(x/26,y/26)>0.62){col=[40,58,60];k=0.85+t*0.3}}
+  d[i]=col[0]*k;d[i+1]=col[1]*k;d[i+2]=col[2]*k;d[i+3]=255}}
+
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= Old Ashvale: skeletons that fear the light, will-o'-wisps that give you away, gargoyles that see only movement, and the riddles of the saints' shrines
 const BONE='#e8e0c8',BONED='#a89c80';
@@ -4278,7 +4335,7 @@ function monFree(x,y){return !ptBlocked(x,y,7)&&x>BW+8&&y>BW+8&&x<W-BW-8&&y<H-BW
 function fantasyUpdate(dt){if(!N||!N.mons||mode!=='play')return;const hidden=P.inHide||P.layer;
  for(const m of N.mons){m.t+=dt;const d=D(m.x,m.y,P.x,P.y);
   if(m.k==='skel'){
-   if(m.st==='pile'){if(!hidden&&(d<58||(d<135&&P.moving&&!P.sneak))){m.st='rise';m.T=0.8;txt(m.x,m.y-20,L2('…clack','…klek'),BONE);tip('skel',L2('Skeletons hear running feet. They fear the light, so a lit street stops them; a blow scatters them for a while.','Szkielety słyszą bieg. Boją się światła, więc zatrzyma je oświetlona ulica; cios rozsypuje je na chwilę.'))}}
+   if(m.st==='pile'){if(m.dead)continue;if(!hidden&&(d<58||(d<135&&P.moving&&!P.sneak))){m.st='rise';m.T=0.8;txt(m.x,m.y-20,L2('…clack','…klek'),BONE);tip('skel',L2('Skeletons hear running feet. They fear the light, so a lit street stops them; a blow scatters them for a while.','Szkielety słyszą bieg. Boją się światła, więc zatrzyma je oświetlona ulica; cios rozsypuje je na chwilę.'))}}
    else if(m.st==='rise'){m.T-=dt;if(m.T<=0)m.st='walk'}
    else if(m.st==='broken'){m.T-=dt;if(m.T<=0){m.st='rise';m.T=0.8}}
    else{const lost=hidden||d>340;m.lose=lost||P.inBush?(m.lose||0)+dt:0;if(m.lose>3){m.st='pile';m.lose=0;continue}
@@ -4325,6 +4382,325 @@ function fantasyOver(){if(!N||!N.mons)return;const t=N.time;
 function fantasyGlows(glow){if(!N||!N.mons)return;const t=N.time;for(const m of N.mons){if(m.k==='wisp'&&m.st!=='gone')glow(m.x,m.y-20,40,m.st==='chase'?'255,250,140':'90,250,220',0.55+0.15*Math.sin(t*6+m.ph));else if(m.k==='skel'&&m.st==='walk')glow(m.x,m.y-34,10,'90,250,160',0.5)}
  const z=N.puz;if(z&&z.k==='candles'&&!z.solved)for(let i=0;i<5;i++)if(z.cur[i])glow(z.cx(i),z.cy-18,18,'255,200,110',0.5)}
 {const _hn=heistNight;heistNight=function(){_hn();fantasyNight()};const _hu=heistUpdate;heistUpdate=function(dt){_hu(dt);fantasyUpdate(dt)};const _ws=worldSorted;worldSorted=function(L){_ws(L);fantasySorted(L)};const _so=streetOver;streetOver=function(){_so();fantasyOver()}}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= Other people of the night: bandits, pirates, cultists of the Grey Sun, a necromancer, the Quiet Men; sudden events; livelier guards; things you can always see
+const repA=(f,n)=>{G.rep=G.rep||{};G.rep[f]=Math.max(0,(G.rep[f]||0)+n)};
+const gfx=k=>{const f=G&&G.fx&&G.fx[k];return f&&f.until>=G.wave?f.n:0};
+const HUMP={bandit:{hat:'#6a4a2a',skin:'#e0b080',top:'#3c6a34',leg:'#4a3420',acc:'#a81c10'},pirate:{hat:'#a81c10',skin:'#d8a070',top:'#e8e0d0',leg:'#2c3c5c',acc:'#2c6ab0',stripe:1},cultist:{hat:'#7a1418',skin:'#1c1018',top:'#8c1c20',robe:1,eye:'#f8d878'},necro:{hat:'#3c1c58',skin:'#1c1018',top:'#4a2470',robe:1,eye:'#58f898',staff:1},assassin:{hat:'#14141c',skin:'#14141c',top:'#24243a',leg:'#101018',acc:'#a81c10',eye:'#fcfcfc'},thug:{hat:'#3c3c48',skin:'#d09870',top:'#6c4a28',leg:'#3c2814',acc:'#3c3c48'},courier:{hat:'#2c5a9a',skin:'#e0b080',top:'#c8b070',leg:'#4a3420',acc:'#7a5630',bag:1},beggar:{hat:'#5c5c50',skin:'#c8a080',top:'#6c6c5c',robe:1}};
+const humSpr=(k,f,flip)=>fxSpr('hm'+k+f+(flip?'f':''),14,22,P0=>{const C=HUMP[k],P=(c,x,y,w=1,h=1)=>P0(c,flip?14-x-w:x,y,w,h);
+ if(f===6){P('#000000',0,14,14,8);P(C.top,2,16,8,4);P(shadeHex(C.top,-0.25),2,19,8,1);P(C.hat,10,15,3,4);P(C.skin,10,17,2,2);P(C.leg||C.top,0,17,3,3);return}
+ const st=f<4?f:0,b=(st&1)?1:0,cast=f===5,hood=k==='cultist'||k==='necro'||k==='assassin';
+ if(C.robe){P('#000000',2,12-b,10,10+b);P(C.top,3,12-b,8,9+b);P(shadeHex(C.top,-0.25),8,12-b,3,9+b);P(shadeHex(C.top,0.2),3,12-b,1,9+b);for(let i=0;i<4;i++)P(shadeHex(C.top,-0.4),3+i*2+((st+i)&1),20,1,1)}
+ else{const l=st===1?-1:st===3?1:0;P('#000000',3,14,8,8);P(C.leg,4+l,15,2,6-(st===1?1:0));P(C.leg,8-l,15,2,6-(st===3?1:0));P(shadeHex(C.leg,-0.3),4+l,20-(st===1?1:0),3,1);P(shadeHex(C.leg,-0.3),8-l,20-(st===3?1:0),3,1)}
+ P('#000000',2,6-b,10,9);P(C.top,3,7-b,8,7);P(shadeHex(C.top,0.2),3,7-b,2,7);P(shadeHex(C.top,-0.25),9,7-b,2,7);if(C.stripe)for(let y=8;y<14;y+=2)P('#2c6ab0',3,y-b,8,1);if(C.acc&&!C.robe)P(C.acc,3,12-b,8,1);
+ const sw=st===1?1:st===3?-1:0,hand=hood?C.top:C.skin;
+ if(cast){P('#000000',0,2-b,3,8);P(C.top,1,3-b,2,6);P(hand,1,2-b,2,2);P('#000000',11,2-b,3,8);P(C.top,11,3-b,2,6);P(hand,11,2-b,2,2)}else{P(C.top,1,8-b+sw,2,5);P(hand,1,12-b+sw,2,1);P(shadeHex(C.top,-0.25),11,8-b-sw,2,5);P(hand,11,12-b-sw,2,1)}
+ P('#000000',3,1-b,8,7);P(C.skin,4,3-b,6,4);P(C.hat,4,2-b,6,2);P(shadeHex(C.hat,0.25),4,2-b,2,1);
+ if(hood){P(C.hat,3,3-b,1,5);P(C.hat,10,3-b,1,5);P(C.eye,5,5-b,1,1);P(C.eye,8,5-b,1,1);if(k==='assassin')P(C.acc,4,7-b,6,1)}
+ else{P('#000000',5,5-b,1,1);P('#000000',8,5-b,1,1);if(k==='pirate'){P('#000000',8,4-b,2,2);P(C.hat,10,3-b,2,2)}if(k==='bandit'||k==='thug')P(C.acc,4,6-b,6,1)}
+ if(C.staff){P('#000000',12,0,2,22);P('#6c4a28',13,2,1,19);P('#58f898',12,0,2,2)}
+ if(C.bag){P('#000000',9,9-b,5,6);P(C.acc,10,10-b,3,4)}
+ if(k==='pirate'&&!cast)P('#c8c8d0',0,8-b+sw,1,5);if(k==='bandit'||k==='thug')P('#8c6a3c',0,6-b+sw,1,7);if(k==='assassin')P('#c8c8d0',12,10-b-sw,1,4)});
+const relicSpr=k=>fxSpr('rel'+k,12,12,P=>{P('#000000',1,1,10,10);if(k==='manor'){P('#7a2c1c',2,2,8,8);P('#a83c2c',2,2,2,8);P('#f8d878',5,4,4,1);P('#f8d878',5,6,4,1)}else if(k==='cult'){P('#14101c',2,2,8,8);P('#f83800',5,3,2,6);P('#f83800',3,5,6,2);P('#f8d878',5,5,2,2)}else if(k==='ship'){P('#e8dcb8',2,3,8,6);P('#a89060',2,3,1,6);P('#a89060',9,3,1,6);P('#a81c10',4,5,1,1);P('#2c6ab0',6,6,2,1)}else if(k==='bank'){P('#e8e0d0',2,2,8,8);P('#8c8c98',3,4,6,1);P('#8c8c98',3,6,6,1);P('#a81c10',6,7,3,3)}else{P('#58d8f8',3,2,6,8);P('#fcfcfc',4,3,2,3);P('#2c8ab0',7,6,2,4);P('#c8a030',2,9,8,2)}});
+// ---------- who turns up tonight
+function humNight(){N.hum=[];N.bolts=[];N.sites=[];N.ev2=null;N.relic=null;N.page=null;N.occ=null;if(!P)return;P.hex=0;if(G.tut)return;const d=N.district,w=G.wave,U=N.up;
+ const spot=(clr,minD)=>{for(let i=0;i<50;i++){const p=randomFreePoint(null);if(D(p.x,p.y,N.hide.x+55,N.hide.y+55)>(minD||300)&&!ptBlocked(p.x,p.y,clr||10)&&!N.sites.some(s=>D(s.x,s.y,p.x,p.y)<220))return p}return null};
+ const hum=(k,x,y,o)=>{const m=Object.assign({k,type:k,x,y,hx:x,hy:y,dir:R()*TAU,st:'patrol',anim:R()*9,t:R()*9,ko:0,cd:0,alert:0,hp:2,r:10,hitCd:0,stun:0,ph:R()*9,wait:R()*2},o||{});N.hum.push(m);return m};
+ const cult=p=>{if(!p)return;const s={k:'cult',x:p.x,y:p.y,m:[]};N.sites.push(s);for(let i=0,n=ri(3,4);i<n;i++)s.m.push(hum('cultist',p.x,p.y,{site:s,oa:i/n*TAU}))};
+ const necro=p=>{if(!p)return;const s={k:'necro',x:p.x,y:p.y,m:[]};N.sites.push(s);s.m.push(hum('necro',p.x,p.y,{site:s,st:'chant',sum:4}))};
+ if(N.under==='cave'){N.guards=N.guards.filter(g=>g.type!=='eye');for(const g of N.guards)if(g.type!=='dog')g.bandit=1}
+ if(N.mis){N.dur+=30;const hx=N.hide.x+55,hy=N.hide.y+55,rs=U.rooms.slice().sort((a,b)=>D(b.cx*CELL,b.cy*CELL,hx,hy)-D(a.cx*CELL,a.cy*CELL,hx,hy)),r=rs[ri(0,Math.min(2,rs.length-1))];{const tx=r.cx*CELL+20,ty=r.cy*CELL+20;let bc=null,bd=1e9;for(const c of N.free){const x=(c%GW)*CELL+20,y=((c/GW)|0)*CELL+20,q=D(x,y,tx,ty);if(q<bd){bd=q;bc={x,y}}}N.relic={x:bc?bc.x:tx,y:bc?bc.y:ty,k:N.mis,taken:0}}
+  if(N.mis==='ship'){for(const g of N.guards)if(g.type!=='dog'&&g.type!=='eye')g.pir=1;for(let i=0;i<3;i++){const p=spot(10,260);if(p)hum('pirate',p.x,p.y)}}
+  if(N.mis==='cult'){for(const g of N.guards)if(g.type!=='dog'&&g.type!=='eye')g.cultg=1;cult(spot(46));cult(spot(46))}
+  if(N.mis==='obs')for(let i=0;i<2;i++){const p=spot(10);if(p)N.mons.push({k:'garg',type:'garg',x:p.x,y:p.y,hx:p.x,hy:p.y,st:'roam',t:R()*9,T:0,dir:1,r:9,hitCd:0,stun:0,ph:R()*9})}}
+ else{
+  if(d==='docks'&&w>=2)for(let i=0;i<3;i++){const x=rnd(220,W-220),y=H-BW-rnd(34,70);if(!ptBlocked(x,y,10))hum('pirate',x,y)}
+  if(gfx('pir')&&N.city&&d!=='docks')for(let i=0;i<2;i++){const p=spot(10);if(p)hum('pirate',p.x,p.y)}
+  if(!(G.fx&&G.fx.noCult)&&(d==='sewer'||(d==='hill'&&w>=6)||(d==='graves'&&w>=5)||gfx('cult')||(N.city&&w>=7&&R()<0.3)))cult(spot(46));
+  if((d==='graves'&&w>=4)||(d==='sewer'&&w>=8)||gfx('necro'))necro(spot(46))}
+ if(gfx('assassin')||(w>=9&&w<12&&R()<0.35)){const p=spot(10,420);if(p)hum('assassin',p.x,p.y,{st:'stalk'})}
+ for(let i=0;i<gfx('gems');i++)spawnGem();
+ // one page of old Ashvale lies about on most nights
+ if(!N.mis&&w<12&&R()<0.8&&LOREP.some((p,i)=>!(META.pages||{})[i])){const p=spot(8,240);if(p)N.page={x:p.x,y:p.y}}
+ // something will happen out of the blue
+ if(w>=2&&w<12&&!N.mis&&!N.day&&R()<0.75)N.evAt=N.dur*rnd(0.25,0.5)}
+function humMove(m,tx,ty,sp,dt){const d=D(m.x,m.y,tx,ty);if(d<4)return true;m.pt=(m.pt||0)-dt;if((!m.path||!m.path.length||m.pt<=0)&&d>40){m.path=findPath(m.x,m.y,tx,ty);m.pt=1.3}
+ const p=m.path&&m.path.length?m.path[0]:{x:tx,y:ty},a=Math.atan2(p.y-m.y,p.x-m.x);m.dir=a;m.x+=Math.cos(a)*sp*dt;m.y+=Math.sin(a)*sp*dt;m.anim+=dt*sp*0.11;m.mv=1;if(m.path&&m.path.length&&D(m.x,m.y,p.x,p.y)<8)m.path.shift();return false}
+function humSee(m,range,fov){if(P.inHide||P.layer)return false;const d=D(m.x,m.y,P.x,P.y);if(d>range)return false;if(d<30)return true;if(Math.abs(angD(m.dir,Math.atan2(P.y-m.y,P.x-m.x)))>fov/2)return false;return P.vis*(1.3-d/range)>0.2&&los(m.x,m.y,P.x,P.y,true)}
+function humUpdate(dt){if(!N||!N.hum||mode!=='play')return;const hidden=P.inHide||P.layer;if(P.hex>0)P.hex-=dt;
+ for(const m of N.hum){m.t+=dt;m.mv=0;if(m.gone)continue;if(m.ko>0){m.ko-=dt;continue}if(m.cd>0)m.cd-=dt;const d=D(m.x,m.y,P.x,P.y),k=m.k;
+  if(k==='pirate'||k==='bandit'){const seen=humSee(m,170,1.5);if(seen){if(m.alert<=0){say(m,k==='pirate'?pick([L2('Yarr! Fresh purse!','Arr! Świeża sakiewka!'),L2('Come here, landlubber!','Chodź no tu, szczurze lądowy!')]):L2('Oi! That is OUR loot!','Ej! To NASZ łup!'));m.hop=0.3}m.alert=3}else m.alert-=dt;
+   if(m.st==='flee'){if(humMove(m,m.hx,m.hy,96,dt)){m.st='patrol';m.wait=6;say(m,L2('Heh heh heh.','He, he, he.'))}}
+   else if(m.alert>0&&!hidden){humMove(m,P.x,P.y,k==='pirate'?80:86,dt);if(k==='pirate')m.x+=Math.sin(m.t*7)*14*dt;
+    if(d<m.r+P.r+3&&m.cd<=0){m.cd=1.6;if(k==='pirate'){const amt=G.carried*0.35;if(amt>1){G.carried-=amt;m.stolen=(m.stolen||0)+amt;txt(P.x,P.y-30,L2('Robbed!','Okradziony!')+' −'+Math.round(amt),'#f85838',true);SFX.sting&&SFX.sting();m.st='flee';m.alert=0;m.path=null}else{hurt(m)}}else hurt(m)}}
+   else{m.wait-=dt;if(m.wait<=0){if(!m.wp||humMove(m,m.wp.x,m.wp.y,k==='pirate'?34:42,dt)){m.wp=randomFreePoint({x:m.hx,y:m.hy},k==='pirate'?200:240);m.wait=rnd(0.5,2.5)}if(k==='pirate')m.x+=Math.sin(m.t*5)*8*dt}
+    if(k==='pirate'&&(m.sing=(m.sing||rnd(6,14))-dt)<=0){m.sing=rnd(9,18);say(m,pick([L2('♪ Fifteen men on a dead man\'s purse…','♪ Piętnastu chłopa na sakiewce trupa…'),L2('♪ …and a bottle of something!','♪ …i butelka czegokolwiek!'),'*hic*']));makeNoise(m.x,m.y,120,'distract')}}}
+  else if(k==='cultist'){const s=m.site,a=m.oa+m.t*0.45,tx=s.x+Math.cos(a)*44,ty=s.y+Math.sin(a)*30;m.x+=(tx-m.x)*Math.min(1,dt*4);m.y+=(ty-m.y)*Math.min(1,dt*4);m.dir=Math.atan2(s.y-m.y,s.x-m.x);m.anim+=dt*3;m.mv=1;if(m.cast>0)m.cast-=dt;
+   if(!gfx('cultFriend')&&!hidden&&d<170&&m.cd<=0&&P.vis>0.16&&los(m.x,m.y-10,P.x,P.y,true)){m.cd=rnd(3,4.2);m.cast=0.6;const b=Math.atan2(P.y-m.y,P.x-m.x);N.bolts.push({x:m.x,y:m.y-16,a:b,t:0});say(m,pick([L2('The Grey Sun sees you!','Szare Słońce cię widzi!'),L2('Unbeliever!','Niedowiarek!')]));tip('cult',L2('Cultists hurl hexes: a hexed thief glows in the dark for a few seconds. One blow knocks a cultist out. Break the whole circle for a reward.','Kultyści miotają klątwy: przeklęty złodziej przez kilka sekund świeci w ciemności. Jeden cios powala kultystę. Rozbij cały krąg, a dostaniesz nagrodę.'))}}
+  else if(k==='necro'){m.anim+=dt*2;m.sT=(m.sT||4)-dt;const mine=N.mons.filter(q=>q.own===m&&!q.dead);if(m.sT<=0&&mine.length<m.sum){m.sT=9;m.cast=1;const a=R()*TAU,x=m.x+Math.cos(a)*rnd(50,90),y=m.y+Math.sin(a)*rnd(40,70);if(monFree(x,y))N.mons.push({k:'skel',type:'skel',x,y,hx:x,hy:y,st:'rise',T:0.8,t:0,dir:1,r:9,hitCd:0,stun:0,ph:R()*9,own:m})}
+   if(m.cast>0)m.cast-=dt;if(!hidden&&d<160&&P.vis>0.15&&los(m.x,m.y-10,P.x,P.y,true)){for(const q of mine)if(q.st==='pile'){q.st='rise';q.T=0.8}if(m.cd<=0){m.cd=6;say(m,pick([L2('Rise, my dears. We have company.','Wstawajcie, kochani. Mamy gościa.'),L2('Fetch!','Aport!')]))}tip('necro',L2('The necromancer keeps raising the dead. Knock him down and all his skeletons fall apart for good.','Nekromanta wciąż wskrzesza zmarłych. Powal go, a wszystkie jego szkielety rozsypią się na dobre.'))}}
+  else if(k==='assassin'){const facing=Math.abs(angD(P.face,Math.atan2(m.y-P.y,m.x-P.x)))<0.9,lit=lightAt(m.x,m.y,false)>0.5;m.vis=lit?1:facing&&d<220?0.8:0.16;
+   if(m.st==='away'){m.wait-=dt;if(m.wait<=0){const p=randomFreePoint(P,520);m.x=p.x;m.y=p.y;m.st='stalk'}continue}
+   if(hidden){m.mv=0}else if(facing&&d<220&&!lit){/* frozen while watched */}else humMove(m,P.x,P.y,lit?40:66,dt);
+   if(d<240)tip('assn',L2('A Quiet Man is after you. He only moves when you are not looking, and light shows him plainly. Turn and strike before he does.','Idzie za tobą Cichy Człowiek. Rusza się tylko wtedy, gdy nie patrzysz, a światło go zdradza. Odwróć się i uderz pierwszy.'));
+   if(d<m.r+P.r+2&&m.cd<=0&&!hidden){m.cd=2;m.boss=1;hurt(m);m.boss=0;m.st='away';m.wait=14;parts(m.x,m.y-14,10,'#24243a',80,0.5)}}
+  else if(k==='courier'){if(humMove(m,m.gx,m.gy,78,dt)){m.gone=1;if(N.ev2&&N.ev2.m===m)evEnd(false)}else if(d<18&&!hidden){m.gone=1;parts(m.x,m.y-14,10,'#e8dcb8',90,0.5);if(N.ev2&&N.ev2.m===m)evEnd(true)}}
+  else if(k==='thug'){m.anim+=dt*2;m.dir=Math.atan2(m.by-m.y,m.bx-m.x);if((m.sayT=(m.sayT||2)-dt)<=0){m.sayT=4;say(m,pick([L2('Your alms or your teeth, grandad.','Jałmużna albo zęby, dziadku.'),L2('Nobody is coming.','Nikt nie przyjdzie.')]))}}}
+ for(let i=N.bolts.length-1;i>=0;i--){const b=N.bolts[i];b.t+=dt;const want=Math.atan2(P.y-12-b.y,P.x-b.x);b.a+=clamp(angD(b.a,want),-1.6*dt,1.6*dt);b.x+=Math.cos(b.a)*135*dt;b.y+=Math.sin(b.a)*135*dt;
+  if(b.t>2.8||ptBlocked(b.x,b.y+10,2)){parts(b.x,b.y,5,'#d858f8',50,0.3);N.bolts.splice(i,1);continue}
+  if(D(b.x,b.y,P.x,P.y-12)<13&&!hidden){N.bolts.splice(i,1);if(gfx('hexImmune')){txt(P.x,P.y-30,L2('The hex slides off','Klątwa się ześlizguje'),'#7ff5d2')}else{P.hex=8;txt(P.x,P.y-30,L2('Hexed!','Klątwa!'),'#d858f8',true);SFX.sting&&SFX.sting()}parts(P.x,P.y-14,12,'#d858f8',90,0.5)}}
+ // special mission: take the thing, get out
+ const rl=N.relic;if(rl){if(!rl.taken&&D(P.x,P.y,rl.x,rl.y)<22){rl.taken=1;N.hasRelic=1;SFX.fanfare&&SFX.fanfare();banner(L2('You have it. Now get out!','Masz to. Teraz uciekaj!'),'#f8d878',3);parts(rl.x,rl.y-10,22,'#f8d878',120,0.8);addMult(1,rl.x,rl.y)}
+  else if(rl.taken&&P.inHide&&!rl.done){rl.done=1;misDone(true);endNightTrans()}}
+ const pg=N.page;if(pg&&!pg.got&&D(P.x,P.y,pg.x,pg.y)<18){pg.got=1;pageFound()}
+ evTick(dt)}
+function humDown(m){m.ko=m.k==='necro'?9999:m.k==='cultist'?40:26;m.alert=0;m.st='patrol';parts(m.x,m.y-14,10,'#fcfcfc',80,0.4);monCount();const purse=v=>N.loot.push({k:'purse',v,x:m.x,y:m.y,vx:rnd(-80,80),vy:rnd(-80,80),t:0,r:5,ph:0});
+ if(m.k==='pirate'){purse((m.stolen||0)+14+G.wave*4);m.stolen=0;say(m,L2('Me grog…','Mój grog…'))}else if(m.k==='bandit')purse(18+G.wave*5);
+ else if(m.k==='cultist'){if(R()<0.5)purse(8+G.wave*3);const s=m.site;if(s.m.every(q=>q.ko>0)&&!s.done){s.done=1;banner(L2('The circle is broken','Krąg rozbity'),'#f8d878',2.5);purse(40+G.wave*10);spawnGemAt(s.x,s.y+10);G.crates.push(rollItem(1));addMult(0.6,s.x,s.y);SFX.fanfare&&SFX.fanfare()}}
+ else if(m.k==='necro'){m.site.done=1;for(const q of N.mons)if(q.own===m){q.dead=1;q.st='pile';parts(q.x,q.y-10,10,BONE,90,0.5)}banner(L2('The dead lie down again','Zmarli znów się kładą'),'#58f898',2.5);purse(60+G.wave*12);spawnGemAt(m.x,m.y+12);spawnGemAt(m.x+14,m.y);addMult(0.8,m.x,m.y);SFX.fanfare&&SFX.fanfare()}
+ else if(m.k==='assassin'){m.gone=1;purse(50+G.wave*10);META.marks=(META.marks||0)+2;txt(m.x,m.y-30,L2('+2 marks','+2 znaki'),'#f8d878');banner(L2('The Quiet Man is quiet now','Cichy Człowiek ucichł'),'#f8d878',2.5)}
+ else if(m.k==='thug'){m.gone=0;if(N.ev2&&N.ev2.m===m)evEnd(true)}}
+function humHit(){if(!N||!N.hum)return false;let best=null,bd=36;for(const m of N.hum){if(m.gone||m.ko>0||m.k==='courier'||m.npc)continue;if(m.k==='assassin'&&(m.st==='away'||m.vis<0.5))continue;const d=D(m.x,m.y,P.x,P.y);if(d<bd){bd=d;best=m}}
+ if(!best)return false;const m=best,behind=Math.abs(angD(m.dir,Math.atan2(m.y-P.y,m.x-P.x)))<1.2,tough=(m.k==='pirate'||m.k==='bandit'||m.k==='thug')&&m.alert>0&&!behind;P.face=Math.atan2(m.y-P.y,m.x-P.x);
+ if(tough&&--m.hp>0){m.cd=0.6;m.flash=0.15;txt(m.x,m.y-30,'−1','#f83800');parts(m.x,m.y-14,6,'#fcfcfc',60,0.3);makeNoise(m.x,m.y,120,'step');return true}humDown(m);return true}
+// ---------- sudden events
+const EVS=[
+ {k:'spill',n:['A tax cart has lost a wheel!','Wóz poborcy zgubił koło!'],l:['spilled taxes','rozsypane podatki'],T:28},
+ {k:'keys',n:['A drunk captain dropped his key ring!','Pijany kapitan zgubił pęk kluczy!'],l:['key ring','pęk kluczy'],T:30},
+ {k:'fae',n:['A fae light is dancing nearby','Niedaleko tańczy światełko wróżki'],l:['fae gift','dar wróżki'],T:30},
+ {k:'help',n:['Someone is being robbed, and not by you!','Ktoś kogoś okrada, i to nie ty!'],l:['help the beggar','pomóż żebrakowi'],T:42},
+ {k:'courier',n:['A courier of the Order is running through!','Przez dzielnicę biegnie kurier Zakonu!'],l:['catch the courier','złap kuriera'],T:40},
+ {k:'dark',n:['The lamplighters are on strike: every lamp goes out!','Latarnicy strajkują: gasną wszystkie latarnie!'],l:null,T:22}];
+function evTick(dt){if(N.evAt&&N.time>=N.evAt&&!N.ev2){N.evAt=0;evStart()}const e=N.ev2;if(!e||e.over)return;e.T-=dt;
+ if(e.k==='dark'){if(e.T<=0){for(const t of N.torches)if(t.out===-7)t.out=0;e.over=1}return}
+ if(e.T<=0){evEnd(false);return}if(e.k!=='help'&&e.k!=='courier'&&D(P.x,P.y,e.x,e.y)<24)evEnd(true);if(e.m){e.x=e.m.x;e.y=e.m.y}}
+function evStart(k){const far=()=>{for(let i=0;i<40;i++){const p=randomFreePoint(null);const d=D(p.x,p.y,P.x,P.y);if(d>260&&d<700&&!ptBlocked(p.x,p.y,14))return p}return null},p=far();if(!p)return;
+ const E=k?EVS.find(e=>e.k===k):pick(EVS),e=N.ev2={k:E.k,E,x:p.x,y:p.y,T:E.T,T0:E.T};banner(LL(E.n),'#f8d878',3.2);SFX.sting&&SFX.sting();
+ if(E.k==='spill')for(let i=0;i<10;i++){const a=R()*TAU,r=rnd(8,46);N.loot.push({k:'coin',v:2+Math.floor(G.wave/2),x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,t:0,vx:0,vy:0,r:4,ph:R()*4})}
+ else if(E.k==='help'){const m={k:'thug',type:'thug',x:p.x,y:p.y,hx:p.x,hy:p.y,bx:p.x+26,by:p.y+4,dir:0,st:'menace',anim:0,t:0,ko:0,cd:0,alert:0,hp:1,r:10,hitCd:0,stun:0,ph:0};N.hum.push(m);N.hum.push({k:'beggar',type:'beggar',x:p.x+26,y:p.y+4,dir:Math.PI,st:'cower',anim:0,t:0,ko:0,cd:0,alert:0,hp:1,r:8,gone:0,npc:1,ph:0});e.m=m}
+ else if(E.k==='courier'){const q=far()||{x:W/2,y:H/2},m={k:'courier',type:'courier',x:p.x,y:p.y,gx:q.x,gy:q.y,dir:0,st:'run',anim:0,t:0,ko:0,cd:0,alert:0,hp:1,r:9,ph:0};N.hum.push(m);e.m=m}
+ else if(E.k==='dark'){for(const t of N.torches)if(t.out===0&&t.lamp){t.out=-7}e.x=e.y=null}}
+function evEnd(ok){const e=N.ev2;if(!e||e.over)return;e.over=1;if(!ok){banner(L2('Too late.','Za późno.'),'#8c8c98',2);for(const m of N.hum)if(m.k==='beggar'||m.k==='thug')m.gone=1;return}
+ SFX.fanfare&&SFX.fanfare();const x=e.x,y=e.y;parts(x,y-10,20,'#f8d878',110,0.8);META.marks=(META.marks||0)+1;const S=META.stats=META.stats||{};S.events=(S.events|0)+1;
+ if(e.k==='spill'){addMult(0.5,x,y);txt(x,y-30,L2('+1 mark','+1 znak'),'#f8d878')}
+ else if(e.k==='keys'){G.crates.push(rollItem(1));spawnGemAt(x,y+8);N.hasKey=1;txt(x,y-30,L2('Keys! An item waits at dawn','Klucze! O świcie czeka przedmiot'),'#f8d878')}
+ else if(e.k==='fae'){spawnGemAt(x-12,y);spawnGemAt(x+12,y);spawnGemAt(x,y+12);G.hp=Math.min(maxHp(),G.hp+2);txt(x,y-30,L2('+2 health','+2 zdrowia'),'#58f898')}
+ else if(e.k==='help'){for(const m of N.hum)if(m.k==='beggar'){m.saved=1;say(m,L2('The Sumpways will hear of this!','Kanały o tym usłyszą!'))}repA('sump',1);META.marks+=1;N.loot.push({k:'purse',v:20+G.wave*5,x,y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});addMult(0.5,x,y);txt(x,y-44,L2('+2 marks · the Sumpways like you','+2 znaki · Kanały cię lubią'),'#f8d878')}
+ else if(e.k==='courier'){give(30+G.wave*8,x,y,'#ffd36b');addMult(0.6,x,y);if(N.guards.length){for(const g of N.guards)g.markT=20;N.markT=20}txt(x,y-44,L2('Sealed orders: you know where every guard is','Zalakowane rozkazy: wiesz, gdzie jest każdy strażnik'),'#7ff5d2')}}
+// ---------- drawing
+function humSorted(L){if(!N||!N.hum)return;const t=N.time;
+ for(const s of N.sites)if(inV(s.x,s.y))L.push({y:-8000,f:()=>{const c=s.k==='cult'?'#f83800':'#58f898',live=!s.done;s2a(live?0.7:0.25);for(let i=0;i<20;i++){const a=i/20*TAU+(live?t*0.4:0);FR(c,Math.round((s.x+Math.cos(a)*58)/2)*2,Math.round((s.y+Math.sin(a)*40)/2)*2,i%5?2:4,i%5?2:4)}
+   if(live)for(let i=0;i<5;i++){const a=i/5*TAU-t*0.25,b=((i+2)%5)/5*TAU-t*0.25;for(let q=0;q<10;q++){const u=q/10;FR(c,Math.round((s.x+(Math.cos(a)*(1-u)+Math.cos(b)*u)*50)/2)*2,Math.round((s.y+(Math.sin(a)*(1-u)+Math.sin(b)*u)*34)/2)*2,2,2)}}s2a(1);
+   if(s.k==='cult'){FR('#000000',s.x-10,s.y-18,20,22);FR('#3c3c48',s.x-8,s.y-16,16,18);FR('#5c5c68',s.x-8,s.y-16,16,2);FR(live?'#f83800':'#503000',s.x-2,s.y-12,4,10);FR(live?'#f83800':'#503000',s.x-6,s.y-8,12,2)}}});
+ for(const m of N.hum){if(m.gone||!inV(m.x,m.y))continue;if(m.k==='assassin'&&m.st==='away')continue;
+  if((m.k==='pirate'||m.k==='bandit')&&m.ko<=0)L.push({y:-7000,f:()=>{s.fillStyle=m.alert>0?'rgba(248,56,0,.16)':'rgba(248,184,0,.11)';s.beginPath();s.moveTo(m.x,m.y);s.arc(m.x,m.y,170,m.dir-0.75,m.dir+0.75);s.closePath();s.fill()}});
+  L.push({y:m.y+2,f:()=>{const flip=Math.cos(m.dir)<0,ko=m.ko>0,f=ko?6:(m.cast>0?5:m.mv?Math.floor(m.anim)%4:(m.k==='thug'&&Math.floor(t*2)&1?5:0));let oy=0,ox=0;
+    if(!ko){if(m.hop>0){m.hop-=1/60;oy=-Math.round(Math.sin(m.hop/0.3*Math.PI)*7)*2}else if(!m.mv)oy=Math.sin(t*2.4+m.ph)>0.5?-2:0;if(m.k==='beggar'&&!m.saved)ox=(Math.floor(t*14)&1)*2}
+    if(m.k==='assassin')s2a(m.vis||0.2);shadowAt(m.x,m.y+2,ko?26:18);
+    if(m.k==='assassin'&&m.mv&&m.vis<0.5)for(let i=1;i<3;i++){s2a(0.08);DI(humSpr(m.k,f,flip),m.x-14-Math.cos(m.dir)*i*10+ox,m.y-42+oy-Math.sin(m.dir)*i*6)}
+    if(m.k==='assassin')s2a(m.vis||0.2);DI(humSpr(m.k,f,flip),m.x-14+ox,m.y-42+oy);s2a(1);
+    if(ko){if(m.k!=='necro')for(let i=0;i<3;i++){const a=t*4+i*2.1;FR('#f8d878',m.x+Math.cos(a)*10,m.y-14+Math.sin(a)*4,2,2)}return}
+    if(m.k==='cultist'){const up=Math.sin(t*3+m.oa)>0;FR('#f8d878',m.x-10,m.y-(up?36:30)+oy,2,2);FR('#f8d878',m.x+8,m.y-(up?30:36)+oy,2,2);if(m.cast>0)for(let i=0;i<4;i++)FR('#d858f8',m.x+Math.cos(t*9+i*1.6)*12,m.y-30+Math.sin(t*9+i*1.6)*8,2,2)}
+    else if(m.k==='necro'){const pul=Math.floor(t*6)&1;FR(pul?'#b8fcc8':'#58f898',m.x+(flip?-14:10),m.y-44+oy,4,4);for(let i=0;i<5;i++){const a=t*1.6+i*1.26,r=18+Math.sin(t*2+i)*6;s2a(0.7);FR('#58f898',Math.round((m.x+Math.cos(a)*r)/2)*2,Math.round((m.y-16+Math.sin(a)*r*0.45-((t*20+i*9)%24))/2)*2,2,2)}s2a(1)}
+    else if(m.k==='pirate'&&m.stolen>0){FR('#000000',m.x-4,m.y-52+oy,10,10);FR('#f8b800',m.x-2,m.y-50+oy,6,6)}
+    if(m.alert>0&&(m.k==='pirate'||m.k==='bandit')){FR('#000000',m.x-3,m.y-60+oy,6,14);FR('#f83800',m.x-1,m.y-58+oy,2,6);FR('#f83800',m.x-1,m.y-50+oy,2,2)}}})}
+ for(const b of N.bolts)L.push({y:b.y+20,f:()=>{for(let i=0;i<4;i++){s2a(1-i*0.22);FR(i?'#a040d8':'#f8c8fc',Math.round((b.x-Math.cos(b.a)*i*6)/2)*2-2,Math.round((b.y-Math.sin(b.a)*i*6)/2)*2-2,i?4:6,i?4:6)}s2a(1)}});
+ const rl=N.relic;if(rl&&!rl.taken&&inV(rl.x,rl.y))L.push({y:rl.y+4,f:()=>{shadowAt(rl.x,rl.y+4,26);FR('#000000',rl.x-12,rl.y-16,24,22);FR('#8c8c98',rl.x-10,rl.y-14,20,18);FR('#b4b4c0',rl.x-10,rl.y-14,20,2);FR('#5c5c68',rl.x-10,rl.y+2,20,2);DI(relicSpr(rl.k),rl.x-12,rl.y-40+Math.round(Math.sin(t*2.5))*2)}});
+ const pg=N.page;if(pg&&!pg.got&&inV(pg.x,pg.y))L.push({y:pg.y,f:()=>{const b=Math.round(Math.sin(t*3)*1.5)*2;FR('#000000',pg.x-8,pg.y-16+b,16,14);FR('#e8dcb8',pg.x-6,pg.y-14+b,12,10);FR('#a89060',pg.x-6,pg.y-14+b,12,2);FR('#a89060',pg.x-6,pg.y-6+b,12,2);FR('#7a2c1c',pg.x-2,pg.y-10+b,4,2)}})}
+const s2a=a=>{s.globalAlpha=a};
+function humGlows(glow){if(!N||!N.hum)return;const t=N.time;for(const s of N.sites)if(!s.done)glow(s.x,s.y-6,54,s.k==='cult'?'255,70,40':'90,250,150',0.3+0.1*Math.sin(t*3));for(const b of N.bolts)glow(b.x,b.y,18,'220,90,250',0.7);
+ if(P&&P.hex>0)glow(P.x,P.y-20,34,'220,90,250',0.5+0.2*Math.sin(t*10));const rl=N.relic;if(rl&&!rl.taken)glow(rl.x,rl.y-26,40,'255,216,120',0.55+0.15*Math.sin(t*4));const pg=N.page;if(pg&&!pg.got)glow(pg.x,pg.y-8,26,'255,236,180',0.5+0.15*Math.sin(t*4))}
+// anyone standing behind a roof or a wall of rock shows through as a plain coloured figure
+function xrayDraw(){if(!N||mode!=='play')return;if(!N.occ)N.occ=N.obs.filter(o=>(o.house||o.mass)&&o.spr);if(!N.occ.length)return;
+ const mark=(x,y,col,tall)=>{for(const o of N.occ){if(x>o.x-2&&x<o.x+o.w+2&&y<o.y+2&&y>o.spr.dy+4){const h=tall?30:18;s2a(0.85);FR('#000000',x-8,y-h-12,16,h+14);FR(col,x-6,y-h,12,h);FR(col,x-4,y-h-10,8,8);s2a(1);return}}};
+ for(const g of N.guards){if(g.ko>0||g.sleep>0||g.type==='eye'||!inV(g.x,g.y))continue;mark(g.x,g.y,cbHex(g.state==='alert'?'#f83800':g.state==='sus'||g.state==='search'?'#f8b800':'#a4b4d8'),g.type!=='dog')}
+ for(const m of N.hum||[])if(!m.gone&&m.ko<=0&&m.k!=='assassin'&&inV(m.x,m.y))mark(m.x,m.y,m.npc?'#7ff5d2':'#d858f8',true);
+ for(const m of N.mons||[])if(m.k==='skel'&&m.st==='walk'&&inV(m.x,m.y))mark(m.x,m.y,BONE,true)}
+// ---------- guards with more life in them: a breath, a bounce, a start, a cape, and a ring that tells you what they think
+{const _dg=drawGuard;drawGuard=function(g){const lying=g.ko>0||g.sleep>0||g.trip>0||g.down,t=N.time;
+ if(g._ps!==g.state){if(g.state==='alert')g.hopT=0.34;else if(g.state==='sus'&&g._ps==='patrol')g.hopT=0.18;g._ps=g.state}if(g.hopT>0)g.hopT-=1/60;
+ if(g.type==='eye'){_dg(g);const al=g.state==='alert',c=cbHex(al?'#f83800':g.sus>0.3?'#f8b800':'#58a8f8');for(let i=0;i<6;i++){const a=t*(al?3:0.8)+i/6*TAU;FR(c,Math.round((g.x+Math.cos(a)*18)/2)*2,Math.round((g.y-20+Math.sin(a)*8)/2)*2,2,2)}if(((t*0.4+g.ph)%1)<0.05)FR('#1c1c28',g.x-6,g.y-24,12,8);return}
+ if(!lying){const col=g.state==='alert'?'#f83800':(g.state==='sus'||g.state==='search'||g.sus>0.3)?'#f8b800':null;if(col){const c=cbHex(col),r=g.r+10+Math.sin(t*8)*2;s2a(0.75);for(let i=0;i<14;i++){const a=i/14*TAU+t*2;FR(c,Math.round((g.x+Math.cos(a)*r)/2)*2,Math.round((g.y+4+Math.sin(a)*r*0.5)/2)*2,2,2)}s2a(1)}
+  if(g.type==='captain'||g.boss){const back=g.dir+Math.PI;for(let i=1;i<=3;i++){const sw=Math.sin(t*6-i*0.9+g.ph)*(g.mv?3:1.5);FR('#000000',Math.round((g.x+Math.cos(back)*i*5-4+sw)/2)*2,Math.round((g.y-34+i*6+Math.sin(back)*i*2)/2)*2,10,8);FR(g.boss?'#f8d878':'#a81c10',Math.round((g.x+Math.cos(back)*i*5-2+sw)/2)*2,Math.round((g.y-32+i*6+Math.sin(back)*i*2)/2)*2,6,6)}}}
+ let oy=0,ox=0;if(!lying){if(g.hopT>0)oy=-Math.round(Math.sin(Math.min(1,g.hopT/0.34)*Math.PI)*7)*2;else if(g.mv)oy=(Math.floor((g.anim||0)/5)&1)?-2:0;else oy=Math.sin(t*2.2+(g.ph||0))>0.55?-2:0;
+  if(g.state==='search'||g.state==='sus')ox=Math.round(Math.sin(t*4+(g.ph||0)))*2;if(g.stun>0)ox=(Math.floor(t*30)&1)*4-2}
+ if(ox||oy){s.save();s.translate(ox,oy);_dg(g);s.restore()}else _dg(g);
+ if(lying){if(g.sleep>0||g.doze>0)for(let i=0;i<3;i++){const k=(t*0.5+i/3)%1;s2a(1-k);const X=g.x+8+k*12+Math.sin(k*6)*3,Y=g.y-24-k*26,z=2+i*2;FR('#c8d8f8',X,Y,z*2,2);FR('#c8d8f8',X+z,Y+2,2,2);FR('#c8d8f8',X,Y+4,z*2,2)}s2a(1);return}
+ if(g.type==='dog')return;const hy=g.y-(g.boss?64:44)+oy;
+ if(g.bandit){FR('#000000',g.x-10,hy+2,20,8);FR('#a81c10',g.x-8,hy+4,16,4);FR('#7a1408',g.x+6,hy+6,6,4)}else if(g.pir){FR('#000000',g.x-10,hy-4,20,8);FR('#2c6ab0',g.x-8,hy-2,16,4);FR('#fcfcfc',g.x-2,hy-2,2,2);FR('#2c6ab0',g.x+8,hy,4,6)}else if(g.cultg){FR('#000000',g.x-10,hy-6,20,10);FR('#7a1418',g.x-8,hy-4,16,6);FR('#a81c20',g.x-8,hy-4,16,2)}
+ if(g.type==='captain'){const pb=Math.round(Math.sin(t*5+g.ph))*2;FR('#000000',g.x-2+pb,hy-14,6,10);FR('#f83800',g.x+pb,hy-12,2,6)}
+ if(g.mv&&g.state==='alert'&&(N.fr|0)%6===0)parts(g.x-Math.cos(g.dir)*8,g.y+2,1,'#9c9484',26,0.35)}}
+// ---------- hooks
+{const _fn=fantasyNight;fantasyNight=function(){_fn();humNight();sagaNight()};const _fu=fantasyUpdate;fantasyUpdate=function(dt){_fu(dt);humUpdate(dt)};const _fs=fantasySorted;fantasySorted=function(L){_fs(L);humSorted(L)};
+ const _fh=fantasyHit;fantasyHit=function(){return _fh()||humHit()};const _fg=fantasyGlows;fantasyGlows=function(glow){_fg(glow);humGlows(glow)};const _fo=fantasyOver;fantasyOver=function(){_fo();xrayDraw()};
+ const _ot=objTargets;objTargets=function(){const o=_ot(),e=N.ev2,rl=N.relic;if(e&&!e.over&&e.x!=null)o.push({x:e.x,y:e.y-70,c:'#f8d878',rgb:'248,216,120',gy:e.y,n:LL(e.E.l)+' '+Math.ceil(e.T)+'s'});
+  if(rl&&!rl.taken)o.push({x:rl.x,y:rl.y-64,c:'#f8d878',rgb:'248,216,120',gy:rl.y,n:LL(MIS[rl.k].item)});else if(rl&&!rl.done)o.push({x:N.hide.x+55,y:N.hide.y-10,c:'#58f898',rgb:'88,248,152',gy:N.hide.y+55,n:L2('escape','uciekaj')});return o};
+ const _sy=say;say=function(e,str,T){if(e&&(e.bandit||e.pir||e.cultg)&&LN.idle.includes(str))str=e.bandit?pick([L2('We only rob the poor. The rich have guards.','Okradamy tylko biednych. Bogaci mają straż.'),L2('Honest work is for people with no imagination.','Uczciwa praca jest dla ludzi bez wyobraźni.'),L2('Who put the alms box on the top shelf?','Kto postawił skarbonkę z jałmużną na górnej półce?')]):e.pir?pick([L2('Mind the deck, I just swabbed it.','Uważaj na pokład, dopiero go szorowałem.'),L2('Marta says no singing. Marta is asleep.','Marta mówi: zero śpiewania. Marta śpi.')]):pick([L2('Grey is the sun, grey is the porridge.','Szare jest słońce, szara jest owsianka.'),L2('The robes itch. Nobody mentions the itching.','Szaty gryzą. Nikt nie wspomina o gryzieniu.')]);_sy(e,str,T)}}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= The saga: special missions, encounters that bend the run, pages of lore, and cutscenes played on the game's own stage
+// ---------- special missions: one building, one thing worth stealing, at most two in a run
+const MIS={
+ manor:{n:["The Regent's townhouse","Kamienica Regenta"],item:["the Regent's ledger","księga Regenta"],x:66,y:38,c:'#f8d878',
+  brief:["The Lord-Regent keeps a second ledger, the honest one, in his townhouse on Gilded Row. Whoever holds it holds him. The Fence wants it by dawn, and for once he is not after the binding.","Lord-Regent trzyma w kamienicy przy Złoconym Trakcie drugą księgę, tę uczciwą. Kto ją ma, ten ma jego. Paser chce jej przed świtem i choć raz nie chodzi mu o oprawę."],
+  win:["The ledger names every bribe the Regent ever paid, in his own neat hand. The Grey Wardens read it twice. For the rest of this winter, one guard fewer walks every street.","Księga wymienia każdą łapówkę Regenta, jego własnym, starannym pismem. Szarzy Strażnicy czytają ją dwa razy. Do końca tej zimy po każdej ulicy chodzi o jednego strażnika mniej."],
+  lose:["The ledger stays where it was, and the Regent now knows somebody wanted it. He has hired more men.","Księga została tam, gdzie leżała, a Regent już wie, że ktoś jej szukał. Najął więcej ludzi."]},
+ cult:{n:['Sanctum of the Grey Sun','Sanktuarium Szarego Słońca'],item:['the Black Sun idol','bożek Czarnego Słońca'],x:30,y:70,c:'#d858f8',
+  brief:["Under the tanners' yard the Cult of the Grey Sun prays to the sun to stay grey, because grey suits their robes. Their idol holds the circle together. Take it and the whole congregation goes home to think about its life.","Pod garbarnią Kult Szarego Słońca modli się, żeby słońce zostało szare, bo szary pasuje im do szat. Krąg trzyma się na ich bożku. Zabierz go, a cała kongregacja pójdzie do domu przemyśleć swoje życie."],
+  win:["Without the idol the chanting stops mid-verse. No cultist will trouble you again this winter, and their hexes slide off you like rain off a duck.","Bez bożka śpiew urywa się w pół wersu. Tej zimy żaden kultysta już cię nie zaczepi, a ich klątwy spływają po tobie jak woda po kaczce."],
+  lose:["The idol is still on its altar, and the cult has decided you are an omen. They will be looking for you.","Bożek dalej stoi na ołtarzu, a kult uznał, że jesteś znakiem. Będą cię szukać."]},
+ ship:{n:['The Soggy Biscuit','Rozmokły Suchar'],item:["Mad Marta's sea chart","mapa morska Szalonej Marty"],x:14,y:90,c:'#58a8f8',
+  brief:["Mad Marta's ship, the Soggy Biscuit, is tied up at the Salt Docks. In her cabin lies the only chart of the smugglers' channel. With it you could bargain with pirates. Without it you can only run from them.","Okręt Szalonej Marty, Rozmokły Suchar, stoi przy Słonych Dokach. W jej kajucie leży jedyna mapa przemytniczego kanału. Z nią można się z piratami targować. Bez niej można przed nimi tylko uciekać."],
+  win:["Marta wants her chart back badly enough to pay rent on it. Every night from now on her crew leaves a purse at the hideout and keeps its hands out of your sack.","Marta tak bardzo chce odzyskać mapę, że płaci za nią czynsz. Od dziś jej załoga co noc zostawia w kryjówce sakiewkę i trzyma łapy z dala od twojego worka."],
+  lose:["Marta still has her chart and now also has your description. Her crew has shore leave, and they are spending it looking for you.","Marta wciąż ma mapę, a teraz ma też twój rysopis. Załoga dostała przepustkę i spędza ją na szukaniu ciebie."]},
+ bank:{n:["The Usurers' strongroom","Skarbiec Lichwiarzy"],item:['the contract for the sun','weksel na słońce'],x:56,y:50,c:'#f8b800',
+  brief:["Forty thousand crowns, lent to the Order against the sun itself. The contract lies in the strongroom of the Gilded Counting-House. The Guild-Mistress would pay a great deal never to see it in the wrong hands, and yours are the wrong hands.","Czterdzieści tysięcy koron pożyczonych Zakonowi pod zastaw samego słońca. Weksel leży w skarbcu Złoconego Kantoru. Mistrzyni Gildii zapłaciłaby krocie, żeby nigdy nie trafił w niepowołane ręce, a twoje są niepowołane."],
+  win:["The Guild-Mistress reads your note, breaks a quill and gives the order. Until the Feast every trader in the Sumpways sells to you fifteen per cent cheaper and smiles while doing it.","Mistrzyni Gildii czyta twój liścik, łamie pióro i wydaje polecenie. Do Święta każdy handlarz w kanałach sprzedaje ci o piętnaście procent taniej i jeszcze się uśmiecha."],
+  lose:["The contract is safe, the Guild is annoyed, and annoyance has a price: everything costs you a tenth more.","Weksel jest bezpieczny, Gildia jest poirytowana, a irytacja kosztuje: za wszystko płacisz o jedną dziesiątą więcej."]},
+ obs:{n:['The Old Observatory','Stare Obserwatorium'],item:['the star-lens','gwiezdna soczewka'],x:38,y:26,c:'#58d8f8',
+  brief:["The scholars of the Row ground a lens that shows where the sun really went. They keep it under gargoyles and lecture notes. The fae would give a good deal to look through it.","Uczeni z Zaułka wyszlifowali soczewkę, która pokazuje, gdzie naprawdę podziało się słońce. Trzymają ją pod gargulcami i notatkami z wykładów. Wróżki wiele by dały, żeby przez nią spojrzeć."],
+  win:["The fae look through the lens for a long time and then, being fae, pay in gems. Two more of them will lie in the streets every night.","Wróżki długo patrzą przez soczewkę, a potem, jak to wróżki, płacą klejnotami. Co noc na ulicach będą leżeć dwa więcej."],
+  lose:["The lens stays on its stand. The scholars will write a paper about the break-in. Nobody will read it.","Soczewka została na stojaku. Uczeni napiszą o włamaniu rozprawę. Nikt jej nie przeczyta."]}};
+for(const k in MIS){const m=MIS[k];DISTRICTS['m_'+k]={n:m.n,d:[m.brief[0]+' Special mission: steal '+m.item[0]+' and get back to the hideout.',m.brief[1]+' Misja specjalna: ukradnij przedmiot ('+m.item[1]+') i wróć do kryjówki.'],x:m.x,y:m.y,c:m.c,mod:{}};CODEX['d_m_'+k]={c:4,dist:'m_'+k}}
+function misDone(ok){const k=N.mis,f=G.flags=G.flags||{};if(!k||f['m_'+k])return;f['m_'+k]=ok?'win':'fail';G.misRes={k,ok};const w=G.wave,fx=G.fx=G.fx||{},S=META.stats=META.stats||{};
+ if(ok){S.mis=(S.mis|0)+1;G.bank+=120+w*20;META.marks=(META.marks||0)+3;G.crates.push(rollItem(2));achv('mission');
+  if(k==='manor'){fx.guards={n:-1,until:12};repA('wardens',2)}else if(k==='cult'){fx.noCult=1;fx.hexImmune={n:1,until:99}}else if(k==='ship'){fx.pirPay=1;fx.pir=null}else if(k==='bank'){fx.price=0.85;repA('knives',1)}else fx.gems={n:2,until:12}}
+ else{if(k==='manor')fx.guards={n:1,until:w+2};else if(k==='cult')fx.cult={n:1,until:w+3};else if(k==='ship')fx.pir={n:1,until:w+3};else if(k==='bank')fx.price=1.1}
+ G.journal.push({w,t:LL(ok?MIS[k].win:MIS[k].lose),p:'fence'});LS.set('hf-meta',META)}
+// ---------- encounters between nights: four of these, in a different order, every run
+const ENCE=(id,p,k,t,x,o)=>({id,p,k,t,x,o});
+const ENC=[
+ ENCE('quiet','mask',['A visitor with no footsteps','Gość bez kroków'],['The Quiet Men','Cisi Ludzie'],["A man you did not hear arrive is sitting on your good chair. \"The Guild of Quiet Men has a job. A captain of the watch must stop breathing. We pay well, and we do not ask twice.\" You are a thief. You have standards. They are low, but they are yours.","Na twoim wygodnym fotelu siedzi człowiek, którego przyjścia nie słyszałeś. „Gildia Cichych Ludzi ma zlecenie. Pewien kapitan straży ma przestać oddychać. Płacimy dobrze i nie pytamy dwa razy.” Jesteś złodziejem. Masz zasady. Niskie, ale własne."],[
+  {l:["Take their coin, do it your way","Weź ich pieniądze, zrób to po swojemu"],s:["+90 gold now. You only steal the captain's boots, the watch is furious: one more guard for two nights.","+90 złota od ręki. Kradniesz kapitanowi tylko buty, straż jest wściekła: jeden strażnik więcej przez dwie noce."],f:w=>{G.bank+=90;G.fx.guards={n:1,until:w+2}}},
+  {l:["Refuse. Thieves do not kill","Odmów. Złodzieje nie zabijają"],s:["The Hollow Hand approves. The Quiet Men do not: one of them hunts you for three nights.","Pusta Dłoń to pochwala. Cisi Ludzie nie: jeden z nich poluje na ciebie przez trzy noce."],f:w=>{repA('hand',1);G.fx.assassin={n:1,until:w+3}}},
+  {l:["Warn the captain","Ostrzeż kapitana"],s:["The Grey Wardens owe you: one guard fewer for three nights. The Quiet Men hunt you for four.","Szarzy Strażnicy są ci winni: jeden strażnik mniej przez trzy noce. Cisi Ludzie polują na ciebie przez cztery."],f:w=>{repA('wardens',2);G.fx.guards={n:-1,until:w+3};G.fx.assassin={n:1,until:w+4}}}]),
+ ENCE('bandits','beggar',['A beggar with a black eye','Żebrak z podbitym okiem'],["The robbers of the Hollow","Zbóje z Jamy"],["\"They come down from the caves and take the alms bowls. The bowls! They leave the rich alone, the rich have guards.\" The beggar looks at you the way people look at a locked door they hope is a friend.","„Schodzą z jaskiń i zabierają miseczki na jałmużnę. Miseczki! Bogatych zostawiają w spokoju, bogaci mają straż.” Żebrak patrzy na ciebie tak, jak się patrzy na zamknięte drzwi z nadzieją, że to przyjaciel."],[
+  {l:["Rob the robbers","Okradnij złodziei"],s:["Robbers' Hollow will be among your choices tomorrow.","Zbójecka Jama znajdzie się jutro wśród twoich wyborów."],f:()=>{G.forceDist='caves'}},
+  {l:["Take the bandits' hush money","Weź od zbójów pieniądze za milczenie"],s:["+70 gold. The Sumpways remember.","+70 złota. Kanały to zapamiętają."],f:()=>{G.bank+=70;repA('sump',-2)}},
+  {l:["Not your business","Nie twoja sprawa"],s:["Nothing changes.","Nic się nie zmienia."],f:()=>{}}]),
+ ENCE('cult','mask',['A pamphlet under the door','Ulotka pod drzwiami'],['The Cult of the Grey Sun','Kult Szarego Słońca'],["\"HAVE YOU CONSIDERED THE GREY?\" A recruiter in itchy robes explains that the sun went dull on purpose and it is rude to ask it back. Membership includes soup.","„CZY ROZWAŻAŁEŚ SZAROŚĆ?” Werbownik w gryzących szatach tłumaczy, że słońce zmatowiało celowo i niegrzecznie jest prosić je o powrót. Członkostwo obejmuje zupę."],[
+  {l:["Join. For the soup","Wstąp. Dla zupy"],s:["For three nights cultists ignore you and hexes do nothing. The next night is a full moon: they insisted.","Przez trzy noce kultyści cię ignorują, a klątwy nie działają. Następna noc to pełnia: nalegali."],f:w=>{G.fx.cultFriend={n:1,until:w+3};G.fx.hexImmune={n:1,until:w+3};G.curses[w+1]=G.curses[w+1]||'full'}},
+  {l:["Decline politely","Odmów uprzejmie"],s:["They take it badly: a cult circle appears on each of the next three nights.","Źle to znoszą: przez trzy kolejne noce gdzieś pojawia się krąg kultu."],f:w=>{G.fx.cult={n:1,until:w+3}}},
+  {l:["Sell the address to the Order","Sprzedaj adres Zakonowi"],s:["+60 gold. The cult hunts for the informer for four nights.","+60 złota. Kult przez cztery noce szuka donosiciela."],f:w=>{G.bank+=60;G.fx.cult={n:1,until:w+4}}}]),
+ ENCE('necro','fence',['A smell of old flowers','Zapach starych kwiatów'],['Mortimer Vex, necromancer','Mortimer Vex, nekromanta'],["\"I am not a villain,\" says the thin man, \"I am an employer. The dead work for free and never ask for a day off.\" He offers a charm of knucklebones. It rattles when he smiles.","„Nie jestem złoczyńcą” — mówi chudy człowiek — „jestem pracodawcą. Zmarli pracują za darmo i nigdy nie proszą o wolne.” Podsuwa ci amulet z kostek. Grzechocze, kiedy się uśmiecha."],[
+  {l:["Buy the charm (45 gold)","Kup amulet (45 złota)"],s:["Skeletons leave you alone for the rest of the run.","Szkielety zostawiają cię w spokoju do końca runu."],f:()=>{G.bank=Math.max(0,G.bank-45);G.fx.bone=1},c:()=>G.bank>=45},
+  {l:["Refuse and insult his hat","Odmów i obraź jego kapelusz"],s:["He raises the dead wherever you go for the next two nights. A blow to him ends it.","Przez dwie noce wskrzesza zmarłych tam, gdzie pójdziesz. Cios kończy sprawę."],f:w=>{G.fx.necro={n:1,until:w+2}}}]),
+ ENCE('king','beggar',['A summons on a fish wrapper','Wezwanie na papierze po rybie'],['The Beggar King','Król Żebraków'],["The Beggar King holds court on a throne of crates. \"A thief who gives is a rare bird. A thief who does not give is a pigeon. Which are you?\"","Król Żebraków przyjmuje na tronie ze skrzynek. „Złodziej, który daje, to rzadki ptak. Złodziej, który nie daje, to gołąb. Którym jesteś?”"],[
+  {l:["Give a sixth of your vault","Oddaj szóstą część skarbca"],s:["The Sumpways favour you, +2 marks, and for two nights beggars keep one guard busy.","Kanały ci sprzyjają, +2 znaki, a przez dwie noce żebracy zajmują jednego strażnika."],f:w=>{G.bank-=Math.round(G.bank/6);repA('sump',2);META.marks=(META.marks||0)+2;G.fx.guards={n:-1,until:w+2}}},
+  {l:["Give advice instead","Daj zamiast tego dobrą radę"],s:["Nothing changes. He has plenty of advice.","Nic się nie zmienia. Rad ma pod dostatkiem."],f:()=>{}},
+  {l:["Lift the alms bowl on the way out","Zwiń miseczkę przy wyjściu"],s:["+30 gold. Tomorrow every beggar points you out: one more guard.","+30 złota. Jutro każdy żebrak wskazuje cię palcem: jeden strażnik więcej."],f:w=>{G.bank+=30;repA('sump',-3);G.fx.guards={n:1,until:w+1}}}]),
+ ENCE('scholar','fence',['Ink on his cuffs','Atrament na mankietach'],['A wager on Scholars\' Row','Zakład w Zaułku Żaków'],["A scholar wants a field assistant \"with flexible ethics\". He believes the old shrines hide fae gems and will share his notes, for a fee, or for a favour he will regret asking.","Uczony szuka asystenta terenowego „o elastycznej etyce”. Wierzy, że stare kapliczki kryją klejnoty wróżek, i podzieli się notatkami za opłatą albo za przysługę, której pożałuje."],[
+  {l:["Pay for the notes (30 gold)","Zapłać za notatki (30 złota)"],s:["Three more gems lie about on each of the next four nights.","Przez cztery noce na ulicach leżą trzy klejnoty więcej."],f:w=>{G.bank=Math.max(0,G.bank-30);G.fx.gems={n:3,until:w+4}},c:()=>G.bank>=30},
+  {l:["Steal the notes and his lunch","Ukradnij notatki i jego obiad"],s:["Two more gems for two nights, +2 health now.","Dwa klejnoty więcej przez dwie noce, +2 zdrowia od razu."],f:w=>{G.fx.gems={n:2,until:w+2};G.hp=Math.min(maxHp(),G.hp+2)}}]),
+ ENCE('amnesty','fence',['A grey cloak at the grate','Szary płaszcz przy kracie'],['The Wardens\' amnesty','Amnestia Strażników'],["A captain of the Grey Wardens, off duty and uneasy. \"We both dislike the Lantern Law. Hurt none of my men and I will lose a patrol's paperwork. Lay a hand on one and the offer burns.\"","Kapitan Szarych Strażników, po służbie i nieswój. „Oboje nie lubimy Prawa Latarni. Nie tkniesz moich ludzi, a zgubię papiery jednego patrolu. Podnieś na któregoś rękę i umowa płonie.”"],[
+  {l:["Shake on it","Przybij"],s:["One guard fewer for four nights. Knock anybody out and it turns into one more for two.","Jeden strażnik mniej przez cztery noce. Ogłusz kogokolwiek, a zrobi się jeden więcej przez dwie."],f:w=>{G.fx.guards={n:-1,until:w+4};G.fx.amnesty={n:1,until:w+4}}},
+  {l:["No deals with the watch","Żadnych układów ze strażą"],s:["The Hollow Hand respects that.","Pusta Dłoń to szanuje."],f:()=>{repA('hand',1)}}]),
+ ENCE('marta','mask',['A parrot with a message','Papuga z wiadomością'],['Mad Marta','Szalona Marta'],["The pirate captain of the Soggy Biscuit has dice, crates of unknown origin and a laugh like a gull in a bucket. \"Buy, bet or begone, little rat.\"","Kapitan piratów z Rozmokłego Suchara ma kości, skrzynie niewiadomego pochodzenia i śmiech jak mewa w wiadrze. „Kupuj, graj albo znikaj, szczurku.”"],[
+  {l:["Buy a crate, unseen (40 gold)","Kup skrzynię w ciemno (40 złota)"],s:["Two items wait for you at dawn.","O świcie czekają na ciebie dwa przedmioty."],f:()=>{G.bank=Math.max(0,G.bank-40);G.crates.push(rollItem(1),rollItem(0))},c:()=>G.bank>=40},
+  {l:["Roll the dice","Rzuć kośćmi"],s:["Even odds: +80 gold, or −45.","Pół na pół: +80 złota albo −45."],f:()=>{if(R()<0.5)G.bank+=80;else G.bank=Math.max(0,G.bank-45)}},
+  {l:["Begone","Znikaj"],s:["The parrot calls you a coward.","Papuga wyzywa cię od tchórzy."],f:()=>{}}])];
+function dlg(port,k,t,x,opts,id){show(`<div class="pn nar lore"><p class="kick">${k}</p><h2>${t}</h2><div class="speaker">${portraitImg(port,80)}<p>${x}</p></div><div class="choice">${opts.map((o,i)=>`<button class="btn ${i?'':'pri'}" data-a="saga" data-v="${id}:${i}" ${o.c&&!o.c()?'disabled':''}>${LL(o.l)}<small>${LL(o.s)}</small></button>`).join('')}</div></div>`)}
+function sagaStep(){const w=G.wave;G.encDone=G.encDone||{};
+ if(G.pendAlms){const a=G.pendAlms;dlg('beggar',L2('Outside the hideout','Przed kryjówką'),L2('Whose coin is it?','Czyje to pieniądze?'),L2(`Half of what you carried out of the Hollow, about ${a} gold, was taken from the alms bowls of Rotwater. A small crowd has gathered. Nobody says anything. They are very good at saying nothing.`,`Połowa tego, co wyniosłeś z Jamy, jakieś ${a} złota, pochodzi z miseczek na jałmużnę ze Zgniłowodzia. Zebrał się mały tłum. Nikt nic nie mówi. Są bardzo dobrzy w niemówieniu.`),[
+   {l:['Give it all back','Oddaj wszystko'],s:[`−${a} gold. The Sumpways will not forget: +3 marks.`,`−${a} złota. Kanały nie zapomną: +3 znaki.`]},{l:['Give back half','Oddaj połowę'],s:[`−${Math.round(a/2)} gold, +1 mark.`,`−${Math.round(a/2)} złota, +1 znak.`]},{l:['A thief keeps what he steals','Złodziej zatrzymuje, co ukradł'],s:['The Sumpways will not forget that either.','Tego Kanały też nie zapomną.']}],'alms');return true}
+ if(G.misRes){const r=G.misRes,m=MIS[r.k];dlg('fence',r.ok?L2('Mission accomplished','Misja wykonana'):L2('Mission failed','Misja nieudana'),LL(m.n),LL(r.ok?m.win:m.lose)+(r.ok?L2(` Reward: ${120+G.wave*20} gold, 3 marks and an item.`,` Nagroda: ${120+G.wave*20} złota, 3 znaki i przedmiot.`):''),[{l:['Onwards','Dalej'],s:['','']}],'misres');return true}
+ const e=G.enc&&G.enc[w]&&!G.encDone[w]&&ENC.find(q=>q.id===G.enc[w]);if(e){dlg(e.p,LL(e.k),LL(e.t),LL(e.x),e.o,'enc');return true}
+ const nm=G.mis&&G.mis[w+1];if(nm&&!G.encDone['b'+w]){const m=MIS[nm];G.encDone['b'+w]=1;dlg('fence',L2('Special mission','Misja specjalna'),LL(m.n),LL(m.brief)+' '+L2('Tomorrow there is only one place to go.','Jutro jest tylko jedno miejsce, do którego warto iść.'),[{l:['I am in','Wchodzę w to'],s:[L2('Steal','Ukradnij')+': '+LL(m.item),L2('Steal','Ukradnij')+': '+LL(m.item)]}],'brief');return true}
+ return false}
+function sagaAct(a,b){
+ if(a==='chars'&&!SKIPLORE&&!META.introSeen){META.introSeen=1;LS.set('hf-meta',META);hideOv();vigPlay(VINTRO,()=>{showTitle();const q=document.createElement('button');q.dataset.a='chars';ov.appendChild(q);q.click()});return true}
+ if(a==='introplay'){hideOv();vigPlay(VINTRO,()=>showMore());return true}if(a==='lorepages'){showLore();return true}
+ if(a!=='saga')return false;const[id,i]=b.dataset.v.split(':'),w=G.wave;G.fx=G.fx||{};
+ if(id==='alms'){const am=G.pendAlms;G.pendAlms=0;if(i==='0'){G.bank=Math.max(0,G.bank-am);repA('sump',2);META.marks=(META.marks||0)+3}else if(i==='1'){G.bank=Math.max(0,G.bank-Math.round(am/2));repA('sump',1);META.marks=(META.marks||0)+1}else repA('sump',-2);G.journal.push({w,t:L2(i==='2'?'You kept the alms of Rotwater. It jingles differently.':'You gave the alms back to Rotwater. Somebody called you "sir" by mistake.',i==='2'?'Zatrzymałeś jałmużnę Zgniłowodzia. Brzęczy jakoś inaczej.':'Oddałeś jałmużnę Zgniłowodziu. Ktoś przez pomyłkę powiedział do ciebie „panie”.'),p:'beggar'});LS.set('hf-meta',META)}
+ else if(id==='misres')G.misRes=null;
+ else if(id==='enc'){const e=ENC.find(q=>q.id===G.enc[w]),o=e.o[+i];G.encDone[w]=1;o.f(w);G.journal.push({w,t:LL(e.t)+': '+LL(o.l)+'. '+LL(o.s),p:e.p});LS.set('hf-meta',META)}
+ SFX.card&&SFX.card();nextStep();return true}
+// ---------- pages of lore, found one at a time
+const LOREP=[
+ ['The Grey Sun','Szare słońce','Nobody agrees on why the sun went grey. The Order says sin. The scholars say dust. The bakers say it was like that when they got up.','Nikt nie jest zgodny, czemu słońce poszarzało. Zakon mówi: grzech. Uczeni mówią: pył. Piekarze mówią, że już takie było, jak wstali.'],
+ ['The Order of Dawn','Zakon Świtu','Founded by nine knights and one accountant. The knights are remembered in statues. The accountant is remembered every time you buy a lantern.','Założony przez dziewięciu rycerzy i jednego rachmistrza. Rycerzy upamiętniają posągi. Rachmistrza wspominasz za każdym razem, gdy kupujesz latarnię.'],
+ ['The Lantern Law','Prawo Latarni','Article one: carry a lantern. Article two: lanterns are sold only by the Order. Article three was removed for being "too honest".','Artykuł pierwszy: noś latarnię. Artykuł drugi: latarnie sprzedaje wyłącznie Zakon. Artykuł trzeci usunięto jako „zbyt szczery”.'],
+ ['The Hollow Hand','Pusta Dłoń','The guild takes its name from its founder, who was caught, lost a hand, and went on stealing with the other one out of spite.','Gildia wzięła nazwę od założyciela, którego złapano, pozbawiono dłoni, a on kradł dalej tą drugą, na złość.'],
+ ['The Velvet Knives','Aksamitne Noże','The Knives rob only by appointment. Their founder was a butler. Complaints may be addressed to the receipt.','Noże okradają wyłącznie po uprzednim umówieniu. Ich założyciel był kamerdynerem. Reklamacje należy kierować do pokwitowania.'],
+ ["The Usurers' Guild","Gildia Lichwiarzy",'The Guild has never lost a coin. It has, on occasion, lost a debtor, a witness and once an entire street.','Gildia nigdy nie zgubiła monety. Zdarzało jej się natomiast zgubić dłużnika, świadka, a raz całą ulicę.'],
+ ['The Beggar King','Król Żebraków','Elected for life by a show of hands, which in the Sumpways means the hands that were not in somebody else\'s pocket at the time.','Wybierany dożywotnio przez podniesienie rąk, co w kanałach oznacza ręce, które akurat nie tkwiły w cudzej kieszeni.'],
+ ['The fae of the Wildwood','Wróżki z Dzikiego Lasu','Fae cannot lie, cannot forget a debt and cannot resist anything shiny. Two of these are also true of thieves.','Wróżki nie umieją kłamać, nie zapominają długów i nie potrafią się oprzeć niczemu, co błyszczy. Dwie z tych rzeczy dotyczą też złodziei.'],
+ ['The Heart of Dawn','Serce Świtu','The Order calls it a relic. The fae call it a relative. It hums at night, mostly old tunes, slightly flat.','Zakon nazywa je relikwią. Wróżki nazywają je krewnym. Nocami nuci, głównie stare melodie, odrobinę fałszując.'],
+ ['The Grey Wardens','Szarzy Strażnicy','The old city watch, older than the Order and paid less. They enforce the Lantern Law the way a cat fetches a stick.','Dawna straż miejska, starsza niż Zakon i gorzej opłacana. Egzekwują Prawo Latarni tak, jak kot aportuje patyk.'],
+ ['The Quiet Men','Cisi Ludzie','The assassins\' guild keeps no records, holds no meetings and has no members. Dues are nonetheless collected on the first of the month.','Gildia zabójców nie prowadzi ksiąg, nie zwołuje zebrań i nie ma członków. Składki mimo to pobiera pierwszego dnia miesiąca.'],
+ ['The Cult of the Grey Sun','Kult Szarego Słońca','They believe the sun is resting and should not be disturbed. Their hymnal has one hymn. It is very long and all on one note.','Wierzą, że słońce odpoczywa i nie należy mu przeszkadzać. Ich śpiewnik zawiera jeden hymn. Jest bardzo długi i cały na jednej nucie.'],
+ ['Mortimer Vex','Mortimer Vex','Expelled from Scholars\' Row for raising his own professor to dispute a mark. The professor upheld the mark.','Wyrzucony z Zaułka Żaków za wskrzeszenie własnego profesora w celu podważenia oceny. Profesor ocenę podtrzymał.'],
+ ['Gargoyles','Gargulce','Carved to frighten demons. The demons never came, so the gargoyles took up watching people instead. They are easily bored and only notice what moves.','Wyrzeźbione, by straszyć demony. Demony nie przyszły, więc gargulce zajęły się patrzeniem na ludzi. Szybko się nudzą i zauważają tylko to, co się rusza.'],
+ ["Robbers' Hollow","Zbójecka Jama",'The bandits of the Hollow rob only the poor, on the sound principle that the poor cannot afford guards. It is the one thing the Hollow Hand will not forgive.','Zbóje z Jamy okradają tylko biednych, kierując się rozsądną zasadą, że biednych nie stać na straż. To jedyna rzecz, której Pusta Dłoń nie wybacza.'],
+ ['Mad Marta','Szalona Marta','Captain of the Soggy Biscuit. Nobody has seen her sober and nobody has seen her lose at dice. Scholars suspect the two are connected.','Kapitan Rozmokłego Suchara. Nikt nie widział jej trzeźwej i nikt nie widział, żeby przegrała w kości. Uczeni podejrzewają związek.'],
+ ["Scholars' Row","Zaułek Żaków",'The university has studied the grey sun for thirty winters and published four hundred papers. The sun has not read any of them.','Uniwersytet bada szare słońce od trzydziestu zim i ogłosił czterysta rozpraw. Słońce nie przeczytało żadnej.'],
+ ['The walls of Varrowgate','Mury Varrowgate','Built to keep enemies out. Since the Lantern Law they mostly keep the citizens in, which the Order considers a saving.','Zbudowane, by nie wpuszczać wrogów. Od czasu Prawa Latarni głównie nie wypuszczają mieszkańców, co Zakon uważa za oszczędność.'],
+ ['The Sumpways','Kanały','Older than the city above them. Everything Varrowgate throws away ends up here, including, eventually, most of its rulers.','Starsze niż miasto nad nimi. Trafia tu wszystko, co Varrowgate wyrzuca, w tym, prędzej czy później, większość jego władców.'],
+ ['The Feast of Last Light','Święto Ostatniego Światła','Once a harvest festival. The harvest failed, the festival stayed, and the Order added a collection plate.','Kiedyś dożynki. Zbiory przepadły, święto zostało, a Zakon dołożył tacę na ofiarę.']];
+function pageFound(){const P2=META.pages=META.pages||{},left=LOREP.map((p,i)=>i).filter(i=>!P2[i]);if(!left.length)return;const i=pick(left);P2[i]=1;const n=Object.keys(P2).length;banner(L2('Page of lore','Karta kroniki')+`: ${L2(LOREP[i][0],LOREP[i][1])} (${n}/${LOREP.length})`,'#e8dcb8',3.5);SFX.lvl&&SFX.lvl();give(10+G.wave*2,N.page.x,N.page.y,'#e8dcb8');if(n%5===0){META.marks=(META.marks||0)+3;txt(P.x,P.y-40,L2('+3 marks','+3 znaki'),'#f8d878')}LS.set('hf-meta',META)}
+function showLore(){const P2=META.pages||{};show(`<div class="pn"><h2>${L2('Chronicles of Ashvale','Kroniki Ashvale')}</h2><p class="sub">${Object.keys(P2).length}/${LOREP.length} · ${L2('Pages lie about the districts at night. Every fifth one earns 3 marks.','Karty leżą nocą po dzielnicach. Co piąta daje 3 znaki.')}</p><div class="recipes">${LOREP.map((p,i)=>`<div class="recipe" style="${P2[i]?'':'opacity:.45'}"><b>${P2[i]?L2(p[0],p[1]):'???'}</b><p>${P2[i]?L2(p[2],p[3]):L2('Not found yet.','Jeszcze nie znaleziona.')}</p></div>`).join('')}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="more">${L2('Back','Wróć')}</button></div></div>`)}
+GCON.push({id:'pages',n:['Pages of lore found','Znalezione karty kronik'],v:()=>Object.keys(META.pages||{}).length,t:[3,7,12,16,20]},{id:'events',n:['Sudden events seized','Wykorzystane nagłe wydarzenia'],v:S=>S.events|0,t:[3,15,50,120,300]},{id:'missions',n:['Special missions pulled off','Udane misje specjalne'],v:S=>S.mis|0,t:[1,5,15,40,100]});
+ACH.push({id:'mission',n:'In and Out',d:'Pull off a special mission.'});Object.assign(PLS,{'In and Out':'Wejść i wyjść','Pull off a special mission.':'Wykonaj misję specjalną.'});
+function sagaNight(){if(!G||G.tut)return;const fx=G.fx||{};if(fx.pirPay&&G.wave>1){G.bank+=25;N.sagaMsg=L2("Marta's rent: +25 gold","Czynsz od Marty: +25 złota")}if(N.district==='caves')G.forceDist=null;if(fx.bone&&N.mons)for(const m of N.mons)if(m.k==='skel'&&!m.own)m.dead=1}
+// ---------- cutscenes on the game's own stage: an old-style intro, an outro, and a short one at the moments that matter
+let VIGN=null;
+function vigPlay(list,cb){if(SKIPLORE||!list.length){cb&&cb();return}VIGN={q:list,i:0,t:0,cb,last:performance.now()}}
+function vigNext(){if(!VIGN)return;VIGN.i++;VIGN.t=0;if(VIGN.i>=VIGN.q.length){const cb=VIGN.cb;VIGN=null;cb&&cb()}}
+addEventListener('keydown',()=>{if(VIGN&&VIGN.t>0.6)vigNext()},true);addEventListener('pointerdown',()=>{if(VIGN&&VIGN.t>0.6)vigNext()},true);
+const vr=(c,x,y,w,h)=>{s.fillStyle=c;s.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
+const vsky=(cols,W0,H0)=>{const bh=Math.ceil(H0/cols.length);cols.forEach((c,i)=>vr(c,0,i*bh,W0,bh+1))};
+const vstars=(W0,H0,t,n=50)=>{const r=lcg(7);for(let i=0;i<n;i++){const x=r()*W0,y=r()*H0*0.55;if(Math.sin(t*2+i)>-0.6)vr(i%5?'#8c8cc0':'#fcfcfc',x,y,1,1)}};
+const vline=(seed,base,col,scroll,W0,H0,win)=>{const r=lcg(seed);let x=-(scroll%400)-40;while(x<W0+400){const w=10+r()*22|0,h=12+r()*46|0,roof=r();if(x+w>0&&x<W0){vr(col,x,base-h,w,H0);if(roof<0.4)for(let k=0;k<w/2;k++)vr(col,x+k,base-h-k-1,w-k*2,1);else if(roof<0.55)vr(col,x+(w>>1)-1,base-h-12,3,12);if(win)for(let wy=base-h+4;wy<base-2;wy+=7)for(let wx=x+2;wx<x+w-3;wx+=5)if(r()<0.22)vr(win,wx,wy,2,3)}else if(win)for(let wy=base-h+4;wy<base-2;wy+=7)for(let wx=x+2;wx<x+w-3;wx+=5)r();x+=w+1}};
+const vglow=(x,y,r,c,a)=>{const g=s.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${a})`);g.addColorStop(1,`rgba(${c},0)`);s.fillStyle=g;s.fillRect(x-r,y-r,r*2,r*2)};
+const vhero=(x,y,t,run,dir)=>{const ci=G?G.ci:0,set=heroSprites(ci,CHARS[ci].c),fr=set[dir||'r'],im=fr[run?Math.floor(t*10)%fr.length:0];s.drawImage(im,Math.round(x-im.width/2),Math.round(y-im.height))};
+const vman=(x,y,t,col,lamp)=>{const b=Math.floor(t*6+x*0.1)&1;vr('#000000',x-4,y-21-b,8,17);vr(col,x-3,y-13-b,6,8);vr(shadeHex(col,0.3),x-3,y-13-b,2,8);vr('#e0b080',x-2,y-18-b,4,4);vr('#3c3c48',x-3,y-20-b,6,3);vr('#000000',x-3,y-5,2,5-(b?1:0));vr('#000000',x+1,y-5,2,5-(b?0:1));if(lamp){vr('#000000',x+4,y-14-b,5,6);vr('#f8d878',x+5,y-13-b,3,4);vglow(x+6,y-11,18,'255,200,110',0.4)}};
+const VSC={
+ greysun:(t,T,W0,H0)=>{const k=Math.min(1,t/T*1.2),mix=(a,b)=>Math.round(a+(b-a)*k);vsky(['#1c2048','#3c305c','#6c4868','#a86c60','#c8946c'].map((c,i)=>shadeHex(c,-0.35*k)),W0,H0);const cx=W0/2,cy=H0*0.45,col=`rgb(${mix(252,150)},${mix(216,150)},${mix(120,156)})`;vglow(cx,cy,70,'255,220,140',0.5*(1-k));s.fillStyle=col;s.beginPath();s.arc(cx,cy,24,0,7);s.fill();
+  for(let i=0;i<12;i++){const a=i/12*TAU+t*0.1,L=(1-k)*16;if(L>1)vr(col,cx+Math.cos(a)*30,cy+Math.sin(a)*30,2,2)}vline(3,H0*0.78,'#141834',t*4,W0,H0);vline(8,H0*0.88,'#0a0c1c',t*8,W0,H0,k>0.5?'#f8d878':null);for(let i=0;i<5;i++){const x=(i*90+t*26)%(W0+40)-20,y=H0*0.3+Math.sin(t*2+i)*8+i*6,f=Math.floor(t*6+i)&1;vr('#0a0c1c',x,y,2,1);vr('#0a0c1c',x-2,y+(f?-1:1),2,1);vr('#0a0c1c',x+2,y+(f?-1:1),2,1)}},
+ order:(t,T,W0,H0)=>{vsky(['#06061a','#0a0c28','#10143a','#161a48'],W0,H0);vstars(W0,H0,t);vline(5,H0*0.72,'#0c1030',t*3,W0,H0,'#f8a850');vr('#1c1c2c',0,H0*0.78,W0,H0);for(let x=-(t*20%16);x<W0;x+=16)vr('#28283c',x,H0*0.78,8,1);
+  for(let i=0;i<8;i++){const x=((i*52+t*24)%(W0+80))-40;vman(x,H0*0.8,t,i%3?'#5c6478':'#a81c10',true);if(i%4===0){vr('#000000',x-1,H0*0.8-44,2,26);vr('#f8d878',x+1,H0*0.8-44,8,10);vr('#c8a030',x+3,H0*0.8-41,4,4)}}},
+ law:(t,T,W0,H0)=>{vsky(['#0a0a1c','#14142c','#1c1c38','#2c2440'],W0,H0);vline(11,H0*0.74,'#0a0c20',0,W0,H0,'#f8a850');vr('#16161f',0,H0*0.8,W0,H0);const gx=W0*0.62,gy=H0*0.8;vr('#000000',gx,gy-70,5,70);vr('#000000',gx-40,gy-70,45,5);vr('#000000',gx-6,gy-2,18,4);const sw=Math.sin(t*1.6)*5;for(let i=0;i<22;i++)vr('#8c7c60',gx-30+sw*i/22,gy-65+i,1,1);s.strokeStyle='#8c7c60';s.beginPath();s.arc(gx-30+sw,gy-38,5,0,7);s.stroke();
+  vr('#000000',W0*0.2,gy-52,48,34);vr('#e8dcb8',W0*0.2+2,gy-50,44,30);vr('#7a2c1c',W0*0.2+6,gy-46,36,3);for(let i=0;i<4;i++)vr('#5c5040',W0*0.2+6,gy-39+i*5,30-i*4,1);vr('#000000',W0*0.2+22,gy-18,4,18);vman(W0*0.4+Math.sin(t*0.6)*30,gy+2,t,'#5c6478',true)},
+ grate:(t,T,W0,H0)=>{vr('#0c0c18',0,0,W0,H0);for(let y=0;y<H0;y+=8)for(let x=((y/8)&1)*8-8;x<W0;x+=16){vr('#1c1c2c',x,y,15,7);vr('#262638',x,y,15,1)}const cx=W0/2,gy=H0*0.34;s.fillStyle='rgba(160,190,255,.10)';s.beginPath();s.moveTo(cx-16,gy);s.lineTo(cx+16,gy);s.lineTo(cx+60,H0);s.lineTo(cx-60,H0);s.fill();
+  vr('#000000',cx-20,gy-8,40,10);for(let i=0;i<6;i++)vr('#5c5c68',cx-17+i*6,gy-7,3,8);const k=Math.min(1,t/(T*0.55)),y=H0*0.95-(H0*0.95-gy-34)*k;for(let yy=gy+4;yy<H0;yy+=7){vr('#4a3018',cx-9,yy,18,2)}vr('#4a3018',cx-10,gy,2,H0);vr('#4a3018',cx+8,gy,2,H0);vhero(cx,y,t,k<1,'u');
+  for(let i=0;i<3;i++){const x=((i*140+t*40)%(W0+30))-15;vr('#3c3430',x,H0*0.86,6,3);vr('#3c3430',x-3,H0*0.86+2,3,1)}if(t>T*0.6){const a=Math.min(1,(t-T*0.6)/0.8);s.globalAlpha=a;T('HEIST FEVER',W0/2+1,H0*0.26+1,'#000000',{al:'center',big:1});T('HEIST FEVER',W0/2,H0*0.26,'#f8d058',{al:'center',big:1});s.globalAlpha=1}},
+ roofs:(t,T,W0,H0)=>{vsky(['#05051a','#0a0c2c','#141a48','#28246a','#4a2c78'],W0,H0);vstars(W0,H0,t);s.fillStyle='#f4eedc';s.beginPath();s.arc(W0*0.78,H0*0.3,16,0,7);s.fill();vline(2,H0*0.7,'#141a44',t*12,W0,H0,'#f8d878');vline(9,H0*0.82,'#0a0e28',t*40,W0,H0);const ry=H0*0.8;vr('#3c1810',0,ry,W0,H0);for(let x=-(t*90%8);x<W0;x+=8)vr('#7a2c1c',x,ry,7,3);vr('#e8a070',0,ry,W0,1);
+  const j=Math.max(0,Math.sin(t*2.4))*22;vhero(W0*0.42,ry-j+1,t,true,'r');for(let i=0;i<2;i++)vman(W0*0.1-i*26+Math.sin(t+i)*6,ry+1,t*1.5,'#5c6478',true);for(let i=0;i<3;i++)vr('#fcfcfc',W0*0.42-20-i*8,ry-j-10+i*3,6,1)},
+ boat:(t,T,W0,H0)=>{vsky(['#05051a','#0a0c2c','#141a48','#1c2458'],W0,H0);vstars(W0,H0,t);vline(4,H0*0.56,'#0c1030',t*5,W0,H0,'#f8d878');vr('#0a1830',0,H0*0.58,W0,H0);for(let i=0;i<50;i++){const x=((i*53+t*(8+i%5*4))%(W0+20))-10,y=H0*0.6+((i*29)%(H0*0.34));vr(i%3?'#16305a':'#4a7ab0',x,y,5+i%4,1)}
+  const bx=W0*0.3+t*14,by=H0*0.72+Math.sin(t*1.8)*2;vr('#000000',bx-22,by-2,46,10);vr('#5a3c20',bx-20,by,42,6);vr('#7a5630',bx-20,by,42,2);vhero(bx,by+1,t,false,'r');vr('#000000',bx+12,by-26,2,26);vr('#f8b848',bx+10,by-30,5,5);vglow(bx+12,by-28,22,'255,200,110',0.45)},
+ alley:(t,T,W0,H0)=>{vr('#0a0a18',0,0,W0,H0);vr('#14142a',0,0,W0*0.3,H0);vr('#14142a',W0*0.72,0,W0,H0);for(let y=6;y<H0*0.8;y+=10){vr('#1e1e36',4,y,W0*0.3-8,1);vr('#1e1e36',W0*0.72+4,y,W0,1)}vr('#1c1c28',0,H0*0.8,W0,H0);const lx=W0*0.6;vr('#000000',lx,H0*0.8-56,3,56);vr('#f8b848',lx-3,H0*0.8-64,9,9);s.fillStyle='rgba(252,216,140,.16)';s.beginPath();s.moveTo(lx+1,H0*0.8-56);s.lineTo(lx+46,H0*0.8+4);s.lineTo(lx-44,H0*0.8+4);s.fill();vglow(lx+1,H0*0.8-60,30,'255,200,110',0.5);
+  const gx=W0*0.5+t*10;vman(gx,H0*0.82,t,'#5c6478',true);s.globalAlpha=0.75;vhero(gx-46,H0*0.82,t*0.5,true,'r');s.globalAlpha=1},
+ bells:(t,T,W0,H0)=>{const k=Math.min(1,t/T);vsky(['#14061c','#2c0c2c','#541430','#8c2430','#c84830'].map(c=>shadeHex(c,-0.3+0.3*k)),W0,H0);const cx=W0/2,by=H0*0.82;for(let i=0;i<9;i++){const a=-Math.PI/2+(i-4)*0.24+Math.sin(t*0.5)*0.03;s.strokeStyle=`rgba(255,220,140,${0.05+0.1*k})`;s.lineWidth=6;s.beginPath();s.moveTo(cx,by-50);s.lineTo(cx+Math.cos(a)*300,by-50+Math.sin(a)*300);s.stroke()}
+  vline(6,by,'#0a0610',0,W0,H0,'#f8a850');const c='#050308';vr(c,cx-40,by-60,80,60);for(const sx of[-1,1]){vr(c,cx+sx*30-9,by-104,18,60);for(let i=0;i<16;i++)vr(c,cx+sx*30-9+i*0.56,by-104-i,18-i*1.12,1);const sw=Math.sin(t*3+sx)*4;vr('#f8d878',cx+sx*30-3+sw,by-92,6,7);vr('#c8a030',cx+sx*30-1+sw*1.4,by-85,2,3)}for(let i=0;i<10;i++)vr(c,cx-8+i*0.8,by-60-i*2,16-i*1.6,2);s.fillStyle='#f8d878';s.beginPath();s.arc(cx,by-42,7,0,7);s.fill();vglow(cx,by-42,26+k*20,'255,220,140',0.5);
+  vr('#0a0610',0,by,W0,H0);for(let i=0;i<14;i++){const x=((i*34+t*12)%(W0+30))-15;vr('#f8d878',x,by+8+(i%3)*5,2,2);vglow(x+1,by+9+(i%3)*5,7,'255,200,110',0.5)}},
+ door:(t,T,W0,H0,sc)=>{const c=sc.col||'#f8d878';vr('#0c0c18',0,0,W0,H0);for(let y=0;y<H0;y+=9)for(let x=((y/9)&1)*10-10;x<W0;x+=20){vr('#1e1e30',x,y,19,8);vr('#2a2a40',x,y,19,1)}const cx=W0/2,by=H0*0.84,open=Math.min(1,Math.max(0,(t-1)/1.2)),shut=Math.max(0,(t-T+1.3)/0.8);vr('#000000',cx-24,by-64,48,64);vr('#1c1410',cx-22,by-62,44,62);const dw=22*(1-open*0.8+Math.min(0.8,shut)*open);vr('#5a3c20',cx-22,by-62,dw,62);vr('#5a3c20',cx+22-dw,by-62,dw,62);vr('#7a5630',cx-22,by-62,2,62);vr(c,cx-24,by-68,48,4);s.fillStyle=c;s.beginPath();s.arc(cx,by-78,7,0,7);s.fill();vr('#0c0c18',cx-3,by-81,6,6);
+  vr('#16161f',0,by,W0,H0);for(const sx of[-1,1]){vr('#000000',cx+sx*40,by-40,2,40);vr('#f8b848',cx+sx*40-2,by-46,6,6);vglow(cx+sx*40,by-43,20,'255,200,110',0.4)}const hx=cx-90+Math.min(1,t/(T-1.6))*90;if(shut<0.6){s.globalAlpha=1-Math.max(0,(hx-(cx-12))/12);vhero(hx,by+1,t,true,'r');s.globalAlpha=1}},
+ spire:(t,T,W0,H0)=>{const k=Math.min(1,t/T);vsky(['#05051a','#0c0c30','#1c1848','#3c2460','#6c3468'].map(c=>shadeHex(c,0.25*k)),W0,H0);vstars(W0,H0,t,30);const cx=W0/2,ty=H0*0.34;for(let i=0;i<16;i++){const a=i/16*TAU+t*0.2;s.strokeStyle=`rgba(255,220,140,${0.06+0.16*k})`;s.lineWidth=4;s.beginPath();s.moveTo(cx,ty-14);s.lineTo(cx+Math.cos(a)*(60+k*240),ty-14+Math.sin(a)*(60+k*240));s.stroke()}
+  vline(12,H0*0.9,'#0a0a1c',t*2,W0,H0,'#f8d878');for(let i=0;i<60;i++)vr('#05050c',cx-1-i*0.35,ty+i*2,2+i*0.7,2);vhero(cx,ty+2,t,false,'d');s.fillStyle='#fff6c8';s.beginPath();s.arc(cx,ty-34-Math.sin(t*3)*2,5+k*3,0,7);s.fill();vglow(cx,ty-34,30+k*40,'255,230,150',0.7)},
+ sunrise:(t,T,W0,H0)=>{const k=Math.min(1,t/T);vsky(['#1c2048','#4c3468','#a8506c','#e8885c','#f8c070'].map(c=>shadeHex(c,-0.4+0.5*k)),W0,H0);const cx=W0/2,cy=H0*0.86-k*H0*0.42;vglow(cx,cy,90,'255,220,140',0.6);s.fillStyle='#fff0b0';s.beginPath();s.arc(cx,cy,24,0,7);s.fill();vline(3,H0*0.8,shadeHex('#1c1834',0.2*k),t*3,W0,H0);vline(8,H0*0.9,shadeHex('#0c0a1c',0.2*k),t*6,W0,H0,k<0.6?'#f8d878':null);for(let i=0;i<7;i++){const x=(i*70+t*30)%(W0+40)-20,y=H0*0.25+Math.sin(t*2+i)*8+i*5,f=Math.floor(t*6+i)&1;vr('#1c1834',x,y,2,1);vr('#1c1834',x-2,y+(f?-1:1),2,1);vr('#1c1834',x+2,y+(f?-1:1),2,1)}},
+ walk:(t,T,W0,H0)=>{vsky(['#f8c070','#f8d090','#f8e0b0','#fcf0d0'],W0,H0);vline(5,H0*0.7,'#c8946c',0,W0,H0);vline(9,H0*0.78,'#a8704c',0,W0,H0);vr('#8c6a4c',0,H0*0.8,W0,H0);for(let i=0;i<9;i++){const x=((i*60+t*(8+i%3*5)*(i%2?1:-1))%(W0+40)+W0+40)%(W0+40)-20;vman(x,H0*0.84+(i%3)*5,t+i,['#7a5630','#5c6478','#8c3a24','#3c6a34'][i%4],false)}
+  const k=Math.min(1,t/T);s.globalAlpha=1-k*0.6;vhero(W0*0.5+k*60,H0*0.84-k*10,t,true,'r');s.globalAlpha=1;if(t>T*0.55){T(L2('THE END','KONIEC'),W0/2+1,H0*0.4+1,'#000000',{al:'center',big:1});T(L2('THE END','KONIEC'),W0/2,H0*0.4,'#7a2408',{al:'center',big:1})}}};
+function vigDraw(){const now=performance.now(),dt=Math.min(0.05,(now-VIGN.last)/1000);VIGN.last=now;VIGN.t+=dt;const sc=VIGN.q[VIGN.i],T0=sc.T||5.2,t=VIGN.t,W0=VWW,H0=VHH;s.save();s.setTransform(1,0,0,1,0,0);s.globalAlpha=1;s.globalCompositeOperation='source-over';
+ VSC[sc.k](t,T0,W0,H0,sc);const bar=Math.round(H0*0.12);vr('#000000',0,0,W0,bar);vr('#000000',0,H0-bar-12,W0,bar+12);
+ const cap=LL(sc.c),lines=wrapT(cap,W0-28);let used=0;const n=Math.floor(t*38);lines.slice(0,3).forEach((l,i)=>{const part=l.slice(0,Math.max(0,n-used));used+=l.length;T(part,Math.round((W0-tw(l))/2),H0-bar-2+i*10,'#f0e6c8')});
+ if(sc.h)T(LL(sc.h),W0/2,bar-4,'#f8d878',{al:'center'});T(L2('any key: skip','dowolny klawisz: pomiń'),W0-4,bar-4,'#5c5c68',{al:'right'});
+ const a=t<0.4?1-t/0.4:t>T0-0.4?(t-(T0-0.4))/0.4:0;if(a>0){s.globalAlpha=Math.min(1,a);vr('#000000',0,0,W0,H0);s.globalAlpha=1}s.restore();if(t>=T0)vigNext()}
+const VINTRO=[{k:'greysun',T:6.5,c:['Thirty winters ago the sun over Ashvale went grey, like porridge left out overnight.','Trzydzieści zim temu słońce nad Ashvale poszarzało jak owsianka zostawiona na noc.']},{k:'order',T:6.5,c:['The Order of Dawn rode in promising light, order and reasonable prices. It delivered one of the three.','Zakon Świtu wjechał, obiecując światło, porządek i rozsądne ceny. Dotrzymał jednej z trzech obietnic.']},{k:'law',T:6.5,c:['Then came the Lantern Law: no lantern, no mercy. Lanterns cost nine crowns. Plus candle tax.','Potem przyszło Prawo Latarni: bez latarni nie ma litości. Latarnia kosztuje dziewięć koron. Plus podatek od świec.']},{k:'grate',T:7,c:['None of this is your problem. You are a thief. You only want to get through the winter.','Nic z tego nie jest twoim problemem. Jesteś złodziejem. Chcesz tylko przetrwać zimę.']}];
+const VSTART=[{k:'roofs',c:[['The watch was slow tonight. The watch is slow every night. You have never thanked them.','Straż była dziś powolna. Straż jest powolna co noc. Nigdy jej za to nie podziękowałeś.'],['Rule one of the Hollow Hand: never look down. Rule two: never look back. Rule three: there were more rules.','Zasada pierwsza Pustej Dłoni: nie patrz w dół. Druga: nie patrz za siebie. Trzecia: było ich więcej.']]},{k:'boat',c:[['Varrowgate looks almost honest from the water. Almost.','Od strony wody Varrowgate wygląda prawie uczciwie. Prawie.'],['The ferryman asked no questions. You paid him with his own purse.','Przewoźnik nie zadawał pytań. Zapłaciłeś mu z jego własnej sakiewki.']]},{k:'alley',c:[['Twelve nights to the Feast. Plenty of time to stay out of trouble.','Dwanaście nocy do Święta. Mnóstwo czasu, żeby trzymać się z dala od kłopotów.'],['A guard, a lamp, a shadow. You have always preferred the third.','Strażnik, latarnia, cień. Zawsze wolałeś to trzecie.']]}];
+const VOUT=[{k:'spire',T:6,c:['The spire was much taller than it looked from the ground. Too late to mention it now.','Iglica była o wiele wyższa, niż wyglądała z dołu. Za późno, żeby o tym wspominać.']},{k:'sunrise',T:6.5,c:['On the thirteenth morning the sun rose whole over Ashvale. The Order called it a miracle. The Guild called it a market correction.','Trzynastego ranka słońce wzeszło nad Ashvale w całości. Zakon nazwał to cudem. Gildia nazwała to korektą rynku.']},{k:'walk',T:6.5,c:['Somewhere in the crowd, a purse changed owners.','Gdzieś w tłumie pewna sakiewka zmieniła właściciela.']}];
+function vigStart(){if(SKIPLORE||!G||G.tut||G.daily||G.endless)return;G.vg=G.vg||{};const w=G.wave;if(G.vg[w])return;G.vg[w]=1;
+ if(N.mis){const m=MIS[N.mis];vigPlay([{k:'door',T:5,col:m.c,h:m.n,c:[L2('Steal','Ukradnij')+': '+m.item[0]+'. '+L2('Then get out the way you came.','Potem wyjdź tak, jak wszedłeś.'),'Ukradnij: '+m.item[1]+'. Potem wyjdź tak, jak wszedłeś.']}])}
+ else if(w===1){const pool=VSTART.filter(v=>v.k!==META.vl),v=pick(pool);META.vl=v.k;LS.set('hf-meta',META);vigPlay([{k:v.k,T:4.6,c:pick(v.c)}])}
+ else if(w===12)vigPlay([{k:'bells',T:6,c:pick([['The bells of the Feast. Every power in Ashvale is in that cathedral tonight. So are you.','Dzwony Święta. Dziś w tej katedrze jest każda potęga Ashvale. I ty.'],['One last night. Try not to drop it.','Ostatnia noc. Postaraj się go nie upuścić.']])}])}
+// ---------- hooks
+{const _hs=heistStart;heistStart=function(){_hs();G.fx={};G.enc={};G.mis={};G.encDone={};if(G.tut)return;withSeed('saga',()=>{const ty=Object.keys(MIS).sort(()=>R()-.5);G.mis[ri(3,5)]=ty[0];G.mis[ri(7,10)]=ty[1];const ws=[2,3,5,6,7,9,10].filter(w=>!G.mis[w]).sort(()=>R()-.5).slice(0,4),pool=ENC.map(e=>e.id).sort(()=>R()-.5);ws.forEach((w,i)=>G.enc[w]=pool[i])})};
+ const _do=distOffers;distOffers=function(nw){if(G&&G.mis&&G.mis[nw])return['m_'+G.mis[nw]];const L=_do(nw);if(G&&G.forceDist&&nw<12&&!L.includes(G.forceDist))L[L.length-1]=G.forceDist;return L};
+ const _ns=nextStep;nextStep=function(){if(G&&!G.tut&&sagaStep())return;_ns()};
+ const _ss=showSummary;showSummary=function(){if(G&&!G.tut&&N&&!G.sum.sg){G.sum.sg=1;if(N.mis)misDone(false);if(N.under==='cave'&&!N.mis&&G.sum.banked>8)G.pendAlms=Math.round(G.sum.banked*0.5);if(gfx('amnesty')&&G.sum.kos>0){G.fx.amnesty=null;G.fx.guards={n:1,until:G.wave+2};G.journal.push({w:G.wave,t:L2('You laid hands on the watch. The amnesty is ash.','Podniosłeś rękę na straż. Z amnestii został popiół.'),p:'fence'})}}_ss()};
+ const _sn=startNight;startNight=function(){_sn();vigStart();if(N&&N.sagaMsg)banner(N.sagaMsg,'#f8d878',2.5)};
+ const _pe=playEnding;playEnding=function(cb){vigPlay(VOUT,()=>_pe(cb))};
+ const _u=update;update=function(dt){if(VIGN)return;_u(dt)};const _r=render;render=function(){_r();if(VIGN){vigDraw();ctx.drawImage(scr,0,0)}}}
 
 // Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
 // ================= Humor: the story of Ashvale told with a straight face and light fingers (English and Polish)
@@ -4522,7 +4898,7 @@ function showLevel(){
 }
 function rollRarity(bonus){const w=G.wave+(bonus||0)*2,l=st('luck');const pL=clamp((w-5)*0.022+l*0.001,0,0.14),pR=clamp((w-2)*0.045+l*0.002,0,0.35),pU=clamp(0.22+w*0.035+l*0.003,0,0.6);const r=R();return r<pL?3:r<pL+pR?2:r<pL+pR+pU?1:0}
 function rollItem(bonus){let r=rollRarity(bonus);let pool=[];while(!pool.length&&r>=0){pool=ITEMS.filter(i=>i.r===r&&!(i.max&&ic(i.id)>=i.max)&&itemOK(i));r--}return pick(pool.length?pool:ITEMS.filter(i=>i.r===0))}
-const priceMul=()=>(chm('price')||1)*(1+(G.wave-1)*0.13)*1.6*(stk(2)?1.15:1)*(hasPerk('hand')?0.9:1);
+const priceMul=()=>((G.fx&&G.fx.price)||1)*(chm('price')||1)*(1+(G.wave-1)*0.13)*1.6*(stk(2)?1.15:1)*(hasPerk('hand')?0.9:1);
 const itemPrice=it=>Math.round(it.p*priceMul());
 const gadPrice=(id,t)=>Math.round(GD[id].price*[1,1.9,3.6,6.8][t]*priceMul());
 const talPrice=t=>Math.round(t.p*priceMul());
@@ -4566,7 +4942,7 @@ function showShop(){
 function ensureMusic(){auInit();if(!AU.songName){if(mode==='menu')musPlay('title');else if(mode==='between')musPlay('shop')}}
 ov.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-a]')){e.preventDefault();e.target.click()}});
 ov.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');ensureMusic();if(!b||b.disabled){if(b)SFX.deny();return}const a=b.dataset.a,v=+b.dataset.v;SFX.menu();if(guideAct(a,b)||guildAct(a,b)||heistAct(a,b)||extrasAct(a,b)||cityAct(a,b))return;
+ const b=e.target.closest('[data-a]');ensureMusic();if(!b||b.disabled){if(b)SFX.deny();return}const a=b.dataset.a,v=+b.dataset.v;SFX.menu();if(sagaAct(a,b)||guideAct(a,b)||guildAct(a,b)||heistAct(a,b)||extrasAct(a,b)||cityAct(a,b))return;
  if(a==='chars')showChars();
  else if(a==='how')showHow();
  else if(a==='menu'){if(mode!=='menu'||!N)setupDemo();musPlay('title');showTitle()}
@@ -4614,7 +4990,7 @@ ov.addEventListener('click',e=>{
  else if(a==='shopback')showShop();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={x:{fan:()=>({mons:N.mons,puz:N.puz}),guild:()=>({rank:rankOf(META.gxp),chm,CHAL,GCON}),dist:(d,w)=>{G.wave=w||G.wave;G.plan={w:G.wave,d,ds:[d],cons:[],con:null,scout:{},ev:null};genNight();mode='play'},lore:l=>{if(l)setLang(l);return [LORE.chapters[1].p[0].slice(0,70),STORY.beats[3].slice(-45),STORY.taunts[2],LN.idle.length,tr(LN.idle[LN.idle.length-1])]},bn:()=>({mkC,FIRE,COIN,GEM,CHEST,SPR,NC,CHARS,heroSprites,houndSet,unitImg,npcSet,citSet,glowSpr,WALK6,ravenSpr,catSpr,T4,lcg}),gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+window.__cw={x:{saga:()=>({loreOn:()=>{SKIPLORE=false},loreOff:()=>{SKIPLORE=true},hum:N.hum,sites:N.sites,ev:N.ev2,relic:N.relic,page:N.page,evStart,vigPlay,VINTRO,VOUT,VSTART,VIG:()=>VIGN,vigNext,sagaStep,MIS,ENC,up:N.up}),fan:()=>({mons:N.mons,puz:N.puz}),guild:()=>({rank:rankOf(META.gxp),chm,CHAL,GCON}),dist:(d,w)=>{G.wave=w||G.wave;G.plan={w:G.wave,d,ds:[d],cons:[],con:null,scout:{},ev:null};genNight();mode='play'},lore:l=>{if(l)setLang(l);return [LORE.chapters[1].p[0].slice(0,70),STORY.beats[3].slice(-45),STORY.taunts[2],LN.idle.length,tr(LN.idle[LN.idle.length-1])]},bn:()=>({mkC,FIRE,COIN,GEM,CHEST,SPR,NC,CHARS,heroSprites,houndSet,unitImg,npcSet,citSet,glowSpr,WALK6,ravenSpr,catSpr,T4,lcg}),gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sky=['#06062a','#0c0c3a','#16124c','#221a5c','#34226a'];sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*36,256,256-i*36)});
   let sd=7;const rn=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<40;i++){x.fillStyle=rn()<0.3?'#f8e8c0':'#fcfcfc';const s2=rn()<0.2?4:2;x.fillRect(rn()*256|0,rn()*150|0,s2,s2)}
   x.fillStyle='#e8e4c8';x.beginPath();x.arc(200,52,26,0,7);x.fill();x.fillStyle='#0c0c3a';x.beginPath();x.arc(212,44,23,0,7);x.fill();

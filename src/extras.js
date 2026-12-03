@@ -87,7 +87,7 @@ const CODEX={
  f_knives:{c:3,n:['The Velvet Knives','Aksamitne Noże'],d:['Rival thieves with grand ambitions. They pay for big hauls.','Konkurencyjni złodzieje z wielkimi ambicjami. Płacą za duże łupy.'],p:'mask'},
  f_sump:{c:3,n:['Court of the Sumpways','Dwór Kanałów'],d:['The beggars under the city. Their king knows every grate.','Żebracy spod miasta. Ich król zna każdą kratę.'],p:'beggar'},
  f_wardens:{c:3,n:['The Grey Wardens','Szarzy Strażnicy'],d:['Old watchmen who hate the Order. They pay you to spare their men.','Starzy strażnicy, którzy nienawidzą Zakonu. Płacą, żebyś oszczędzał ich ludzi.'],p:'warden'},
- d_slums:{c:4,dist:'slums'},d_gilded:{c:4,dist:'gilded'},d_docks:{c:4,dist:'docks'},d_graves:{c:4,dist:'graves'},d_market:{c:4,dist:'market'},d_wood:{c:4,dist:'wood'},d_univ:{c:4,dist:'univ'},d_garrison:{c:4,dist:'garrison'},d_hill:{c:4,dist:'hill'},
+ d_slums:{c:4,dist:'slums'},d_gilded:{c:4,dist:'gilded'},d_docks:{c:4,dist:'docks'},d_graves:{c:4,dist:'graves'},d_market:{c:4,dist:'market'},d_wood:{c:4,dist:'wood'},d_sewer:{c:4,dist:'sewer'},d_caves:{c:4,dist:'caves'},d_univ:{c:4,dist:'univ'},d_garrison:{c:4,dist:'garrison'},d_hill:{c:4,dist:'hill'},
  goods:{c:4,n:['Hot goods','Gorący towar'],d:['Candlesticks, rings and relics. Worth a lot at the Fence, but the longer you keep them the more the city wants your head.','Świeczniki, pierścienie i relikwie. Paser dużo za nie da, ale im dłużej je trzymasz, tym bardziej miasto chce twojej głowy.']}
 };
 const CODC=[['Guards','Straż'],['Hounds','Psy'],['Folk','Ludzie'],['Factions','Frakcje'],['Ashvale','Ashvale']];

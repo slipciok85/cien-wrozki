@@ -42,7 +42,7 @@ function segRect(x1,y1,x2,y2,o){
  return t0;
 }
 function segCircle(x1,y1,x2,y2,cx,cy,r){const dx=x2-x1,dy=y2-y1,l2=dx*dx+dy*dy;let t=l2?((cx-x1)*dx+(cy-y1)*dy)/l2:0;t=clamp(t,0,1);return D(x1+dx*t,y1+dy*t,cx,cy)<r}
-function los(x1,y1,x2,y2,smoke){for(const o of N.obs)if(segRect(x1,y1,x2,y2,o)>=0)return false;if(smoke)for(const s of N.smokes)if(segCircle(x1,y1,x2,y2,s.x,s.y,s.r*Math.min(1,s.t/0.6+0.3)))return false;return true}
+function los(x1,y1,x2,y2,smoke){for(const o of N.obs)if(!o.nolos&&segRect(x1,y1,x2,y2,o)>=0)return false;if(smoke)for(const s of N.smokes)if(segCircle(x1,y1,x2,y2,s.x,s.y,s.r*Math.min(1,s.t/0.6+0.3)))return false;return true}
 function clearWalk(x1,y1,x2,y2){for(const o of N.obsI)if(segRect(x1,y1,x2,y2,o)>=0)return false;return true}
 function ptBlocked(x,y,m){if(x<BW+m||y<BW+m||x>W-BW-m||y>H-BW-m)return true;for(const o of N.obs)if(x>o.x-m&&x<o.x+o.w+m&&y>o.y-m&&y<o.y+o.h+m)return true;return false}
 function rectOv(a,b,m){return a.x<b.x+b.w+m&&a.x+a.w+m>b.x&&a.y<b.y+b.h+m&&a.y+a.h+m>b.y}
@@ -77,13 +77,13 @@ function mkGuard0(type,x,y){const t=GT[type];return{skin:guardSkin(type),type,x,
 function waveGuards(w){const L=[];const n=Math.max(2,Math.min(13,3+Math.floor(w*0.85))+(G.f.extraGuard||0)+(G.diff?DIFF[G.diff].guards:0));const dogP=curse('dogs')?0.5:0.2;for(let i=0;i<n;i++){let t='guard';const r=R();if((w>=2||curse('dogs'))&&r<dogP)t='dog';else if(w>=3&&r<dogP+0.25)t='lamp';L.push(t)}if(G.noDogs)for(let i=0;i<L.length;i++)if(L[i]==='dog')L[i]='guard';if(w>=5)L.push('eye');if(w>=8)L.push('eye');if(w>=6)L.push('captain');if(w>=10)L.push('captain');if(w===12)L.push('boss');return cityGuards(heistGuards(L))}
 function genNight(){
  const w=G.wave,lk=nightLook(w),ti=lk.ti,th=THEMES[ti];
- N={th,ti,city:lk.city,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
+ N={th,ti,city:lk.city,under:lk.under,mis:lk.mis,obs:[],obsI:[],bushes:[],patches:[],torches:[],guards:[],loot:[],chests:[],smokes:[],decoys:[],moss:[],proj:[],parts:[],amb:[],noises:[],texts:[],candles:[],ghosts:[],time:0,alarm:0,alv:0,alvMax:0,dawn:0,st:{gold:0,picks:0,kos:0,spotted:0,gems:0,chests:0,banked:0,torches:0,bestMult:0,cursed:0},coinT:0,gemT:2,ratT:9,msg:null,tip:null,heart:0,hasHeart:false,bell:false,swUsed:false,prayerUsed:false,shake:0,objDone:false,danger:0,cash:null,earT:0,coinN:0,crit:[],bubbles:[],swings:[],markT:6,flyT:4,gusts:[],gustT:2,leaves:[],tufts:[]};
  N.curse=G.curses[w]||null;
  N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?180:0)+4*hideLv('clock')+(w===12?0:1)*Math.round((Math.min(86+w*4,120)+5*ic('hourglass'))*(curse('short')?0.75:1));
  const HC=[[44,44],[W-154,44],[44,H-154],[W-154,H-154]];const hc=pick(HC);N.hide={x:hc[0],y:hc[1],w:110,h:110};
  const hcx=N.hide.x+55,hcy=N.hide.y+55;
- if(N.city)streetPlan();else worldObstacles(ti);
- let tries=0;const want=N.city?0:ri(22,28);
+ if(N.under)underPlan();else if(N.city)streetPlan();else worldObstacles(ti);
+ let tries=0;const want=N.city||N.under?0:ri(22,28);
  while(N.obs.length<want&&tries++<900){
   let o;const t=R();
   if(t<0.38){const s=ri(44,66);o={x:rnd(90,W-90-s)|0,y:rnd(110,H-90-s)|0,w:s,h:s,k:'p'}}
@@ -94,14 +94,14 @@ function genNight(){
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1;o.apple=R()<0.45;o.autumn=!o.apple&&R()<0.2}
  for(const o of N.obs)if(!o.noRock&&!o.tree&&o.k==='c'&&(ti===0?R()<0.55:ti===2?R()<0.25:false))o.rock=1;
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
  const tor=[];
- if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
+ if(N.under)for(const p of N.up.lamps)tor.push(p);else if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}
  for(let y=rnd(200,300);y<H-140;y+=rnd(260,380)){tor.push({x:BW+8,y});tor.push({x:W-BW-8,y:y+rnd(-40,40)})}
- for(const p of tor.sort(()=>R()-.5)){if(N.torches.length>=(N.city?15:13))break;if(D(p.x,p.y,hcx,hcy)<230)continue;if(N.torches.some(q=>D(p.x,p.y,q.x,q.y)<170))continue;N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(175,235),out:0,ph:R()*10,wall:!!p.wall,lamp:p.lamp})}
+ for(const p of tor.sort(()=>R()-.5)){if(N.torches.length>=(N.city?15:13))break;if(D(p.x,p.y,hcx,hcy)<230)continue;if(N.torches.some(q=>D(p.x,p.y,q.x,q.y)<170))continue;N.torches.push({x:Math.round(p.x),y:Math.round(p.y),rad:rnd(175,235),out:0,ph:R()*10,wall:!!p.wall,lamp:p.lamp,brazier:p.brazier})}
  const nb=(N.city?10:[13,6,7][ti])+ri(0,3)+(pmod('bush')||0);tries=0;
- while(N.bushes.length<nb&&tries++<600){const b=N.city?cityBush():{x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(ptBlocked(b.x,b.y,0))continue;if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=ti===0||N.city?paintBush(b,0):quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
+ while(N.bushes.length<nb&&tries++<600){const b=N.city?cityBush():{x:rnd(80,W-80)|0,y:rnd(80,H-80)|0,r:rnd(28,40)|0};if(ptBlocked(b.x,b.y,0))continue;if(N.obs.some(o=>D(b.x,b.y,clamp(b.x,o.x,o.x+o.w),clamp(b.y,o.y,o.y+o.h))<b.r+10))continue;if(D(b.x,b.y,hcx,hcy)<130)continue;if(N.bushes.some(q=>D(b.x,b.y,q.x,q.y)<(b.r+q.r)*0.9))continue;b.spr=ti===0||N.city||N.under?paintBush(b,0):quantC(paintBush(b,ti));b.sway=R()*6;N.bushes.push(b)}
  for(let i=0,n=ri(3,6);i<n;i++)N.patches.push({k:'gravel',x:rnd(120,W-120)|0,y:rnd(120,H-120)|0,r:rnd(55,95)|0});
  for(let i=0,n=ri(2,3);i<n;i++){const w2=rnd(120,240)*(N.city?0.55:1)|0,h2=rnd(70,130)*(N.city?0.6:1)|0;N.patches.push({k:'carpet',x:rnd(100,W-100-w2)|0,y:rnd(100,H-100-h2)|0,w:w2,h:h2})}
  N.grid=new Uint8Array(GW*GH);
@@ -125,7 +125,7 @@ function genNight(){
  for(let i=0;i<34;i++){const o=R()<0.7&&N.obs.length?pick(N.obs):null;let x,y;if(o){x=o.x+rnd(-4,o.w+4);y=o.y+o.h+rnd(2,8)}else{x=rnd(BW+14,W-BW-14);y=R()<0.5?BW+rnd(14,22):rnd(BW+30,H-BW-20)}if(ptBlocked(x,y,6))continue;const n=ri(1,3),kind=ti===1?'brown':ti===2?'fae':(R()<0.55?'red':'fae');for(let j=0;j<n;j++)N.shrooms.push({x:Math.round(x+rnd(-8,8)),y:Math.round(y+rnd(-3,3)),k:kind,ph:R()*6,sp:0})}
  for(let c2=0;c2<(ti===2?1:2);c2++)if(c2===0||ti<2){const p=randomFreePoint(null);N.crit.push({k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:2,vx:0,anim:0,r:5,sit:0,follow:0,sayT:rnd(6,15)})}
  if(false){const p=randomFreePoint(null);N.crit.push({k:'cat',x:p.x,y:p.y,tx:p.x,ty:p.y,wait:2,vx:0,anim:0,r:5,sit:0,follow:0,sayT:rnd(6,15)})}
- for(let i=0;i<(N.city?70:460);i++){const x=rnd(BW+10,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(!ptBlocked(x,y,10))N.tufts.push({x,y,h:ri(2,4),ph:R()*6})}
+ for(let i=0;i<(N.city||N.under?70:460);i++){const x=rnd(BW+10,W-BW-10)|0,y=rnd(BW+30,H-BW-10)|0;if(!ptBlocked(x,y,10))N.tufts.push({x,y,h:ri(2,4),ph:R()*6})}
  const pet=ti===0?'sheep':ti===1?'pig':null;if(pet)for(let i=0;i<ri(2,3);i++){const p=randomFreePoint(null);N.crit.push({k:pet,x:p.x,y:p.y,tx:p.x,ty:p.y,wait:rnd(0,3),vx:0,anim:0,r:7,eat:0,sayT:rnd(6,20),shorn:0,run:0})}
  for(let i=0;i<(ti===2?4:ti===0?2:0);i++){const p=randomFreePoint(null);N.crit.push({k:'crow',x:p.x,y:p.y,r:3,peck:0,sayT:rnd(8,20)})}
  if(ti===0)for(let i=0;i<3;i++){const p=randomFreePoint(null);N.crit.push({k:'frog',x:p.x,y:p.y,wait:rnd(1,4),hop:0,hx:0,hy:0,r:3,sayT:rnd(8,25)})}
@@ -145,7 +145,7 @@ function buildFloor(){
  const nz=mkNoise(G.wave*131+7),nz2=mkNoise(G.wave*71+3),id=f.createImageData(FW,FH),d=id.data;
  const fbm=(x,y)=>nz(x/38,y/38)*0.55+nz(x/13,y/13)*0.3+nz2(x/4.5,y/4.5)*0.15;
  const put=(i,c)=>{d[i]=c[0];d[i+1]=c[1];d[i+2]=c[2];d[i+3]=255};
- if(N.city)streetFloor(d,FW,FH,fbm,nz,nz2);else if(ti===0){
+ if(N.under)underFloor(d,FW,FH,fbm,nz,nz2);else if(N.city)streetFloor(d,FW,FH,fbm,nz,nz2);else if(ti===0){
   // ścieżki: łamane między bramami + plamy ziemi, z poszarpanym brzegiem
   const paths=[];const way=(x0,y0,x1,y1)=>{let x=x0,y=y0;const pts=[[x,y]];for(let i=0;i<14;i++){x=lerp(x0,x1,(i+1)/14)+(srnd()-0.5)*60;y=lerp(y0,y1,(i+1)/14)+(srnd()-0.5)*60;pts.push([x,y])}paths.push(pts)};
   way(0,FH/2,FW,FH/2);way(FW/2,0,FW/2,FH);
@@ -171,7 +171,7 @@ function buildFloor(){
  for(const p of N.patches){
   const X=p.x>>1,Y=p.y>>1;
   if(p.k==='carpet'){const w=p.w>>1,h=p.h>>1;
-   if(N.city)strawPatch(f,X,Y,w,h);else if(ti===0){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-x,h-y);if(e<3&&srnd()>e/3)continue;px(f,srnd()<0.3?'#005800':srnd()<0.5?'#006800':'#007800',X+x,Y+y)}}
+   if(N.under){if(N.under==='cave')strawPatch(f,X,Y,w,h)}else if(N.city)strawPatch(f,X,Y,w,h);else if(ti===0){for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=Math.min(x,y,w-x,h-y);if(e<3&&srnd()>e/3)continue;px(f,srnd()<0.3?'#005800':srnd()<0.5?'#006800':'#007800',X+x,Y+y)}}
    else{const base=ti===1?'#a81000':'#4428bc',bord=ti===1?'#f8b800':'#f8d878';px(f,'#000000',X-1,Y-1,w+2,h+2);px(f,base,X,Y,w,h);px(f,bord,X+2,Y+2,w-4,1);px(f,bord,X+2,Y+h-3,w-4,1);px(f,bord,X+2,Y+2,1,h-4);px(f,bord,X+w-3,Y+2,1,h-4);for(let x=X+5;x<X+w-5;x+=5)for(let y=Y+5;y<Y+h-5;y+=5){px(f,shadeHex(base,0.3),x,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y,1,1);px(f,shadeHex(base,0.3),x+2,y+1,1,1);px(f,shadeHex(base,0.3),x+1,y+2,1,1)}for(let x=X;x<X+w;x+=2){px(f,'#fce0a8',x,Y-2,1,1);px(f,'#fce0a8',x,Y+h+1,1,1)}}
   }else{const r=p.r>>1;const bed=ti===0?['#6a5434','#7c6440','#8c7450']:ti===1?['#5a4c40','#6a5a4c','#7a6a58']:['#4c4c5c','#5c5c6c','#6c6c7c'];
    for(let y=-r;y<=r;y++)for(let x=-r;x<=r;x++){const e=(x*x+y*y)/(r*r);if(e>1||(e>0.72&&srnd()<(e-0.72)*3.2))continue;px(f,bed[srnd()*3|0],X+x,Y+y,1,1)}
@@ -193,11 +193,11 @@ function buildFloor(){
  // moss creeping from the walls and grass pushing between the stones
  {const id2=f.getImageData(0,0,FW,FH),d2=id2.data,nz=mkNoise(SEED+404,18),nz2=mkNoise(SEED+77,6);
   const mossC=ti===0?[[52,96,40],[66,120,48]]:ti===1?[[56,84,40],[74,104,46]]:[[48,90,64],[64,116,78]];
-  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const edge=Math.min(x,y,FW-1-x,FH-1-y),wall=Math.max(0,1-(edge-12)/26);const m=nz(x,y)*0.75+wall*(N.city?0.28:0.55)-0.62+nz2(x,y)*0.15-(N.city?0.22:0);
+  for(let y=0;y<FH;y++)for(let x=0;x<FW;x++){const edge=Math.min(x,y,FW-1-x,FH-1-y),wall=Math.max(0,1-(edge-12)/26);const m=nz(x,y)*0.75+wall*(N.city?0.28:0.55)-0.62+nz2(x,y)*0.15-(N.city||N.under?0.22:0);
    if(m>0&&((x+y)&1||m>0.12)){const i=(y*FW+x)*4,cc=mossC[m>0.14?1:0],a=Math.min(1,m*5);d2[i]=d2[i]*(1-a)+cc[0]*a;d2[i+1]=d2[i+1]*(1-a)+cc[1]*a;d2[i+2]=d2[i+2]*(1-a)+cc[2]*a}}
   f.putImageData(id2,0,0);
   const gc=ti===0?['#3c8c2c','#5aa838']:['#3c7c2c','#58a838','#2c5c20'];
-  for(let k=0;k<(N.city?90:ti===0?260:520);k++){const x=srnd()*FW|0,y=srnd()*FH|0;for(let b=0;b<3;b++){const h=1+(srnd()*3|0);f.fillStyle=gc[srnd()*gc.length|0];f.fillRect(x+b-1,y-h,1,h)}}}
+  for(let k=0;k<(N.city||N.under?90:ti===0?260:520);k++){const x=srnd()*FW|0,y=srnd()*FH|0;for(let b=0;b<3;b++){const h=1+(srnd()*3|0);f.fillStyle=gc[srnd()*gc.length|0];f.fillRect(x+b-1,y-h,1,h)}}}
  N.floorCv=c;
 }
 
@@ -221,7 +221,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='pl
 function toggleFull(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}}
 const btnArrow=()=>({x:VW-176,y:VH-164,r:28}),btnDash=()=>({x:VW-74,y:VH-92,r:40}),btnSneak=()=>({x:VW-170,y:VH-62,r:32}),btnHit=()=>({x:VW-90,y:VH-190,r:34});
 cv.addEventListener('pointerdown',e=>{
- if(e.pointerType==='mouse')return;touchMode=true;auInit();if(mode!=='play')return;
+ if(e.pointerType==='mouse')return;return;auInit();if(mode!=='play')return;
  const bd=btnDash(),bs=btnSneak();
  if(D(e.clientX,e.clientY,bd.x,bd.y)<bd.r+10){tryDash();return}
  if(D(e.clientX,e.clientY,bs.x,bs.y)<bs.r+10){sneakToggle=!sneakToggle;return}

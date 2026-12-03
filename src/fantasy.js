@@ -28,7 +28,7 @@ function monFree(x,y){return !ptBlocked(x,y,7)&&x>BW+8&&y>BW+8&&x<W-BW-8&&y<H-BW
 function fantasyUpdate(dt){if(!N||!N.mons||mode!=='play')return;const hidden=P.inHide||P.layer;
  for(const m of N.mons){m.t+=dt;const d=D(m.x,m.y,P.x,P.y);
   if(m.k==='skel'){
-   if(m.st==='pile'){if(!hidden&&(d<58||(d<135&&P.moving&&!P.sneak))){m.st='rise';m.T=0.8;txt(m.x,m.y-20,L2('…clack','…klek'),BONE);tip('skel',L2('Skeletons hear running feet. They fear the light, so a lit street stops them; a blow scatters them for a while.','Szkielety słyszą bieg. Boją się światła, więc zatrzyma je oświetlona ulica; cios rozsypuje je na chwilę.'))}}
+   if(m.st==='pile'){if(m.dead)continue;if(!hidden&&(d<58||(d<135&&P.moving&&!P.sneak))){m.st='rise';m.T=0.8;txt(m.x,m.y-20,L2('…clack','…klek'),BONE);tip('skel',L2('Skeletons hear running feet. They fear the light, so a lit street stops them; a blow scatters them for a while.','Szkielety słyszą bieg. Boją się światła, więc zatrzyma je oświetlona ulica; cios rozsypuje je na chwilę.'))}}
    else if(m.st==='rise'){m.T-=dt;if(m.T<=0)m.st='walk'}
    else if(m.st==='broken'){m.T-=dt;if(m.T<=0){m.st='rise';m.T=0.8}}
    else{const lost=hidden||d>340;m.lose=lost||P.inBush?(m.lose||0)+dt:0;if(m.lose>3){m.st='pile';m.lose=0;continue}

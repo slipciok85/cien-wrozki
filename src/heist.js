@@ -11,6 +11,8 @@ const DISTRICTS={
  market:{n:['Lantern Market (by day)','Targ Latarników (za dnia)'],d:['A daylight heist. There is no darkness, so hide in the crowd: pick pockets, blend in and never run near a witness. Short and lucrative.','Skok za dnia. Nie ma ciemności, więc kryj się w tłumie: okradaj sakiewki, wtapiaj się w ludzi i nie biegaj przy świadkach. Krótko i opłacalnie.'],x:46,y:62,c:'#f878f8',mod:{day:1}},
  univ:{n:["Scholars' Row",'Zaułek Żaków'],d:['The university street: a library hall, an observatory tower and a chapel. Lenses and instruments lie about: +4 gems, loot ×1.1. Students never sleep, so more windows are lit.','Ulica uniwersytetu: gmach biblioteki, wieża obserwatorium i kaplica. Wszędzie leżą soczewki i przyrządy: +4 klejnoty, łup ×1,1. Żacy nigdy nie śpią, więc w oknach częściej pali się światło.'],x:40,y:33,c:'#58c8a8',mod:{gems:4,loot:1.1}},
  garrison:{n:['Garrison Quarter','Dzielnica Garnizonowa'],d:['Barracks, watchtowers and a drill yard. The pay chests of the watch are here: loot ×1.4 and an extra chest, but one more guard and one more hound.','Koszary, wieże strażnicze i plac musztry. Tu leżą skrzynie z żołdem straży: łup ×1,4 i dodatkowa skrzynia, ale o jednego strażnika i jednego psa więcej.'],x:53,y:84,c:'#c83020',mod:{guards:1,dogs:1,loot:1.4,chests:1}},
+ sewer:{n:['The Sumpways','Kanały'],d:['The sewers under Varrowgate: tunnels, sluices and almost no light. Few guards come down here, but the Cult of the Grey Sun does. Loot ×1.15.','Kanały pod Varrowgate: tunele, śluzy i prawie żadnego światła. Straż rzadko tu schodzi, za to schodzi Kult Szarego Słońca. Łup ×1,15.'],x:36,y:76,c:'#58a8a8',mod:{guards:-1,loot:1.15}},
+ caves:{n:["Robbers' Hollow",'Zbójecka Jama'],d:['Caves beyond the walls where bandits keep what they take from the poor of Rotwater. No Order, no lamps, only campfires. Whatever you carry out, the poor will ask about.','Jaskinie za murami, w których zbójcy trzymają to, co zabrali biedocie ze Zgniłowodzia. Żadnego Zakonu, żadnych latarni, tylko ogniska. O to, co stąd wyniesiesz, biedota jeszcze zapyta.'],x:95,y:58,c:'#c89040',mod:{loot:1.25,chests:1}},
  wood:{n:['Wildwood Edge','Skraj Dzikiego Lasu'],d:['Beyond the walls: orchards, hedges and no streets at all. Six more bushes to hide in and +3 fae gems, but country purses are thin: loot ×0.9.','Za murami: sady, żywopłoty i ani jednej ulicy. Sześć krzaków więcej do ukrycia i +3 klejnoty wróżek, ale wiejskie sakiewki są chude: łup ×0,9.'],x:93,y:84,c:'#58a838',mod:{bush:6,gems:3,loot:0.9}},
  hill:{n:['Cathedral Hill','Wzgórze Katedralne'],d:['The seat of the Order of Dawn. The last night.','Siedziba Zakonu Świtu. Ostatnia noc.'],x:78,y:20,c:'#fcfcfc',mod:{}}
 };
@@ -95,7 +97,7 @@ function drawArrows(){for(const a of N.arrows||[])fxArrow(a);
  for(const ps of N.passages)if(ps.rope){const A=ps.a;s.strokeStyle='#c8a060';s.lineWidth=2;s.beginPath();s.moveTo(E2(A.x),E2(A.y));s.lineTo(E2(A.x)+4,E2(A.y)-60);s.stroke();FR('#8c6034',A.x-3,A.y-4,6,6)}}
 // ---------- the planning screen (between the shop and the night)
 let MAPIMG=null;
-function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood','univ','garrison'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
+function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood','univ','garrison','sewer','caves'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
 function conOffers(nw){return withSeed('c'+nw,()=>{const fs=Object.keys(FACTIONS).sort(()=>R()-.5).slice(0,2);return fs.map(f=>{const C=pick(CONTRACTS.filter(c=>c.f===f));return{id:C.id,f,n:C.n?C.n(nw):0,g:C.g(nw)}})})}
 const SCOUT={plans:{n:['Buy the district plans','Kup plany dzielnicy'],d:['Chests and passages are marked for you all night, and sewer grates start unlocked.','Skrzynie i przejścia są oznaczone przez całą noc, a kraty kanałów otwarte.'],c:w=>14+w*3},
  patrol:{n:['Watch the patrols','Obserwuj patrole'],d:['For the first 40 seconds you see every guard and hound, even in the dark.','Przez pierwsze 40 sekund widzisz każdego strażnika i psa, nawet w ciemności.'],c:w=>12+w*3},
@@ -113,7 +115,7 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
 const pmod=k=>{const d=planD();return d&&DISTRICTS[d].mod[k]};
-function heistGuards(L){let add=chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
+function heistGuards(L){let add=gfx('guards')+chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
  if(pmod('day')){L=L.filter(t=>t!=='dog'&&t!=='eye'&&t!=='boss');L.splice(0,Math.min(3,L.length-2))}
  while(add>0){L.push('guard');add--}while(add<0&&L.filter(t=>t==='guard').length>1){L.splice(L.indexOf('guard'),1);add++}
  if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
