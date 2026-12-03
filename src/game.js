@@ -82,19 +82,19 @@ function genNight(){
  N.dur=(G.diff?DIFF[G.diff].time:0)+(w===12?180:0)+4*hideLv('clock')+(w===12?0:1)*Math.round((Math.min(86+w*4,120)+5*ic('hourglass'))*(curse('short')?0.75:1));
  const HC=[[44,44],[W-154,44],[44,H-154],[W-154,H-154]];const hc=pick(HC);N.hide={x:hc[0],y:hc[1],w:110,h:110};
  const hcx=N.hide.x+55,hcy=N.hide.y+55;
- if(N.under)underPlan();else if(N.city)streetPlan();else worldObstacles(ti);
+ if(N.under)underPlan();else if(N.city)streetPlan();else{worldObstacles(ti);if(planD()==='graves')graveProps()}
  let tries=0;const want=N.city||N.under?0:ri(22,28);
- while(N.obs.length<want&&tries++<900){
+ while(N.obs.filter(q=>!q.tomb).length<want&&tries++<900){
   let o;const t=R();
   if(t<0.38){const s=ri(44,66);o={x:rnd(90,W-90-s)|0,y:rnd(110,H-90-s)|0,w:s,h:s,k:'p'}}
   else if(t<0.68){const hor=R()<.5,l=ri(140,300);o=hor?{x:rnd(90,W-90-l)|0,y:rnd(110,H-116)|0,w:l,h:26,k:'w'}:{x:rnd(90,W-116)|0,y:rnd(110,H-90-l)|0,w:26,h:l,k:'w'}}
   else{const s=ri(34,42);o={x:rnd(90,W-90-s*2)|0,y:rnd(110,H-90-s*2)|0,w:s*(R()<.5?2:1),h:s*(R()<.5?2:1),k:'c'}}
-  o.x&=~1;o.y&=~1;o.w&=~1;o.h&=~1;if(rectOv(o,N.hide,80))continue;if(N.obs.some(q=>rectOv(o,q,66)))continue;N.obs.push(o);
+  o.x&=~1;o.y&=~1;o.w&=~1;o.h&=~1;if(rectOv(o,N.hide,80))continue;if(N.obs.some(q=>rectOv(o,q,q.tomb&&q.tomb!==9?26:66)))continue;N.obs.push(o);
  }
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1;o.apple=R()<0.45;o.autumn=!o.apple&&R()<0.2}
  for(const o of N.obs)if(!o.noRock&&!o.tree&&o.k==='c'&&(ti===0?R()<0.55:ti===2?R()<0.25:false))o.rock=1;
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!o.fur&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.water&&!o.mass&&!o.fur&&!o.tomb&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
  const tor=[];
  if(N.under)for(const p of N.up.lamps)tor.push(p);else if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}

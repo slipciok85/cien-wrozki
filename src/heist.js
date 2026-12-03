@@ -115,7 +115,7 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
 const pmod=k=>{const d=planD();return d&&DISTRICTS[d].mod[k]};
-function heistGuards(L){let add=gfx('guards')+chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
+function heistGuards(L){let add=gfx('bribe')+gfx('guards')+chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
  if(pmod('day')){L=L.filter(t=>t!=='dog'&&t!=='eye'&&t!=='boss');L.splice(0,Math.min(3,L.length-2))}
  while(add>0){L.push('guard');add--}while(add<0&&L.filter(t=>t==='guard').length>1){L.splice(L.indexOf('guard'),1);add++}
  if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');

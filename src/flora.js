@@ -33,3 +33,17 @@ function cityTrees(S){const add=(x,y)=>{const o={x:(x-16)&~1,y:(y-16)&~1,w:32,h:
  const P0=S.plaza;for(const[ox,oy]of[[0.16,0.2],[0.84,0.2],[0.16,0.84],[0.84,0.84]])if(R()<0.8)add(P0.x+P0.w*ox,P0.y+P0.h*oy);
  if(S.boul)for(let x=360;x<W-260;x+=230)add(x+rnd(-10,10),S.boul);
  for(let i=0,n=N.city==='garrison'?5:N.city==='slums'?6:14;i<n&&(S.trees||[]).length<(N.city==='slums'?3:7);i++){const h=pick(S.houses);if(R()<0.34)add(h.x+rnd(20,Math.max(21,h.w-20)),h.y+h.h+30);else if(R()<0.5)add(h.x-34,h.y+rnd(20,Math.max(21,h.h-20)));else add(h.x+h.w+34,h.y+rnd(20,Math.max(21,h.h-20)))}}
+
+// ---------- a graveyard: rows of headstones, a few crypts
+function graveProps(){const ok=o=>!(o.x<BW+30||o.y<BW+50||o.x+o.w>W-BW-30||o.y+o.h>H-BW-30||rectOv(o,N.hide,90)||N.obs.some(q=>rectOv(o,q,22))||N.buildings.some(B=>rectOv(o,B,40)));
+ for(let i=0;i<2;i++)for(let k=0;k<30;k++){const o={x:rnd(140,W-220)&~1,y:rnd(160,H-200)&~1,w:64,h:44,k:'w',tomb:9,noRock:1,hs:ri(0,999)};if(ok(o)){N.obs.push(o);break}}
+ for(let c=0;c<5;c++)for(let k=0;k<30;k++){const x0=rnd(120,W-260),y0=rnd(150,H-260),cols=ri(2,4),rows=ri(2,3),L=[];let good=true;for(let j=0;j<rows&&good;j++)for(let i=0;i<cols;i++){const o={x:(x0+i*52)&~1,y:(y0+j*74)&~1,w:20,h:12,k:'c',tomb:1+ri(0,3),noRock:1,hs:ri(0,999)};if(!ok(o)){good=false;break}L.push(o)}if(good){for(const o of L)if(R()<0.9)N.obs.push(o);break}}}
+function paintTomb(o){SEED=o.hs*7+o.x;const St=T4(pick2(['#8c8c98','#7c8488','#94908a']));
+ if(o.tomb===9){const ow=o.w>>1,oh=o.h>>1,H=18,c=mkC(ow,oh+H+6),x=c.getContext('2d'),P=(col,X,Y,W=1,Hh=1)=>px(x,col,X,Y+6,W,Hh);for(let k=0;k<6;k++)P(St[2],3+k*2,-k-1,ow-6-k*4,1);P(St[3],3,-1,ow-6,1);P(St[1],0,0,ow,oh);for(let y=1;y<oh;y+=4)for(let X=((y>>2)&1)*4;X<ow;X+=8)P(St[0],X,y,1,3);P(St[3],0,0,ow,1);brickFace(x,0,oh+6,ow,H,'#8c8c98','#4c4c58');for(const X of[2,ow-5]){P(St[3],X,oh,3,H);P(St[2],X-1,oh,5,1)}P('#000000',(ow>>1)-5,oh+3,10,H-3);P('#1c1c28',(ow>>1)-4,oh+4,8,H-4);for(let i=0;i<4;i++)P('#3c3c48',(ow>>1)-3+i*2,oh+4,1,H-4);P('#c8a030',(ow>>1)-1,oh+1,3,1);P('#c8a030',(ow>>1),oh,1,3);P('#4a7a34',0,oh+H-3,3,3);P('#4a7a34',ow-4,oh+H-2,4,2);const oc=outline(c);return{c:oc,dx:o.x-2,dy:o.y-H*2-14}}
+ const c=mkC(12,22),x=c.getContext('2d'),P=(col,X,Y,W=1,Hh=1)=>px(x,col,X,Y,W,Hh),t=o.tomb;P('#3c2c1c',0,18,12,4);P('#4a3824',1,18,10,1);
+ if(t===1){P(St[2],2,6,8,13);P(St[3],2,6,2,13);P(St[1],8,6,2,13);P(St[2],3,4,6,2);P(St[2],4,3,4,1);P(St[0],4,9,4,1);P(St[0],4,11,3,1);P(St[0],4,13,4,1)}
+ else if(t===2){P(St[2],5,2,2,17);P(St[3],5,2,1,17);P(St[2],2,6,8,2);P(St[3],2,6,8,1);P(St[1],3,17,6,2)}
+ else if(t===3){P(St[2],3,4,6,15);P(St[3],3,4,1,15);P(St[1],8,4,1,15);for(let k=0;k<3;k++)P(St[2],4+k,3-k,4-k*2||1,1);P(St[1],2,17,8,2);P(St[0],5,8,2,5)}
+ else{P(St[2],2,8,8,11);P(St[3],2,8,8,1);P(St[1],2,17,8,2);P(St[0],4,11,4,1);P(St[0],4,13,4,1);for(let i=0;i<3;i++)P(St[1],3+i*3,6+(i&1),2,2)}
+ if(srnd()<0.5){P('#4a7a34',2,16,3,2);P('#6ca048',2,16,1,1)}if(srnd()<0.3){P('#e8e0c8',9,15,1,3);P('#f8b800',9,13,1,2)}if(srnd()<0.25){P('#f878c8',1,17,2,2);P('#f8d878',3,18,1,1)}
+ const oc=outline(c);return{c:oc,dx:o.x-4,dy:o.y+o.h-oc.height*2+4}}

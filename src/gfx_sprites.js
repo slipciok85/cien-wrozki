@@ -89,6 +89,16 @@ function buildCharSprites(key,spec,dog,k,unit,painter){
   const bs=dog?null:{...spec,eyes:spec.race==='orc'?'#24481a':'#40241c'};
   [[0,'d'],[1,'u'],[2,'r']].forEach(([di,kk])=>{const A=set[kk];if(dog){A[4]=A[1];A[5]=A[3];A[6]=A[0];A[7]=A[0];return}A[4]=sq(A[1]);A[5]=sq(A[3]);A[6]=sq(A[0]);let b=A[0];try{b=q(fn(bs,di,0));if(k)b=scaleC(b,k)}catch(e){b=A[0]}A[7]=b});
   for(let i=4;i<8;i++)set.l[i]=flipC(set.r[i])}
+ // more poses made from the painted ones: a crouch for sneaking, a lunge, a startled stretch, a recoil, a forward-leaning run and a lifted step that gives the walk its bounce
+ if(!dog){const mk=(c,f)=>{const o=mkC(c.width,c.height),x=o.getContext('2d');f(x,c,c.width,c.height);return o};
+  const crouch=c=>mk(c,(x,c,w,h)=>{const cut=Math.round(h*0.64);x.drawImage(c,0,cut,w,h-cut,0,cut,w,h-cut);x.drawImage(c,0,0,w,cut,0,3,w,cut)});
+  const shear=(c,dx)=>mk(c,(x,c,w,h)=>{for(let y=0;y<h;y++){const o2=Math.round(dx*(1-y/(h*0.8)));x.drawImage(c,0,y,w,1,Math.max(-2,Math.min(2,y>h*0.8?0:o2)),y,w,1)}});
+  const stretch=c=>mk(c,(x,c,w,h)=>{const cut=Math.round(h*0.45);x.drawImage(c,0,cut,w,h-cut,0,cut,w,h-cut);x.drawImage(c,0,0,w,cut,0,-2,w,cut);x.drawImage(c,0,cut-2,w,2,0,cut-2,w,2)});
+  const raise=c=>mk(c,(x,c,w,h)=>{const cut=Math.round(h*0.7);x.drawImage(c,0,cut-1,w,h-cut+1,0,cut-1,w,h-cut+1);x.drawImage(c,0,0,w,cut,0,-1,w,cut)});
+  const dip=c=>mk(c,(x,c,w,h)=>{const cut=Math.round(h*0.5);x.drawImage(c,0,cut,w,h-cut,0,cut,w,h-cut);x.drawImage(c,0,0,w,cut,0,1,w,cut)});
+  for(const kk of['d','u','r']){const A=set[kk],lean=kk==='r'?2:0;A[8]=crouch(A[1]);A[9]=crouch(A[3]);A[10]=crouch(A[0]);A[11]=kk==='r'?shear(A[1],3):kk==='d'?dip(A[1]):raise(A[1]);A[12]=stretch(A[0]);A[13]=kk==='r'?shear(A[0],-2):dip(A[0]);
+   [1,4,0,3,5,0].forEach((f,i)=>{A[14+i]=lean?shear(A[f],lean):(i%3===2?raise(A[f]):A[f])});A[20]=raise(A[0])}
+  for(let i=8;i<=20;i++)set.l[i]=flipC(set.r[i])}
  set.ko=rotC(set.r[0]);set.sil=silC(set.d[0],'#58f898');set.shd={};for(const k of ['d','u','r','l'])set.shd[k]=set[k].map(c=>silC(c,'#000000'));{const c=silC(set.d[0],'#58f898'),x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height);for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if((i+y)&1)id.data[(y*c.width+i)*4+3]=0;x.putImageData(id,0,0);set.silS=c}set.white=silC(set.d[0],'#fcfcfc');
  if(unit&&(spec.armor||spec.helm==='great'||spec.helm==='plumed'||spec.helm==='kettle'||spec.helm==='horned'||spec.pauldMetal||spec.shield)){ // glint masks: only the highlight tones of metal and gold
   const rgb=h=>{const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]},mt=T4(spec.metal||'#a8a8b0').map(rgb),gd=T4(spec.trim||'#e0b030').map(rgb);
@@ -157,7 +167,7 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 // ---------- obstacles (half resolution): returns {c,dx,dy} in world units
 function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
- if(o.fur)return paintFur(o);if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
+ if(o.tomb)return paintTomb(o);if(o.fur)return paintFur(o);if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
  if(o.tree){if(o.tk===undefined)o.tk=treeKind(o);if(o.tk!=='oak'){o.apple=false;o.autumn=false;return paintTree2(o)}}

@@ -62,8 +62,8 @@ function drawNpc(e,set,hp){const k=dirKey(e.face),fr=charFrame(e,e.moving,9),img
  if(hp){for(let i=0;i<e.maxHp;i++)FR(i<e.hp?'#f83800':'#381830',e.x-e.maxHp*3+i*6,e.y-56,4,2)}}
 const WALK6=[1,4,0,3,5,0];
 function idleFr(e){const t=N.time+(e.ph||0)+(e.x||0)*0.013;return (t%3.9)<0.13?7:(t%1.6)<0.8?6:0}
-function charFrame(e,moving,step){return moving?WALK6[Math.floor(e.anim/((step||9)*0.67))%6]:idleFr(e)}
-function heroFr(anim,moving,sneak){if(sneak)return moving?[4,6,5,6][Math.floor(anim/6)%4]:6;return moving?WALK6[Math.floor(anim/6)%6]:idleFr(P||{})}
+const WALKB=[1,4,20,3,5,20];function charFrame(e,moving,step){const set=SPR[e.skin]||SPR[e.type];if(!set||!set.r||!set.r[20])return moving?WALK6[Math.floor(e.anim/((step||9)*0.67))%6]:idleFr(e);if(e.atkT>0.12)return 11;if(e.hopT>0.1)return 12;if(e.stun>0||e.flash>0)return 13;const i=Math.floor(e.anim/((step||9)*0.67))%6;return moving?(e.state==='alert'?14+i:WALKB[i]):idleFr(e)}
+function heroFr(anim,moving,sneak){const ok=P&&mode==='play';if(ok&&P.hitCd>0.42)return 11;if(ok&&P.inv>0.85)return 13;if(sneak)return moving?[8,10,9,10][Math.floor(anim/6)%4]:10;return moving?(ok&&P.dashT>0?14+Math.floor(anim/4)%6:WALKB[Math.floor(anim/6)%6]):idleFr(P||{})}
 function drawHound(g){const set=houndSet(g.breed),lying=g.ko>0||g.sleep>0||g.trip>0;let img,pose='idle',fr=0;const k=dirKey(g.dir),side=k==='r'||k==='l',t=N.time+g.ph;
  if(lying){pose='sleep'}else if(g.idleA){pose=g.idleA.k==='sniffg'||g.idleA.k==='chew'?'sniff':g.idleA.k;fr=Math.floor(t*(pose==='scratch'?10:pose==='curl'?8:pose==='bark'?8:4))}
  else if(g.mv){pose=g.state==='alert'?'run':g.track?'sniff':'walk';fr=Math.floor((g.anim||0)/(pose==='run'?3.4:3.5))}else fr=Math.floor(t*2.5);
@@ -191,7 +191,7 @@ function collectLights(){
 }
 function renderLight(){
  const d=N.th.dark;
- lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VWW,VHH);lx.fillStyle=NESF?'#000000':`rgba(${d[0]},${d[1]},${d[2]},0.8)`;lx.fillRect(0,0,VWW,VHH);{const x0=BX(0),y0=BY(0)-10,x1=BX(W),y1=BY(H);lx.clearRect(0,0,VWW,Math.max(0,y0));lx.clearRect(0,y1,VWW,VHH);lx.clearRect(0,0,Math.max(0,x0),VHH);lx.clearRect(x1,0,VWW,VHH)}
+ lx.globalCompositeOperation='source-over';lx.clearRect(0,0,VWW,VHH);lx.fillStyle=NESF?'#000000':`rgba(${d[0]},${d[1]},${d[2]},0.66)`;lx.fillRect(0,0,VWW,VHH);{const x0=BX(0),y0=BY(0)-10,x1=BX(W),y1=BY(H);lx.clearRect(0,0,VWW,Math.max(0,y0));lx.clearRect(0,y1,VWW,VHH);lx.clearRect(0,0,Math.max(0,x0),VHH);lx.clearRect(x1,0,VWW,VHH)}
  for(const L of collectLights()){
   const sx=Math.round((L.x-cam.x)/2),sy=Math.round((L.y-cam.y)/2),sr=Math.round(L.rad/2);
   if(sx+sr<0||sy+sr<0||sx-sr>VWW||sy-sr>VHH)continue;
