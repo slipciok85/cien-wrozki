@@ -94,7 +94,7 @@ function genNight(){
  if(ti===0)for(const o of N.obs)if(o.k==='p'){const s=Math.round(o.w*0.45)&~1;o.x+=((o.w-s)>>1)&~1;o.y+=((o.h-s)>>1)&~1;o.w=s;o.h=s;o.tree=1;o.apple=R()<0.45;o.autumn=!o.apple&&R()<0.2}
  for(const o of N.obs)if(!o.noRock&&!o.tree&&o.k==='c'&&(ti===0?R()<0.55:ti===2?R()<0.25:false))o.rock=1;
  N.obsI=N.obs.map(o=>({x:o.x-14,y:o.y-14,w:o.w+28,h:o.h+28}));
- for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!o.cart&&!o.well&&!(N.city&&o.k==='c'))quantC(o.spr.c)}
+ for(const o of N.obs){o.spr=paintObstacle(o,ti);if(!o.rock&&!o.tree&&!o.house&&!o.stall&&!(N.city&&(o.k==='c'||o.k==='h')))quantC(o.spr.c)}
  const tor=[];
  if(N.city)for(const p of N.sp.lamps)tor.push(p);else for(const o of N.obs){if(o.tree||R()>(ti===1?0.42:0.55))continue;const s=ri(0,3);let p;if(s===0)p={x:o.x+o.w/2,y:o.y-10};else if(s===1)p={x:o.x+o.w/2,y:o.y+o.h+12};else if(s===2)p={x:o.x-10,y:o.y+o.h/2};else p={x:o.x+o.w+10,y:o.y+o.h/2};if(!ptBlocked(p.x,p.y,4))tor.push(p)}
  for(let x=rnd(160,260);x<W-120;x+=rnd(240,360)){tor.push({x,y:BW+6,wall:1});tor.push({x:x+rnd(-60,60),y:H-BW-8})}
@@ -600,7 +600,7 @@ function say(e,str,T){if(!N||!e)return;if(e.orc&&LN.idle.includes(str))str=pick(
 function dmgGuard(g,n){if(g.type==='eye'||g.down||!g.maxHp)return;g.hp=Math.max(0,g.hp-n);g.flash=0.15;txt(g.x,g.y-24,'−'+n,'#f83800');parts(g.x,g.y-14,6,'#fcfcfc',60,0.3);
  if(g.hp<=0){if(g.boss){g.sleep=6;g.hp=Math.ceil(g.maxHp/2);banner('Inquisitor stunned!','#f87858',2);say(g,'The light… fades…',2)}
   else{g.down=true;g.ko=1e9;g.state='patrol';g.path=null;g.sus=0;g.pick=0;g.lure=null;g.found=false;say(g,pick(['Good night…','Mommy…','Oof…','Ugh…']),1.8);addMult(0.3,g.x,g.y);if(g.purse>0){N.loot.push({k:'purse',v:g.purse,x:g.x,y:g.y,vx:rnd(-60,60),vy:rnd(-60,60),t:0,r:5,ph:0});g.purse=0}}}}
-function tryHit(){if(mode!=='play'||P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;
+function tryHit(){if(mode!=='play')return;N.tutHit=1;if(P.hitCd>0)return;P.hitCd=0.6;N.swings.push({x:P.x,y:P.y,a:P.face,t:0});SFX.swing();if(P.layer){layerHit();return}if(lockTap())return;if(tryCrowd())return;if(tryDisguise())return;if(hitRival())return;if(hitProp())return;if(smashNear())return;if(hitPet())return;
  let best=null,bd=1e9;for(const g of N.guards){if(g.type==='eye'||g.down)continue;const d=D(g.x,g.y,P.x,P.y);if(d<g.r+P.r+16&&d<bd){bd=d;best=g}}
  if(!best){makeNoise(P.x,P.y,30*noiseMul(),'step');return}
  P.face=Math.atan2(best.y-P.y,best.x-P.x);

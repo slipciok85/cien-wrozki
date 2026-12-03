@@ -87,7 +87,7 @@ function hitProp(){for(const p of N.props){if(p.broken||D(p.x,p.y,P.x,P.y)>28)co
   txt(p.x,p.y-26,p.k==='vase'?'*crash*':'*crack*','#fce0a8');G.tot.props=(G.tot.props||0)+1;return true}return false}
 // ---------- drawing
 function paintRoof(B,ti){const w=B.w/2,h=B.h/2+10,c=mkC(w+4,h+6),x=c.getContext('2d');
- const cr=N.city&&{slums:['#8c6a3c','#5a4020'],docks:['#7a5a30','#4a3418'],market:['#b84a2a','#74281a']}[N.city];const R4=cr?T4(cr[0]):ti===0?T4('#c89848'):ti===1?T4('#a83c20'):T4('#5c6478');const ridge=cr?T4(cr[1]):ti===0?T4('#8c6430'):ti===1?T4('#6c2410'):T4('#3c4458');
+ const cr=N.city&&{slums:['#8c6a3c','#5a4020'],docks:['#7a5a30','#4a3418'],market:['#b84a2a','#74281a'],garrison:['#5a5a66','#3c3c48'],univ:['#3c7a68','#285a4c']}[N.city];const R4=cr?T4(cr[0]):ti===0?T4('#c89848'):ti===1?T4('#a83c20'):T4('#5c6478');const ridge=cr?T4(cr[1]):ti===0?T4('#8c6430'):ti===1?T4('#6c2410'):T4('#3c4458');
  // gable roof seen from above: two slopes meeting at a horizontal ridge, shingle rows, eaves shadow
  const mid=Math.round(h/2);
  for(let y=0;y<h;y++){const top=y<mid,k=top?y/mid:(y-mid)/(h-mid),tone=top?(k<0.15?3:2):(k<0.6?2:1);for(let xx=0;xx<w;xx++){let t=tone;const sh=ti===0?3:4,row=Math.floor(y/sh),yr=y%sh,col=(xx+(row%2)*(sh/2))%sh;

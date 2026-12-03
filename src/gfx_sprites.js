@@ -157,7 +157,7 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 // ---------- obstacles (half resolution): returns {c,dx,dy} in world units
 function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
- if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
+ if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
  if(o.tree){ // broad-leaf tree: overlapping leaf clumps, 4 tones, lit from the top-left; some bear apples

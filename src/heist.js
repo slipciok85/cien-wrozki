@@ -9,6 +9,8 @@ const DISTRICTS={
  docks:{n:['Saltmarsh Docks','Słone Doki'],d:['Fog rolls off the water. Fog or rain is likely, cargo crates are everywhere and a sewer grate always opens.','Mgła ciągnie od wody. Prawie zawsze mgła albo deszcz, wszędzie skrzynie z ładunkiem i zawsze otwarty kanał.'],x:20,y:84,c:'#3cbcfc',mod:{weather:1,props:6,sewer:1}},
  graves:{n:['Ashen Close','Popielny Zaułek'],d:['The old graveyard ward. More hounds prowl, but gems lie buried everywhere: +5 gems.','Stara dzielnica cmentarna. Więcej psów, ale wszędzie zakopane klejnoty: +5 klejnotów.'],x:80,y:70,c:'#a4e4fc',mod:{dogs:1,gems:5}},
  market:{n:['Lantern Market (by day)','Targ Latarników (za dnia)'],d:['A daylight heist. There is no darkness, so hide in the crowd: pick pockets, blend in and never run near a witness. Short and lucrative.','Skok za dnia. Nie ma ciemności, więc kryj się w tłumie: okradaj sakiewki, wtapiaj się w ludzi i nie biegaj przy świadkach. Krótko i opłacalnie.'],x:46,y:62,c:'#f878f8',mod:{day:1}},
+ univ:{n:["Scholars' Row",'Zaułek Żaków'],d:['The university street: a library hall, an observatory tower and a chapel. Lenses and instruments lie about: +4 gems, loot ×1.1. Students never sleep, so more windows are lit.','Ulica uniwersytetu: gmach biblioteki, wieża obserwatorium i kaplica. Wszędzie leżą soczewki i przyrządy: +4 klejnoty, łup ×1,1. Żacy nigdy nie śpią, więc w oknach częściej pali się światło.'],x:40,y:33,c:'#58c8a8',mod:{gems:4,loot:1.1}},
+ garrison:{n:['Garrison Quarter','Dzielnica Garnizonowa'],d:['Barracks, watchtowers and a drill yard. The pay chests of the watch are here: loot ×1.4 and an extra chest, but one more guard and one more hound.','Koszary, wieże strażnicze i plac musztry. Tu leżą skrzynie z żołdem straży: łup ×1,4 i dodatkowa skrzynia, ale o jednego strażnika i jednego psa więcej.'],x:53,y:84,c:'#c83020',mod:{guards:1,dogs:1,loot:1.4,chests:1}},
  wood:{n:['Wildwood Edge','Skraj Dzikiego Lasu'],d:['Beyond the walls: orchards, hedges and no streets at all. Six more bushes to hide in and +3 fae gems, but country purses are thin: loot ×0.9.','Za murami: sady, żywopłoty i ani jednej ulicy. Sześć krzaków więcej do ukrycia i +3 klejnoty wróżek, ale wiejskie sakiewki są chude: łup ×0,9.'],x:93,y:84,c:'#58a838',mod:{bush:6,gems:3,loot:0.9}},
  hill:{n:['Cathedral Hill','Wzgórze Katedralne'],d:['The seat of the Order of Dawn. The last night.','Siedziba Zakonu Świtu. Ostatnia noc.'],x:78,y:20,c:'#fcfcfc',mod:{}}
 };
@@ -93,7 +95,7 @@ function drawArrows(){for(const a of N.arrows||[])fxArrow(a);
  for(const ps of N.passages)if(ps.rope){const A=ps.a;s.strokeStyle='#c8a060';s.lineWidth=2;s.beginPath();s.moveTo(E2(A.x),E2(A.y));s.lineTo(E2(A.x)+4,E2(A.y)-60);s.stroke();FR('#8c6034',A.x-3,A.y-4,6,6)}}
 // ---------- the planning screen (between the shop and the night)
 let MAPIMG=null;
-function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
+function distOffers(nw){if(nw===12)return['hill'];return withSeed('d'+nw,()=>{const pool=['slums','gilded','docks','graves','wood','univ','garrison'].sort(()=>R()-.5);const o=pool.slice(0,2);o.push(nw%3===0&&!G.tut?'market':pool[2]);return o})}
 function conOffers(nw){return withSeed('c'+nw,()=>{const fs=Object.keys(FACTIONS).sort(()=>R()-.5).slice(0,2);return fs.map(f=>{const C=pick(CONTRACTS.filter(c=>c.f===f));return{id:C.id,f,n:C.n?C.n(nw):0,g:C.g(nw)}})})}
 const SCOUT={plans:{n:['Buy the district plans','Kup plany dzielnicy'],d:['Chests and passages are marked for you all night, and sewer grates start unlocked.','Skrzynie i przejścia są oznaczone przez całą noc, a kraty kanałów otwarte.'],c:w=>14+w*3},
  patrol:{n:['Watch the patrols','Obserwuj patrole'],d:['For the first 40 seconds you see every guard and hound, even in the dark.','Przez pierwsze 40 sekund widzisz każdego strażnika i psa, nawet w ciemności.'],c:w=>12+w*3},
@@ -182,9 +184,11 @@ GT.seer={n:'Witch-seer',r:16,fov:1.2,range:260,sp:44,sc:120,purse:4,shout:460,hp
 ACH.push({id:'hunter',n:'Hunt the Hunter',d:'Knock out the Thief-taker.'},{id:'seer',n:'Blind the Seer',d:'Silence the Witch-seer.'},{id:'stake1',n:'Raising the Stakes',d:'Win on any stake.'},{id:'market',n:'Busy Hands',d:'Pick 8 pockets on a market day.'},{id:'rep3',n:'Friends in Low Places',d:'Reach rank 3 with a faction.'},{id:'hide',n:'Home Sweet Hideout',d:'Upgrade the hideout.'});
 // ---------- the hideout screen
 let HIDEIMG=null;
-function showHideout(){HIDEIMG=null;const H2=META.hide||{},m=META.marks||0;
+let HIDEBACK=null;
+function hideoutHtml(){HIDEIMG=null;const H2=META.hide||{},m=META.marks||0;
  const rows=Object.keys(HIDE).map(k=>{const h=HIDE[k],l=H2[k]|0,c=hideCost(k,l);return `<div class="recipe"><b>${LL(h.n)} ${'▮'.repeat(l)}${'▯'.repeat(h.max-l)}</b><p>${LL(h.d)}</p><button class="btn sm pri" data-a="hbuy" data-v2="${k}" ${l>=h.max||m<c?'disabled':''}>${l>=h.max?L2('Max','Maks.'):c+' '+L2('marks','znaków')}</button></div>`}).join('');
- show(`<div class="pn"><h2>${L2('The Hideout','Kryjówka')}</h2><p class="sub">${L2('Every run, win or lose, earns Hollow Hand marks. Spend them here: upgrades last forever.','Każdy run, wygrany czy przegrany, daje znaki Pustej Dłoni. Wydawaj je tutaj: ulepszenia zostają na zawsze.')}</p><div class="scene">${IMG(paintHideout(),512,240)}</div><p class="best">${L2('Marks','Znaki')}: ${m}</p><div class="recipes">${rows}</div><div class="row" style="margin-top:12px"><button class="btn pri" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
+ return `<p class="sub">${L2('Every night you live through earns a Hollow Hand mark, and every run earns more. Upgrades last forever and work at once.','Każda przeżyta noc daje znak Pustej Dłoni, a każdy run kolejne. Ulepszenia zostają na zawsze i działają od razu.')}</p><div class="scene">${IMG(paintHideout(),512,240)}</div><p class="best">${L2('Marks','Znaki')}: ${m}</p><div class="recipes">${rows}</div>`}
+function showHideout(){show(`<div class="pn"><h2>${L2('The Hideout','Kryjówka')}</h2>${hideoutHtml()}<div class="row" style="margin-top:12px"><button class="btn pri" data-a="hideback">${L2('Back','Wróć')}</button></div></div>`)}
 function applyHideout(){const H2=META.hide||{};G.bank+=40*(H2.stash|0);G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+(H2.bench|0);G.arrows={};for(const k in ARROWS)G.arrows[k]=2*(H2.quiver|0)}
 // ---------- stake picker (character select)
 function stakeRow(){const mx=Math.min(8,META.stakeMax|0);if(!mx)return '';const cur=Math.min(PREF.stake|0,mx);let b='';for(let i=0;i<=mx;i++)b+=`<button class="btn sm ${cur===i?'pri':''}" data-a="stake" data-v="${i}" title="${LL(STAKES[i].d)}">${LL(STAKES[i].n)}</button>`;return `<div class="row diffrow"><span class="tg">${L2('Stake','Stawka')}</span>${b}</div><p class="tg" style="text-align:center">${cur?STAKES.slice(1,cur+1).map(s=>LL(s.d)).join(' · '):L2('Win a run to raise the stakes.','Wygraj run, by podnieść stawkę.')}</p>`}
@@ -204,8 +208,11 @@ function heistAct(a,b){const v=+b.dataset.v,v2=b.dataset.v2;
  if(a==='gsell2'){const g=G.goods[v];if(g){G.bank+=goodPrice(g);G.goods.splice(v,1);SFX.cash(4)}showShop();return true}
  if(a==='gsellall'){for(const g of G.goods)G.bank+=goodPrice(g);G.goods=[];SFX.cash(8);showShop();return true}
  if(a==='abuy'){const p=arrowPrice(v2);if(G.bank>=p){G.bank-=p;G.arrows[v2]=(G.arrows[v2]||0)+1;G.arrSel=G.arrSel||v2;SFX.buy()}showShop();return true}
- if(a==='hide'){showHideout();return true}
- if(a==='hbuy'){META.hide=META.hide||{};const l=META.hide[v2]|0,c=hideCost(v2,l);if((META.marks|0)>=c&&l<HIDE[v2].max){META.marks-=c;META.hide[v2]=l+1;LS.set('hf-meta',META);achv('hide');SFX.buy()}showHideout();return true}
+ if(a==='hide'){HIDEBACK={h:ov.innerHTML,c:ov.className};showHideout();return true}
+ if(a==='hideback'){if(HIDEBACK){ov.className=HIDEBACK.c;ov.innerHTML=HIDEBACK.h;HIDEBACK=null}else showTitle();return true}
+ if(a==='hbuy'){META.hide=META.hide||{};const l=META.hide[v2]|0,c=hideCost(v2,l),run=G&&G.shopOpen;if((META.marks|0)>=c&&l<HIDE[v2].max){META.marks-=c;META.hide[v2]=l+1;LS.set('hf-meta',META);achv('hide');SFX.buy();
+   if(run){if(v2==='stash')G.bank+=40;if(v2==='bench'){G.mats=G.mats||{};for(const k in MATS)G.mats[k]=(G.mats[k]||0)+1}if(v2==='quiver'){G.arrows=G.arrows||{};for(const k in ARROWS)G.arrows[k]=(G.arrows[k]||0)+2}}}
+  if(run)showShop();else showHideout();return true}
  if(a==='stake'){PREF.stake=v;LS.set('hf-pref',PREF);showChars();return true}
  return false}
 // ---------- drawing hooks inside the world pass
