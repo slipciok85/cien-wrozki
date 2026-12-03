@@ -167,6 +167,7 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 | `src/fx.js` | detail sprites and effects: flying coins, light beams, smoke, moths, cloud shadows |
 | `src/art.js` | painted interiors, rooftop scenery, hideout, map of Ashvale, townsfolk, festival lanterns, cloak |
 | `src/polish.js` | portraits, title and ending illustrations, shop icons, companions, event props, stealth read-outs |
+| `src/guide.js` | illustrated introduction, practice night, fit-to-screen panels, gem effects |
 | `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |

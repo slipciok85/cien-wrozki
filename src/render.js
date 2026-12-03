@@ -139,7 +139,7 @@ function drawWorld(){
  for(const n of N.noises){const k=n.t/0.7,r=n.r*(0.25+0.75*k),st=Math.max(10,Math.floor(r*0.25));s.globalAlpha=0.7*(1-k);const col=n.kind==='distract'?'#58f898':n.kind==='pick'?'#f8d878':'#fcfcfc';for(let i=0;i<st;i++){const a=i/st*TAU+n.t;FR(col,n.x+Math.cos(a)*r,n.y+Math.sin(a)*r,2,2)}s.globalAlpha=1}
  for(const l of N.loot){const b=Math.round(Math.sin(N.time*4+l.ph)*1.5)*2;
   const z=Math.round(l.z||0);if(z>2){s.fillStyle='rgba(0,0,0,.3)';s.beginPath();s.ellipse(l.x,l.y+2,5,2,0,0,TAU);s.fill()}
-  if(l.k==='gem'){shadowAt(l.x,l.y+3,8);DI(GEM[l.hue],l.x-7,l.y-14+b-z);if(((N.time*0.8+l.ph)%1)<0.15)DI(SPARK[Math.floor(N.time*20)%4],l.x-4,l.y-18+b)}
+  if(l.k==='gem'){shadowAt(l.x,l.y+3,8);gemDraw(l,b,z);if(((N.time*0.8+l.ph)%1)<0.15)DI(SPARK[Math.floor(N.time*20)%4],l.x-4,l.y-18+b)}
   else if(l.k==='purse')DI(PURSE,l.x-7,l.y-10-z);
   else if(l.k==='mat')drawMat(l,z);
   else{if(!SILVER)SILVER=COIN.map(c=>silC(c,'#bcbcbc'));const fi=Math.floor(N.time*(z?20:8)+(l.ph||0))&3,im=(l.k==='silver'?SILVER:COIN)[fi];if(!im)return;DI(im,l.x-7,l.y-10+(b>>1)-z)}}
@@ -183,7 +183,7 @@ function collectLights(){
  if(!NESF)for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+60&&Math.abs(sh.y-cam.y-VHH)<VHH+60)ls.push({x:sh.x,y:sh.y-4,rad:34,i:0.5,sh:0,c:'110,190,255'});
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)ls.push({x:g.x+Math.cos(g.dir)*9,y:g.y+Math.sin(g.dir)*9,rad:g.lantern,i:0.88,sh:1,c:'255,222,150'});
  if(mode!=='menu')ls.push({x:P.x,y:P.y-6,rad:110,i:NESF?0.62:0.5,sh:0,c:'150,175,225'});
- for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:30,i:0.6,sh:0,c:hexRGB(l.hue).join(',')});
+ for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
  for(const c of N.candles)ls.push({x:c.x,y:c.y-6,rad:52,i:0.6,sh:0,c:'255,190,110'});
  ls.push({x:N.hide.x+55,y:N.hide.y+55,rad:100,i:0.55,sh:0,c:'90,240,170'});
  if(mode==='menu')ls.push({x:cam.x+VWW,y:cam.y+VHH,rad:700,i:0.35,sh:0,c:'200,200,235'});
@@ -254,7 +254,7 @@ function drawGlows(){
  if(N.letter)glow(N.letter.x,N.letter.y-8,22,'195,139,255',0.35+0.15*Math.sin(N.time*3));
  if(N.ev&&N.ev.faeHelp)for(const c of N.chests)if(!c.open)glow(c.x,c.y-8,20,'127,245,210',0.25+0.1*Math.sin(N.time*2.5+c.x));
  for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+40&&Math.abs(sh.y-cam.y-VHH)<VHH+40)glow(sh.x-2,sh.y-6,14,'120,200,255',0.22+0.1*Math.sin(N.time*2+sh.ph));
- if(!NESF){for(const l of N.loot)if(l.k==='gem')glow(l.x,l.y-6,16,hexRGB(l.hue).join(','),0.45);glow(N.hide.x+55,N.hide.y+55,60,'90,240,170',0.12+0.05*Math.sin(N.time*2.4));for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x+Math.cos(g.dir)*9,g.y-10,14,'255,240,180',0.5)}
+ if(!NESF){for(const l of N.loot)if(l.k==='gem')glow(l.x,l.y-6,26,hexRGB(l.hue).join(','),0.6);glow(N.hide.x+55,N.hide.y+55,60,'90,240,170',0.12+0.05*Math.sin(N.time*2.4));for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x+Math.cos(g.dir)*9,g.y-10,14,'255,240,180',0.5)}
  if(N.ti===2){if(!N.beams)N.beams=[0,1,2].map(i=>({x:250+i*480+rnd(-80,80),c:['255,80,80','80,140,255','255,210,90'][i]}));for(const b of N.beams){s.fillStyle=`rgba(${b.c},${0.06+0.02*Math.sin(N.time*0.7+b.x)})`;s.beginPath();s.moveTo(b.x,BW);s.lineTo(b.x+40,BW);s.lineTo(b.x+260,H*0.7);s.lineTo(b.x+180,H*0.7);s.closePath();s.fill()}}
  for(const a of N.amb){const k=Math.min(1,a.t,a.T-a.t);if(a.k==='ember'){s.fillStyle=`rgba(255,${120+((a.t*200)%80|0)},40,${k})`;s.fillRect(E2(a.x),E2(a.y),2,2)}else if(a.k==='moth'){const fl=Math.sin(N.time*30+a.ph)>0;s.fillStyle=fl?'#fce0a8':'#bcbcbc';s.fillRect(E2(a.x),E2(a.y),2,fl?2:1)}else if(a.k==='mote'){const k2=Math.min(1,a.t,a.T-a.t)*(0.6+0.4*Math.sin(N.time*3+a.ph));s.fillStyle=`rgba(${a.c},${k2})`;s.fillRect(E2(a.x),E2(a.y),2,2);s.fillStyle=`rgba(${a.c},${k2*0.25})`;s.fillRect(E2(a.x)-2,E2(a.y)-2,6,6)}else if(a.k==='fly'){if(Math.sin(N.time*3+a.ph)>0.2){s.fillStyle=`rgba(220,255,120,${k})`;s.fillRect(E2(a.x),E2(a.y),2,2)}}else{s.fillStyle=`rgba(220,210,190,${k*0.35})`;s.fillRect(E2(a.x),E2(a.y),2,2)}}
  // moths around torches

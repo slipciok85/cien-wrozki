@@ -187,6 +187,17 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 [hidden]{display:none!important}
 .ttl .kick{white-space:normal;overflow:visible;text-overflow:clip}
 .row.sub .btn{min-height:36px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.dot{width:10px;height:10px;background:#3c3c48;box-shadow:0 0 0 2px #08060c}.dot.on{background:#f8d878}
+.intro .lead{font-size:calc(var(--u)*8)}
+@media (max-height:900px){#hidecv{display:none!important}}
+.shop1{margin-top:10px}
+.gear{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start}
+.gear .box.full{grid-column:1/-1;margin-top:0!important}
+.amap{max-width:540px;margin:0 auto}
+.shop.plan{grid-template-columns:minmax(0,540px) minmax(0,1fr)}
+.plan .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-content:start}
+@media (max-width:760px){.shop.plan{grid-template-columns:minmax(0,1fr)}}
 
 </style>
 </head>
@@ -1366,7 +1377,7 @@ function drawWorld(){
  for(const n of N.noises){const k=n.t/0.7,r=n.r*(0.25+0.75*k),st=Math.max(10,Math.floor(r*0.25));s.globalAlpha=0.7*(1-k);const col=n.kind==='distract'?'#58f898':n.kind==='pick'?'#f8d878':'#fcfcfc';for(let i=0;i<st;i++){const a=i/st*TAU+n.t;FR(col,n.x+Math.cos(a)*r,n.y+Math.sin(a)*r,2,2)}s.globalAlpha=1}
  for(const l of N.loot){const b=Math.round(Math.sin(N.time*4+l.ph)*1.5)*2;
   const z=Math.round(l.z||0);if(z>2){s.fillStyle='rgba(0,0,0,.3)';s.beginPath();s.ellipse(l.x,l.y+2,5,2,0,0,TAU);s.fill()}
-  if(l.k==='gem'){shadowAt(l.x,l.y+3,8);DI(GEM[l.hue],l.x-7,l.y-14+b-z);if(((N.time*0.8+l.ph)%1)<0.15)DI(SPARK[Math.floor(N.time*20)%4],l.x-4,l.y-18+b)}
+  if(l.k==='gem'){shadowAt(l.x,l.y+3,8);gemDraw(l,b,z);if(((N.time*0.8+l.ph)%1)<0.15)DI(SPARK[Math.floor(N.time*20)%4],l.x-4,l.y-18+b)}
   else if(l.k==='purse')DI(PURSE,l.x-7,l.y-10-z);
   else if(l.k==='mat')drawMat(l,z);
   else{if(!SILVER)SILVER=COIN.map(c=>silC(c,'#bcbcbc'));const fi=Math.floor(N.time*(z?20:8)+(l.ph||0))&3,im=(l.k==='silver'?SILVER:COIN)[fi];if(!im)return;DI(im,l.x-7,l.y-10+(b>>1)-z)}}
@@ -1410,7 +1421,7 @@ function collectLights(){
  if(!NESF)for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+60&&Math.abs(sh.y-cam.y-VHH)<VHH+60)ls.push({x:sh.x,y:sh.y-4,rad:34,i:0.5,sh:0,c:'110,190,255'});
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)ls.push({x:g.x+Math.cos(g.dir)*9,y:g.y+Math.sin(g.dir)*9,rad:g.lantern,i:0.88,sh:1,c:'255,222,150'});
  if(mode!=='menu')ls.push({x:P.x,y:P.y-6,rad:110,i:NESF?0.62:0.5,sh:0,c:'150,175,225'});
- for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:30,i:0.6,sh:0,c:hexRGB(l.hue).join(',')});
+ for(const l of N.loot)if(l.k==='gem')ls.push({x:l.x,y:l.y-4,rad:48,i:0.8,sh:0,c:hexRGB(l.hue).join(',')});
  for(const c of N.candles)ls.push({x:c.x,y:c.y-6,rad:52,i:0.6,sh:0,c:'255,190,110'});
  ls.push({x:N.hide.x+55,y:N.hide.y+55,rad:100,i:0.55,sh:0,c:'90,240,170'});
  if(mode==='menu')ls.push({x:cam.x+VWW,y:cam.y+VHH,rad:700,i:0.35,sh:0,c:'200,200,235'});
@@ -1481,7 +1492,7 @@ function drawGlows(){
  if(N.letter)glow(N.letter.x,N.letter.y-8,22,'195,139,255',0.35+0.15*Math.sin(N.time*3));
  if(N.ev&&N.ev.faeHelp)for(const c of N.chests)if(!c.open)glow(c.x,c.y-8,20,'127,245,210',0.25+0.1*Math.sin(N.time*2.5+c.x));
  for(const sh of N.shrooms||[])if(sh.k==='fae'&&Math.abs(sh.x-cam.x-VWW)<VWW+40&&Math.abs(sh.y-cam.y-VHH)<VHH+40)glow(sh.x-2,sh.y-6,14,'120,200,255',0.22+0.1*Math.sin(N.time*2+sh.ph));
- if(!NESF){for(const l of N.loot)if(l.k==='gem')glow(l.x,l.y-6,16,hexRGB(l.hue).join(','),0.45);glow(N.hide.x+55,N.hide.y+55,60,'90,240,170',0.12+0.05*Math.sin(N.time*2.4));for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x+Math.cos(g.dir)*9,g.y-10,14,'255,240,180',0.5)}
+ if(!NESF){for(const l of N.loot)if(l.k==='gem')glow(l.x,l.y-6,26,hexRGB(l.hue).join(','),0.6);glow(N.hide.x+55,N.hide.y+55,60,'90,240,170',0.12+0.05*Math.sin(N.time*2.4));for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x+Math.cos(g.dir)*9,g.y-10,14,'255,240,180',0.5)}
  if(N.ti===2){if(!N.beams)N.beams=[0,1,2].map(i=>({x:250+i*480+rnd(-80,80),c:['255,80,80','80,140,255','255,210,90'][i]}));for(const b of N.beams){s.fillStyle=`rgba(${b.c},${0.06+0.02*Math.sin(N.time*0.7+b.x)})`;s.beginPath();s.moveTo(b.x,BW);s.lineTo(b.x+40,BW);s.lineTo(b.x+260,H*0.7);s.lineTo(b.x+180,H*0.7);s.closePath();s.fill()}}
  for(const a of N.amb){const k=Math.min(1,a.t,a.T-a.t);if(a.k==='ember'){s.fillStyle=`rgba(255,${120+((a.t*200)%80|0)},40,${k})`;s.fillRect(E2(a.x),E2(a.y),2,2)}else if(a.k==='moth'){const fl=Math.sin(N.time*30+a.ph)>0;s.fillStyle=fl?'#fce0a8':'#bcbcbc';s.fillRect(E2(a.x),E2(a.y),2,fl?2:1)}else if(a.k==='mote'){const k2=Math.min(1,a.t,a.T-a.t)*(0.6+0.4*Math.sin(N.time*3+a.ph));s.fillStyle=`rgba(${a.c},${k2})`;s.fillRect(E2(a.x),E2(a.y),2,2);s.fillStyle=`rgba(${a.c},${k2*0.25})`;s.fillRect(E2(a.x)-2,E2(a.y)-2,6,6)}else if(a.k==='fly'){if(Math.sin(N.time*3+a.ph)>0.2){s.fillStyle=`rgba(220,255,120,${k})`;s.fillRect(E2(a.x),E2(a.y),2,2)}}else{s.fillStyle=`rgba(220,210,190,${k*0.35})`;s.fillRect(E2(a.x),E2(a.y),2,2)}}
  // moths around torches
@@ -1964,7 +1975,7 @@ function steal(g){takeKey(g);
 function openChest(c){if(c.vault)vaultLoot(c);lockOpened(c);if(R()<0.7)dropMat(c.x,c.y);c.open=true;N.st.chests++;give((10+G.wave*4)*(1+0.5*lvC('chest')),c.x,c.y,'#ffd36b');addMult(0.3+0.15*lvC('chest'),c.x,c.y);G.crates.push(rollItem(0));if(R()<0.45)dropGood(c.x,c.y);txt(c.x,c.y-36,'Item after the night!','#f878f8');say(P,'Ooh, shinies!',1.4);SFX.chest();parts(c.x,c.y-6,20,'#ffd36b',120,0.8,{up:-30})}
 function give(v,x,y,c){const a=v*greedMul()*riskMul()*lootMul()*(hasT('lastbell')&&N.dawn>0?2:1);G.carried+=a;N.st.gold+=a;G.tot.gold+=a;gainXp(a);txt(x,y-14,'+'+Math.max(1,Math.round(a)),c||'#ffd36b');fxGive(x,y,a);return a}
 function gainXp(a){G.xp+=a;let need=xpNeed();while(G.xp>=need){G.xp-=need;G.lvl++;G.pendingLv++;G.stats.maxHp+=1;G.hp+=1;SFX.lvl();banner(`Level ${G.lvl}!`,'#7ff5d2',1.6);parts(P.x,P.y-10,24,'#7ff5d2',100,0.9,{up:-30});need=xpNeed()}}
-function hurt(g){if(g)g.atkT=0.3;
+function hurt(g){if(G.tut){tutCaught();return}if(g)g.atkT=0.3;
  g.hitCd=1.3;g.stun=0.45;
  if(R()<Math.min(0.6,st('dodge')/100)){txt(P.x,P.y-24,'Slipped free!','#7ff5d2');P.inv=0.7;return}
  const base=1+Math.floor(G.wave/4)+(g.type==='captain'?1:0)+(g.boss?2:0);
@@ -2676,18 +2687,7 @@ function dailyChar(){return hashStr(dayKey())%6}
 function dailyBoard(){return LS.get('hf-daily',{})[dayKey()]||[]}
 function dailyRecord(score,ci,wave){const all=LS.get('hf-daily',{});const k=dayKey();const L=all[k]||[];L.push({score:Math.round(score),ci,wave,at:Date.now()});L.sort((a,b)=>b.score-a.score);all[k]=L.slice(0,10);for(const d in all)if(d<k&&Object.keys(all).length>14)delete all[d];LS.set('hf-daily',all);return all[k]}
 // ---------- tutorial: night zero
-const TUT=[
- {t:'Move with WASD or the arrow keys. Walk to the glowing marker.',ok:()=>D(P.x,P.y,N.tutMark.x,N.tutMark.y)<30,target:()=>N.tutMark},
- {t:'Hold Shift to sneak. Sneaking is slow but quiet. Sneak for a moment.',ok:()=>(N.tutSneak=(N.tutSneak||0)+(P.sneak&&P.moving?1/60:0))>1.2},
- {t:'Hide in a bush: guards can barely see you there.',ok:()=>P.inBush,target:()=>{let b=null,bd=1e9;for(const x of N.bushes){const d=D(x.x,x.y,P.x,P.y);if(d<bd){bd=d;b=x}}return b}},
- {t:'Sneak up behind the guard and stay close to pick their pocket.',ok:()=>N.st.picks>0,target:()=>N.guards.find(g=>g.type==='guard')},
- {t:'Stand by the chest to pick its lock.',ok:()=>N.st.chests>0,target:()=>N.chests.find(c=>!c.open)},
- {t:'Bring your loot to the hideout: in there your sack turns into gold.',ok:()=>N.st.banked>0,target:()=>({x:N.hide.x+55,y:N.hide.y+55})}];
-function tutSetup(){N.dur=999;N.curse=null;N.obj=null;N.weather='clear';const g=N.guards.find(g=>g.type==='guard');N.guards=g?[g]:[];if(g){g.purse=Math.max(g.purse,20);g.sp*=0.8}N.rival=null;N.envoy=null;N.prisoner=null;
- const p=randomFreePoint({x:N.hide.x+55,y:N.hide.y+55},260)||{x:N.hide.x+200,y:N.hide.y+80};N.tutMark=p;G.tutStep=0;N.tip=null}
-function tutUpdate(){if(!G.tut||mode!=='play')return;const st=TUT[G.tutStep];if(!st)return;if(st.ok()){G.tutStep++;SFX.lvl();if(G.tutStep>=TUT.length){achv('tutorial');banner('Tutorial complete!','#7ff5d2',3);setTimeout(()=>{if(G&&G.tut){mode='between';showTutDone()}},2200)}}}
-function tutDraw(){if(!G||!G.tut)return;const st=TUT[G.tutStep];if(!st)return;const lines=wrapT(st.t,VWW-30),h=lines.length*12+20,y=VHH-(touchMode?70:40)-h;panel(10,y,VWW-20,h,true);T(`${G.tutStep+1}/${TUT.length}`,16,y+12,'#7ff5d2');lines.forEach((l,i)=>T(l,VWW/2,y+14+i*12,'#fce0a8',{al:'center'}));
- const tg=st.target&&st.target();if(tg){const ax=BX(tg.x),ay=BY(tg.y)-24-Math.round(Math.abs(Math.sin(N.time*4))*4);s.fillStyle='#000';s.beginPath();s.moveTo(ax-6,ay-8);s.lineTo(ax+6,ay-8);s.lineTo(ax,ay);s.fill();s.fillStyle='#7ff5d2';s.beginPath();s.moveTo(ax-4,ay-7);s.lineTo(ax+4,ay-7);s.lineTo(ax,ay-2);s.fill()}}
+
 // ---------- portraits: busts in the same 4-tone style, for dialogs and the journal
 const PORT={};
 function portraitImg(kind,sz){return `<img class="pix portrait" src="${portrait(kind)}" width="${sz||64}" height="${sz||64}" alt="">`}
@@ -2908,7 +2908,7 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
  const cons=pl.cons.map((c,i)=>{const F2=FACTIONS[c.f],on=pl.con===i;return `<div class="ally${on?' on':''}">${portraitImg(F2.p,40)}<b>${LL(F2.n)}</b><p>${ctText(c)}</p><div class="row"><span class="tg">+${c.g}g · ${L2('standing','reputacja')} +1</span><button class="btn sm${on?'':' pri'}" data-a="pcon" data-v="${i}">${on?L2('Drop','Odrzuć'):L2('Accept','Przyjmij')}</button></div></div>`}).join('');
  const sc=Object.keys(SCOUT).map(k=>{const S=SCOUT[k],p=scoutPrice(k),own=pl.scout[k];return `<div class="recipe"><b>${LL(S.n)}</b><p>${LL(S.d)}</p><button class="btn sm${own?' on':' pri'}" data-a="pscout" data-v2="${k}" ${own||G.bank<p?'disabled':''}>${own?L2('Done','Zrobione'):p+'g'}</button></div>`}).join('');
  show(`<div class="pn wide"><div class="topbar"><div><p class="kick">${L2('Before night','Przed nocą')} ${nw} ${L2('of 12','z 12')} · ${LL(SEASONS[seasonOf(nw)].n)}</p><h2>${L2('Plan the heist','Zaplanuj skok')}</h2></div><div style="text-align:right"><div class="tg">${L2('Vault','Skarbiec')}</div><div class="bank">${Math.floor(G.bank)}g</div></div></div>
- <div class="shop"><div><div class="amap"><img class="pix" src="${paintAshvale()}" alt="">${pins}</div><div class="box" style="margin-top:10px"><h4>${LL(dd.n)}</h4><p>${LL(dd.d)}</p></div></div>
+ <div class="shop plan"><div><div class="amap"><img class="pix" src="${paintAshvale()}" alt="">${pins}</div><div class="box" style="margin-top:10px"><h4>${LL(dd.n)}</h4><p>${LL(dd.d)}</p></div></div>
  <div class="side">${pl.ev?`<div class="box"><h4>${L2('City news','Wieści z miasta')}: ${LL(CITYEV[pl.ev].n)}</h4><p>${LL(CITYEV[pl.ev].d)}</p></div>`:''}<div class="box"><h4>${L2('Contracts','Zlecenia')}</h4>${nw===12?`<p class="tg">${L2('No one hires you for the last night.','Na ostatnią noc nikt cię nie wynajmuje.')}</p>`:cons}</div><div class="box"><h4>${L2('Scouting','Zwiad')}</h4>${sc}</div></div></div>
  <div class="row" style="margin-top:12px"><button class="btn" data-a="shopback">${L2('Back to the Fence','Wróć do Pasera')}</button><button class="btn" data-a="codex2">${L2('Codex','Kodeks')}</button><button class="btn pri" data-a="plango">${L2('Start night','Zacznij noc')} ${nw}</button></div></div>`)}
 // ---------- what the plan does to the night
@@ -2955,12 +2955,12 @@ function heistEnd(){const pl=G.plan&&G.plan.w===G.wave?G.plan:null,out={};G.rep=
 function heistSummaryRows(){const o=G.heistSum||{},rows=[];if(o.con)rows.push([`${o.f}: ${o.con.t}`,o.con.ok?`+${o.con.g}g · ${L2('standing','reputacja')} +1`:L2('failed','nie wyszło')]);if(o.perk)rows.push([L2('New faction perk','Nowa korzyść frakcji'),o.perk]);if(o.heat)rows.push([L2('Hot goods in your sack raise notoriety','Gorący towar w worku podnosi niesławę'),'+'+Math.ceil(o.heat/3)]);return rows}
 // ---------- the shop's back rooms: fence for hot goods, fletcher, faction standing
 function heistShopHtml(){G.goods=G.goods||[];if(!G.mkt||G.mktW!==G.wave){rollMarket();G.mktW=G.wave}G.arrows=G.arrows||{};
- const goods=G.goods.length?G.goods.map((g,i)=>{const p=goodPrice(g),m=G.mkt[g.id];return `<div class="recipe"><b style="color:${GOODS[g.id].c}">${icoImg('g_'+g.id)}${LL(GOODS[g.id].n)}</b><span class="tg">${L2('heat','ciepło')} ${g.heat} · ${L2('market','rynek')} ×${m.toFixed(2)}${m>=1.2?' ▲':m<=0.8?' ▼':''}</span><button class="btn sm pri" data-a="gsell2" data-v="${i}">${L2('Sell','Sprzedaj')} ${p}g</button></div>`}).join('')+`<div class="row"><button class="btn sm gold" data-a="gsellall">${L2('Sell everything','Sprzedaj wszystko')} (${G.goods.reduce((a,g)=>a+goodPrice(g),0)}g)</button></div>`:`<p class="tg">${L2('Nothing to fence. Chests and night bosses sometimes hold hot goods.','Nie masz nic do upłynnienia. Gorący towar bywa w skrzyniach i u bossów nocy.')}</p>`;
- const arr=Object.keys(ARROWS).map(k=>`<div class="recipe"><b style="color:${ARROWS[k].c}">${icoImg('a_'+k)}${LL(ARROWS[k].n)} ×${G.arrows[k]||0}</b><button class="btn sm pri" data-a="abuy" data-v2="${k}" ${G.bank>=arrowPrice(k)?'':'disabled'}>${L2('Buy','Kup')} · ${arrowPrice(k)}g</button></div>`).join('');
+ const goods=G.goods.length?'<div class="recipes">'+G.goods.map((g,i)=>{const p=goodPrice(g),m=G.mkt[g.id];return `<div class="recipe"><b style="color:${GOODS[g.id].c}">${icoImg('g_'+g.id)}${LL(GOODS[g.id].n)}</b><span class="tg">${L2('heat','ciepło')} ${g.heat} · ${L2('market','rynek')} ×${m.toFixed(2)}${m>=1.2?' ▲':m<=0.8?' ▼':''}</span><button class="btn sm pri" data-a="gsell2" data-v="${i}">${L2('Sell','Sprzedaj')} ${p}g</button></div>`}).join('')+'</div>'+`<div class="row"><button class="btn sm gold" data-a="gsellall">${L2('Sell everything','Sprzedaj wszystko')} (${G.goods.reduce((a,g)=>a+goodPrice(g),0)}g)</button></div>`:`<p class="tg">${L2('Nothing to fence. Chests and night bosses sometimes hold hot goods.','Nie masz nic do upłynnienia. Gorący towar bywa w skrzyniach i u bossów nocy.')}</p>`;
+ const arr='<div class="recipes">'+Object.keys(ARROWS).map(k=>`<div class="recipe"><b style="color:${ARROWS[k].c}">${icoImg('a_'+k)}${LL(ARROWS[k].n)} ×${G.arrows[k]||0}</b><button class="btn sm pri" data-a="abuy" data-v2="${k}" ${G.bank>=arrowPrice(k)?'':'disabled'}>${L2('Buy','Kup')} · ${arrowPrice(k)}g</button></div>`).join('')+'</div>';
  const rep=Object.keys(FACTIONS).map(f=>`<div class="sr" title="${LL(FACTIONS[f].perk)}"><span>${LL(FACTIONS[f].n)}</span><b>${'◆'.repeat(Math.min(3,repRank(f)))}${'◇'.repeat(Math.max(0,3-repRank(f)))}</b></div>`).join('');
- return `<div class="box" style="margin-top:12px"><h4>${L2("The Fence's back room — hot goods",'Zaplecze Pasera — gorący towar')}</h4><p class="tg">${L2('Prices change every night. Each piece you keep adds heat: notoriety grows until you sell it.','Ceny zmieniają się co noc. Każdy zatrzymany towar grzeje: niesława rośnie, dopóki go nie sprzedasz.')}</p>${goods}</div>
- <div class="box" style="margin-top:12px"><h4>${L2('The Fletcher — arrows','Łucznik — strzały')}</h4><p class="tg">${L2('Fire with Q, switch with R (gamepad: RB fires, LB switches). Water douses a torch, moss muffles steps, the noisemaker lures guards, the rope climbs over a wall or building.','Strzelasz Q, zmieniasz R (pad: RB strzela, LB zmienia). Woda gasi pochodnię, mech wycisza kroki, hałaśnica wabi strażników, lina przenosi nad murem lub budynkiem.')}</p>${arr}</div>
- <div class="box" style="margin-top:12px"><h4>${L2('Standing with the factions','Reputacja we frakcjach')}</h4>${rep}</div>`}
+ return `<div class="gear"><div class="box full"><h4>${L2("The Fence's back room — hot goods",'Zaplecze Pasera — gorący towar')}</h4><p class="tg">${L2('Prices change every night. Each piece you keep adds heat: notoriety grows until you sell it.','Ceny zmieniają się co noc. Każdy zatrzymany towar grzeje: niesława rośnie, dopóki go nie sprzedasz.')}</p>${goods}</div>
+ <div class="box" style="grid-column:span 2"><h4>${L2('The Fletcher — arrows','Łucznik — strzały')}</h4><p class="tg">${L2('Fire with Q, switch with R (gamepad: RB fires, LB switches). Water douses a torch, moss muffles steps, the noisemaker lures guards, the rope climbs over a wall or building.','Strzelasz Q, zmieniasz R (pad: RB strzela, LB zmienia). Woda gasi pochodnię, mech wycisza kroki, hałaśnica wabi strażników, lina przenosi nad murem lub budynkiem.')}</p>${arr}</div>
+ <div class="box"><h4>${L2('Standing with the factions','Reputacja we frakcjach')}</h4>${rep}</div></div>`}
 // ---------- the daylight market heist
 const CITC=['#a84a2a','#3c6c8c','#6a8a3a','#8c6034','#7a3aa8','#b89060','#506070','#a83c5a'];
 function setupMarket(){N.day=1;N.dur=Math.min(N.dur,75);for(const t of N.torches)t.out=9999;N.crowd=[];N.hubs=[];for(let i=0;i<5;i++){const p=randomFreePoint(null);if(p&&D(p.x,p.y,N.hide.x+55,N.hide.y+55)>220)N.hubs.push(p)}if(!N.hubs.length)N.hubs.push({x:W/2,y:H/2});const n=24;
@@ -3685,11 +3685,97 @@ function polishDraw(){const t=N.time;
   if(!al&&g.type!=='eye'&&g.type!=='dog'&&!P.inHide){const d=D(g.x,g.y,P.x,P.y);if(d<64&&Math.cos(Math.atan2(P.y-g.y,P.x-g.x)-g.dir)<-0.25&&(g.purse>0||g.key)){const b=Math.round(Math.sin(t*6))*2;const hx=g.x-30,hy=g.y-40+b;FR('#000000',hx,hy,14,12);FR('#58f898',hx+2,hy+2,10,8);FR('#000000',hx+5,hy+4,4,2);FR('#000000',hx+6,hy+6,2,3)}}
   if(g.boss2&&!NESF){const c=g.type==='seer'?'195,139,255':'248,120,60';s.strokeStyle=`rgba(${c},${0.35+0.15*Math.sin(t*3)})`;s.lineWidth=2;s.setLineDash([6,6]);s.lineDashOffset=-t*10;s.beginPath();s.ellipse(E2(g.x),E2(g.y+2),30,14,0,0,TAU);s.stroke();s.setLineDash([])}}}
 // ---------- shop tabs
-function shopTabs(){const t=G.shopTab|0,gn=(G.goods||[]).length,Ls=[L2('Wares','Towary'),L2('Underworld','Półświatek'),L2('Fence and fletcher','Paser i łucznik')+(gn?` (${gn})`:''),L2('Companions','Towarzysze')];return `<div class="row tabs">${Ls.map((n,i)=>`<button class="btn sm ${i===t?'on':''}" data-a="stab" data-v="${i}">${n}</button>`).join('')}</div>`}
+function shopTabs(){const t=G.shopTab|0,gn=(G.goods||[]).length,Ls=[L2('Wares','Towary'),L2('Underworld','Półświatek'),L2('Fence and fletcher','Paser i łucznik')+(gn?` (${gn})`:''),L2('Companions','Towarzysze'),L2('Gear and stats','Ekwipunek i cechy')];return `<div class="row tabs">${Ls.map((n,i)=>`<button class="btn sm ${i===t?'on':''} " data-a="stab" data-v="${i}">${n}</button>`).join('')}</div>`}
 const tabH=i=>(G.shopTab|0)===i?'':'hidden';
 // ---------- the chronicle: everything to read, in one place
 function showMore(){const B=(a,n,d)=>`<div class="recipe"><b>${n}</b><p>${d}</p><button class="btn sm pri" data-a="${a}">${L2('Open','Otwórz')}</button></div>`;
- show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}${B('how',L2('How to play','Jak grać'),L2('The rules of the night in one page.','Zasady nocy na jednej stronie.'))}${B('tut',L2('Tutorial','Samouczek'),L2('A quiet night zero to learn the basics.','Spokojna noc zerowa do nauki podstaw.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
+ show(`<div class="pn"><h2>${L2('Chronicle','Kroniki')}</h2><div class="recipes">${B('codex',L2('Codex','Kodeks'),L2('Guards, hounds, factions and districts you have met.','Strażnicy, psy, frakcje i dzielnice, które poznałeś.'))}${B('ach',L2('Achievements','Osiągnięcia'),L2('Feats that unlock new thieves.','Wyczyny odblokowujące nowych złodziei.'))}${B('records',L2('Records','Rekordy'),L2('Lifetime statistics and the endings you have seen.','Statystyki ze wszystkich runów i poznane zakończenia.'))}${B('introsee',L2('Introduction','Wprowadzenie'),L2('What the game is about, in seven pictures.','O co chodzi w tej grze, w siedmiu obrazkach.'))}${B('how',L2('How to play','Jak grać'),L2('The rules of the night in one page.','Zasady nocy na jednej stronie.'))}${B('tut',L2('Tutorial','Samouczek'),L2('A quiet night zero to learn the basics.','Spokojna noc zerowa do nauki podstaw.'))}</div><div class="row" style="margin-top:12px"><button class="btn" data-a="menu">${L2('Back','Wróć')}</button></div></div>`)}
+
+// Heist Fever (c) 2026 slipciok85. All rights reserved. Unauthorized copying, modification or redistribution is prohibited.
+// ================= Guide: the illustrated introduction, the step-by-step tutorial night, panels that always fit the
+// screen, and gems that are easy to spot
+// ---------- panels fit one screen: shrink and widen until nothing has to scroll
+function fitPanel(){const pn=ov.querySelector('.pn');if(!pn||ov.classList.contains('hid'))return;pn.style.zoom='';pn.style.width='';pn.style.maxHeight='';
+ const cs=getComputedStyle(ov),aw=ov.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),ah=ov.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-22;
+ pn.style.maxHeight='none';const narrow=innerWidth<620,fixed=pn.classList.contains('ttl'),minK=innerHeight<500?0.5:narrow?0.7:0.6;let k=1;
+ for(const z of[1,0.94,0.88,0.82,0.76,0.7,0.64,0.6,0.55,0.5]){if(z<minK)break;k=z;pn.style.zoom=z;const cap=fixed?620:pn.classList.contains('nar')?Math.max(660,Math.min(aw/z,980)):aw/z;pn.style.width=z===1&&!narrow?'':Math.min(cap,aw/z)+'px';if(pn.scrollHeight*z<=ah)break}
+ pn.style.maxHeight=(ah/k)+'px';pn.dataset.k=k}
+addEventListener('resize',()=>{clearTimeout(fitPanel.t);fitPanel.t=setTimeout(fitPanel,120)});
+// ---------- gems: bigger, outlined, with a pillar of light
+const GEMW={};
+function gemDraw(l,b,z){const im=GEM[l.hue];if(!im)return;const t=N.time+l.ph,k=(t*0.9)%1,rgb=hexRGB(l.hue).join(',');
+ s.strokeStyle=`rgba(${rgb},${0.7*(1-k)})`;s.lineWidth=2;s.beginPath();s.ellipse(E2(l.x),E2(l.y+3),6+k*16,3+k*7,0,0,TAU);s.stroke();
+ if(!NESF&&!PREF.low){s.globalCompositeOperation='lighter';s.globalAlpha=0.3+0.1*Math.sin(t*5);s.drawImage(glowSpr(24,rgb),l.x-12,l.y-64,24,70);s.globalAlpha=1;s.globalCompositeOperation='source-over'}
+ const w=im.width*3,h=im.height*3,X=E2(l.x-w/2),Y=E2(l.y-22+b-z),o=GEMW[l.hue]||(GEMW[l.hue]=silC(im,'#fcfcfc')),d=GEMW['k']||(GEMW['k']=silC(im,'#000000'));
+ for(const[dx,dy]of[[3,0],[-3,0],[0,3],[0,-3]])s.drawImage(d,X+dx,Y+dy,w,h);if(Math.floor(t*3)%2)for(const[dx,dy]of[[2,0],[-2,0],[0,2],[0,-2]])s.drawImage(o,X+dx,Y+dy,w,h);s.drawImage(im,X,Y,w,h);
+ const q=(t*1.3)%1;if(q<0.3){const r=Math.round(q/0.3*8)+2,cx=l.x+3,cy=l.y-20+b;FR('#fcfcfc',cx-r,cy,r*2,2);FR('#fcfcfc',cx,cy-r,2,r*2)}}
+// ---------- the introduction: what this game is about, one idea per page
+const INTRO=[
+ {h:['You are a thief','Jesteś złodziejem'],t:['Every night you sneak through one district of Ashvale, steal what you can and get back to your hideout before dawn.','Co noc zakradasz się do jednej dzielnicy Ashvale, kradniesz, ile zdołasz, i wracasz do kryjówki przed świtem.']},
+ {h:['Darkness hides you','Ciemność cię ukrywa'],t:['In the dark you are almost invisible. In torchlight you can be seen from far away. The rim around your thief tells you how visible you are: green is hidden, yellow is half-light, red is seen.','W ciemności jesteś prawie niewidzialny. W świetle pochodni widać cię z daleka. Obwódka wokół złodzieja mówi, jak bardzo cię widać: zielona to ukryty, żółta to półmrok, czerwona to widoczny.']},
+ {h:['Guards see in a cone','Strażnicy widzą w stożku'],t:['A guard only sees what is inside the cone in front of him. The bar above his head fills up as he gets suspicious. When it is full, the alarm goes up and he chases you.','Strażnik widzi tylko to, co jest w stożku przed nim. Pasek nad jego głową wypełnia się, gdy nabiera podejrzeń. Gdy się zapełni, wybucha alarm i zaczyna cię gonić.']},
+ {h:['How to steal','Jak kraść'],t:['Coins and gems: just walk over them. A purse: stand right behind a guard for a moment. A chest: stand next to it until the lock opens.','Monety i klejnoty: po prostu po nich przejdź. Sakiewka: stań na chwilę tuż za plecami strażnika. Skrzynia: stań obok niej, aż zamek się otworzy.']},
+ {h:['Sack times multiplier','Worek razy mnożnik'],t:['What you steal goes into your sack. Every clean theft raises the multiplier; being spotted lowers it. In the hideout, sack × multiplier turns into gold in your vault.','To, co ukradniesz, trafia do worka. Każda czysta kradzież podnosi mnożnik, a wpadka go obniża. W kryjówce worek × mnożnik zamienia się w złoto w skarbcu.']},
+ {h:['Dawn ends the night','Świt kończy noc'],t:['The clock at the top counts down to dawn. Be inside the hideout when it reaches zero, or you lose part of your sack. Health gone means the run is over.','Zegar na górze odlicza czas do świtu. Bądź w kryjówce, gdy dojdzie do zera, bo inaczej stracisz część worka. Utrata całego zdrowia kończy run.']},
+ {h:['Twelve nights','Dwanaście nocy'],t:['Between nights you spend gold on gadgets and charms and choose where to strike next. Survive twelve nights and steal the Heart of Dawn.','Między nocami wydajesz złoto na gadżety i amulety i wybierasz, gdzie uderzysz. Przetrwaj dwanaście nocy i ukradnij Serce Świtu.']}];
+const INTP={};
+function introPic(i){if(INTP[i])return INTP[i];const w=320,h=112,c=mkC(w,h),x=c.getContext('2d'),F=mkF(x),r=lcg(17+i);
+ for(let y=0;y<h;y+=2)for(let X=0;X<w;X+=2){F(['#1c3a1c','#22461f','#285224','#1a3418'][(r()*4)|0],X,y,2,2)}
+ const hs=heroSprites(1,CHARS[1].c),hero=hs.d[0],heroR=hs.r[1],gset=SPR[(()=>{unitImg('guard');return 'u_guard_0_0'})()],gd=gset.d[0],gl=gset.l[0];
+ const dark=a=>{x.fillStyle=`rgba(4,8,24,${a})`;x.fillRect(0,0,w,h)};
+ const lightAt=(X,Y,R2)=>{x.save();x.globalCompositeOperation='lighter';const g=x.createRadialGradient(X,Y,0,X,Y,R2);g.addColorStop(0,'rgba(255,190,90,.55)');g.addColorStop(1,'rgba(255,190,90,0)');x.fillStyle=g;x.fillRect(X-R2,Y-R2,R2*2,R2*2);x.restore()};
+ const put=(im,X,Y,k=2)=>{x.fillStyle='rgba(0,0,0,.4)';x.beginPath();x.ellipse(X+im.width*k/2,Y+im.height*k-2,im.width*k*0.4,3,0,0,TAU);x.fill();x.drawImage(im,X,Y,im.width*k,im.height*k)};
+ const rim=(im,X,Y,col,k=2)=>{const o=silC(im,col);for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]])x.drawImage(o,X+dx*k/2,Y+dy*k/2,im.width*k,im.height*k)};
+ const torch=(X,Y)=>{F('#242424',X-1,Y-14,3,16);F('#7c7c7c',X-3,Y-16,7,2);x.drawImage(FIRE[0],X-3,Y-27,FIRE[0].width,FIRE[0].height)};
+ const arrow=(X0,Y0,X1,Y1,col)=>{x.strokeStyle='#000';x.lineWidth=4;x.beginPath();x.moveTo(X0,Y0);x.lineTo(X1,Y1);x.stroke();x.strokeStyle=col;x.lineWidth=2;x.stroke();const a=Math.atan2(Y1-Y0,X1-X0);x.fillStyle=col;x.beginPath();x.moveTo(X1,Y1);x.lineTo(X1-Math.cos(a-0.5)*8,Y1-Math.sin(a-0.5)*8);x.lineTo(X1-Math.cos(a+0.5)*8,Y1-Math.sin(a+0.5)*8);x.fill()};
+ const cone=(X,Y,a,col,al)=>{x.fillStyle=`rgba(${col},${al})`;x.beginPath();x.moveTo(X,Y);x.arc(X,Y,84,a-0.5,a+0.5);x.fill();x.strokeStyle=`rgba(${col},.8)`;x.lineWidth=1;x.stroke()};
+ const hide=(X,Y)=>{F('#000',X-15,Y-13,30,26);F('#1c2c24',X-13,Y-11,26,22);for(let k=0;k<5;k++)F('#6c7c74',X-11+k*5,Y-11,2,22);x.strokeStyle='#58f898';x.setLineDash([3,3]);x.strokeRect(X-20.5,Y-18.5,40,36);x.setLineDash([])};
+ const coin=(X,Y)=>{F('#000',X-1,Y-1,7,7);F('#f8b800',X,Y,5,5);F('#fcfcfc',X,Y,2,2)};
+ const gem=(X,Y)=>{const im=GEM[NC.cyan];x.drawImage(silC(im,'#000'),X-1,Y,im.width*3,im.height*3);x.drawImage(silC(im,'#000'),X+1,Y,im.width*3,im.height*3);x.drawImage(im,X,Y,im.width*3,im.height*3)};
+ const label=(t,X,Y,col)=>{x.font='8px Pyl';x.textAlign='center';x.fillStyle='#000';x.fillText(t,X+1,Y+1);x.fillStyle=col;x.fillText(t,X,Y)};
+ if(i===0){dark(0.45);hide(40,60);for(const[X,Y]of[[120,40],[150,70],[190,50]])coin(X,Y);gem(230,36);x.drawImage(CHEST[0],250,60,28,28);put(hero,166,52);arrow(150,90,66,70,'#58f898');F('#ece6d4',296,10,10,10);F('#1c3a1c',292,8,8,8)}
+ if(i===1){dark(0.62);torch(160,58);lightAt(160,56,70);put(hero,30,50);rim(hero,30,50,'#58f898');put(hero,30,50);put(hero,96,50);rim(hero,96,50,'#f8d878');put(hero,96,50);put(hero,146,56);rim(hero,146,56,'#f83800');put(hero,146,56);label(L2('hidden','ukryty'),46,106,'#58f898');label(L2('half-light','półmrok'),112,106,'#f8d878');label(L2('seen','widoczny'),164,106,'#f83800')}
+ if(i===2){dark(0.5);cone(200,50,Math.PI,'252,224,168',0.3);put(gl,190,28);F('#000',188,18,22,6);F('#2c2c38',190,20,18,2);F('#f8b800',190,20,10,2);put(hero,40,70);rim(hero,40,70,'#58f898');put(hero,40,70);label(L2('safe here','tu bezpiecznie'),56,62,'#58f898');put(hero,128,28);rim(hero,128,28,'#f83800');put(hero,128,28);label(L2('he sees you','widzi cię'),144,20,'#f83800')}
+ if(i===3){dark(0.45);coin(24,50);gem(40,40);arrow(30,84,30,66,'#f8d878');label(L2('walk over','przejdź'),34,100,'#fce0a8');cone(160,54,0,'252,224,168',0.25);put(gset.r[0],140,30);put(heroR,112,32);arrow(126,92,130,76,'#58f898');label(L2('stand behind','stań za plecami'),132,106,'#fce0a8');x.drawImage(CHEST[0],256,44,28,28);put(hero,226,40);label(L2('stand next to it','stań obok'),262,100,'#fce0a8')}
+ if(i===4){dark(0.6);F('#000',70,30,180,44);F('#1c1c44',72,32,176,40);F('#0058f8',86,42,46,20);F('#f83800',174,42,46,20);x.font='16px Pyl';x.textAlign='center';x.fillStyle='#fcfcfc';x.fillText('64',109,58);x.fillText('x',153,58);x.fillText('2.5',197,58);x.fillText('=',232,58);label(L2('sack','worek'),109,26,'#a4c4fc');label(L2('multiplier','mnożnik'),197,26,'#f8a890');x.font='16px Pyl';x.fillStyle='#f8d878';x.fillText('160 '+L2('gold','złota'),160,98)}
+ if(i===5){for(let y=0;y<h;y++){const t=y/h;x.fillStyle=`rgb(${40+t*200|0},${30+t*120|0},${90-t*30|0})`;x.fillRect(0,y,w,1)}x.fillStyle='#fcf0b0';x.beginPath();x.arc(160,h,30,Math.PI,TAU);x.fill();F('#000',124,10,72,34);F('#1c1c44',126,12,68,30);x.font='16px Pyl';x.textAlign='center';x.fillStyle='#fce0a8';x.fillText('0:07',160,34);hide(52,76);put(heroR,96,56);arrow(92,84,74,80,'#58f898')}
+ if(i===6){dark(0.55);for(let k=0;k<6;k++){F('#000',22+k*48,34,36,36);F('#14121a',24+k*48,36,32,32);F(['#f8d878','#3cbcfc','#58d854','#f878f8','#f83800','#bcbcbc'][k],32+k*48,44,16,16);F('#fcfcfc',32+k*48,44,4,4)}label(L2('night','noc')+' 1 → 12',160,96,'#f8d878');F('#ff6b5b',152,10,16,14);F('#fff0d0',156,13,4,4)}
+ x.fillStyle='#000';x.fillRect(0,0,w,2);x.fillRect(0,h-2,w,2);INTP[i]=c.toDataURL();return INTP[i]}
+function showIntro(i){const S=INTRO[i],last=i===INTRO.length-1,dots=INTRO.map((_,k)=>`<i class="dot${k===i?' on':''}"></i>`).join('');
+ show(`<div class="pn nar intro"><p class="kick">${L2('How the game works','Jak działa ta gra')} · ${i+1} / ${INTRO.length}</p><h2>${LL(S.h)}</h2><div class="scn">${IMG(introPic(i),640,224)}</div><p class="lead" style="min-height:4.5em">${LL(S.t)}</p><div class="dots">${dots}</div>
+ <div class="row" style="margin-top:10px">${i?`<button class="btn" data-a="intro" data-v="${i-1}">${L2('Back','Wstecz')}</button>`:''}${last?`<button class="btn pri" data-a="introtut">${L2('Play the practice night','Zagraj noc próbną')}</button><button class="btn" data-a="introgo">${L2('Go straight to the heist','Od razu do skoku')}</button>`:`<button class="btn pri" data-a="intro" data-v="${i+1}">${L2('Next','Dalej')}</button><button class="btn" data-a="introgo">${L2('Skip','Pomiń')}</button>`}</div></div>`)}
+// ---------- the practice night: one small task at a time
+const TUT=[
+ {h:['Move','Ruch'],t:()=>touchMode?L2('Drag anywhere on the left half of the screen to walk. Go to the glowing ring.','Przeciągnij palcem po lewej połowie ekranu, żeby iść. Dojdź do świecącego kręgu.'):L2(`Walk with ${keyName('up')} ${keyName('left')} ${keyName('down')} ${keyName('right')} or the arrow keys. Go to the glowing ring.`,`Chodź klawiszami ${keyName('up')} ${keyName('left')} ${keyName('down')} ${keyName('right')} albo strzałkami. Dojdź do świecącego kręgu.`),ok:()=>D(P.x,P.y,N.tutMark.x,N.tutMark.y)<34,target:()=>N.tutMark},
+ {h:['Light','Światło'],t:()=>L2('Step into the torchlight. Watch the rim around you turn red: now everyone can see you.','Wejdź w światło pochodni. Zobacz, jak obwódka robi się czerwona: teraz każdy cię widzi.'),ok:()=>P.vis>0.45,target:()=>N.tutTorch},
+ {h:['Dark','Ciemność'],t:()=>L2('Now walk back into the dark until the rim is green. In the dark you are safe.','Teraz wróć w ciemność, aż obwódka będzie zielona. W ciemności jesteś bezpieczny.'),ok:()=>(N.tutDark=(P.vis<0.15?(N.tutDark||0)+1/60:0))>0.5},
+ {h:['Sneak','Skradanie'],t:()=>touchMode?L2('Tap the Sneak button and walk a few steps. Sneaking is slow but silent.','Dotknij przycisku Skradanie i przejdź kilka kroków. Skradanie jest wolne, ale ciche.'):L2(`Hold ${keyName('sneak')} and walk a few steps. Sneaking is slow but silent.`,`Przytrzymaj ${keyName('sneak')} i przejdź kilka kroków. Skradanie jest wolne, ale ciche.`),ok:()=>(N.tutSneak=(N.tutSneak||0)+(P.sneak&&P.moving?1/60:0))>1.2},
+ {h:['Gem','Klejnot'],t:()=>L2('See the shining gem? Walk over it to pick it up.','Widzisz błyszczący klejnot? Przejdź po nim, żeby go zabrać.'),ok:()=>!N.loot.includes(N.tutGem),target:()=>N.tutGem},
+ {h:['Pickpocket','Kradzież sakiewki'],t:()=>L2('The guard only sees inside his cone. Sneak up from behind and stay close until his purse is yours.','Strażnik widzi tylko w swoim stożku. Podkradnij się od tyłu i zostań blisko, aż sakiewka będzie twoja.'),ok:()=>N.st.picks>0,target:()=>N.guards.find(g=>g.type==='guard')},
+ {h:['Chest','Skrzynia'],t:()=>L2('Stand next to the chest and wait. The lock opens by itself.','Stań obok skrzyni i poczekaj. Zamek otworzy się sam.'),ok:()=>N.st.chests>0,target:()=>N.chests.find(c=>!c.open)},
+ {h:['Hideout','Kryjówka'],t:()=>L2('Your sack is full. Carry it to the hideout: there it turns into gold.','Masz pełny worek. Zanieś go do kryjówki: tam zamieni się w złoto.'),ok:()=>N.st.banked>0,target:()=>({x:N.hide.x+55,y:N.hide.y+55})}];
+function tutSetup(){N.dur=999;N.curse=null;N.obj=null;N.weather='clear';N.event=null;N.passages=[];N.layers=[];const g=N.guards.find(g=>g.type==='guard');N.guards=g?[g]:[];if(g){g.purse=Math.max(g.purse,20);g.sp*=0.7;g.range*=0.8;g.key=0}N.rival=null;N.envoy=null;N.prisoner=null;N.chests=N.chests.filter(c=>!c.vault);
+ const hc={x:N.hide.x+55,y:N.hide.y+55},p=randomFreePoint(hc,240)||{x:hc.x+200,y:hc.y+80};N.tutMark=p;let bt=null,bd=1e9;for(const t of N.torches){const d=D(t.x,t.y,hc.x,hc.y);if(t.out===0&&d<bd){bd=d;bt=t}}N.tutTorch=bt||p;
+ const gp=randomFreePoint(p,150)||p;spawnGemAt(gp.x,gp.y);N.tutGem=N.loot[N.loot.length-1];G.tutStep=0;N.tip=null;N.tutOk=0}
+function tutUpdate(){if(!G.tut||mode!=='play')return;if(N.tutOk>0)N.tutOk-=1/60;if(N.tutCalm>0){N.tutCalm-=1/60;for(const g of N.guards){g.sus=0;if(g.state==='alert'||g.state==='search'||g.state==='sus')g.state='patrol'}N.alarm=0}const st=TUT[G.tutStep];if(!st)return;
+ if(st.ok()){G.tutStep++;N.tutOk=1.4;SFX.lvl();if(P)parts(P.x,P.y-20,14,'#58f898',80,0.6);if(G.tutStep>=TUT.length){achv('tutorial');banner(L2('Practice night complete!','Noc próbna ukończona!'),'#7ff5d2',3);setTimeout(()=>{if(G&&G.tut){mode='between';showTutDone()}},2200)}}}
+function tutCaught(){N.tutCalm=2.5;banner(L2('He spotted you! Nothing lost: back into the dark and try again.','Zauważył cię! Nic straconego: wróć w ciemność i spróbuj jeszcze raz.'),'#f8d878',3);P.inv=1.5}
+function tutDraw(){if(!G||!G.tut)return;const st=TUT[G.tutStep];if(!st)return;const tg=st.target&&st.target();
+ if(tg&&P){const ax=BX(tg.x),ay=BY(tg.y),px2=BX(P.x),py2=BY(P.y),d=Math.hypot(ax-px2,ay-py2),k=(N.time*1.2)%1;
+  // a dotted path from you to the goal, a pulsing ring on it, an arrow at the edge when it is off screen
+  s.fillStyle='#7ff5d2';for(let q=14+((N.time*24)%8);q<d-10;q+=8){const X=px2+(ax-px2)*q/d,Y=py2+(ay-py2)*q/d;s.globalAlpha=0.75;s.fillRect(X|0,Y|0,2,2)}s.globalAlpha=1;
+  s.strokeStyle=`rgba(127,245,210,${1-k})`;s.lineWidth=2;s.beginPath();s.ellipse(ax,ay,6+k*14,3+k*7,0,0,TAU);s.stroke();s.strokeStyle='#7ff5d2';s.beginPath();s.ellipse(ax,ay,8,4,0,0,TAU);s.stroke();
+  const by=ay-26-Math.round(Math.abs(Math.sin(N.time*4))*4),cx=clamp(ax,8,VWW-8),cy=clamp(by,30,VHH-60);s.fillStyle='#000';s.beginPath();s.moveTo(cx-7,cy-9);s.lineTo(cx+7,cy-9);s.lineTo(cx,cy+1);s.fill();s.fillStyle='#7ff5d2';s.beginPath();s.moveTo(cx-5,cy-8);s.lineTo(cx+5,cy-8);s.lineTo(cx,cy-2);s.fill()}
+ const txt2=st.t(),lines=wrapT(txt2,VWW-36),h=lines.length*11+30,y=VHH-(touchMode?70:40)-h;panel(8,y,VWW-16,h,true);
+ T(LL(st.h),16,y+13,'#f8d878');for(let i=0;i<TUT.length;i++){s.fillStyle='#000';s.fillRect(VWW-18-(TUT.length-i)*8,y+6,6,6);s.fillStyle=i<G.tutStep?'#58f898':i===G.tutStep?'#f8d878':'#3c3c48';s.fillRect(VWW-17-(TUT.length-i)*8,y+7,4,4)}
+ lines.forEach((l,i)=>T(l,16,y+27+i*11,'#fce0a8'));
+ if(N.tutOk>0){s.globalAlpha=Math.min(1,N.tutOk*2);T(L2('Well done!','Dobrze!'),VWW/2,y-8,'#58f898',{al:'center',big:true});s.globalAlpha=1}}
+function guideAct(a,b){const v=+b.dataset.v;
+ if(a==='chars'&&!META.intro&&!SKIPLORE){showIntro(0);return true}
+ if(a==='intro'){showIntro(v);return true}
+ if(a==='introgo'||a==='introtut'){META.intro=1;LS.set('hf-meta',META);if(a==='introtut'){startRun(0,{tut:1,diff:'easy'})}else showChars();return true}
+ if(a==='introsee'){showIntro(0);return true}
+ return false}
 
 // ================= GAME FLOW AND SCREENS
 const IMGC={};
@@ -3703,7 +3789,7 @@ const modsHtml=m=>`<div class="mods">${Object.keys(m).map(k=>fmtMod(k,m[k])).joi
 let last=performance.now(),lastDraw=0;
 function frame(t){let dt=(t-last)/1000;if(!(dt>0))dt=0;dt=Math.min(0.05,dt);last=Math.max(last,t);try{pollPad();if(mode==='play')update(dt);else if(mode==='menu')updateMenu(dt);else if(mode==='trans'&&N){N.time+=0;updFx(dt)}if(TR){TR.t+=dt;if(TR.t>=TR.T){const cb=TR.cb;TR=null;cb&&cb()}}const calm=(mode==='between'||mode==='over'||mode==='pause')&&!TR;if(!calm||t-lastDraw>66){lastDraw=t;render()}document.body.classList.toggle('playing',mode==='play')}catch(e){console.error(e)}requestAnimationFrame(frame)}
 function hideOv(){show.k=null;ov.className='hid';ov.innerHTML=''}
-function show(html,cls){ov.className=cls||'';ov.innerHTML=html;{const h=ov.querySelector('h2'),k=h?h.textContent:'',pn=ov.querySelector('.pn');if(pn&&k!==show.k)pn.classList.add('fresh');show.k=k}trDom(ov);ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
+function show(html,cls){ov.className=cls||'';ov.innerHTML=html;{const h=ov.querySelector('h2'),k=h?h.textContent:'',pn=ov.querySelector('.pn');if(pn&&k!==show.k)pn.classList.add('fresh');show.k=k}trDom(ov);fitPanel();ov.scrollTop=0;const b=ov.querySelector('.btn.pri,.btn.gold');if(b&&!touchMode)try{b.focus({preventScroll:true})}catch(e){}}
 function setupDemo(){G=makeG(0);G.wave=3;G.curses={};genNight();for(let i=0;i<6;i++)spawnGem();mode='menu'}
 function loadBest(){try{return JSON.parse(localStorage.getItem('hf-best')||'{}')}catch(e){return{}}}
 function saveBest(win){try{const b=loadBest();b.wave=Math.max(b.wave||0,G.wave);b.gold=Math.max(b.gold||0,Math.round(G.tot.gold));b.cash=Math.max(b.cash||0,G.tot.best||0);if(win)b.wins=(b.wins||0)+1;localStorage.setItem('hf-best',JSON.stringify(b))}catch(e){}}
@@ -3721,7 +3807,7 @@ function startNight(){G.buff=G.buff||{};G.buff.locksN=G.buff.locks;G.buff.locks=
 }
 function endNightTrans(){if(mode!=='play')return;mode='trans';TR={k:'out',t:0,T:1.1,x:P.x,y:P.y,cb:endNight}}
 function togglePause(){if(mode==='play'){mode='pause';showPause()}else if(mode==='pause'){mode='play';hideOv();last=performance.now()}}
-function showPause(){show(`<div class="pn nar"><h2>Paused</h2><p class="sub">Night ${G.wave} · vault ${Math.floor(G.bank)}g · sack ${Math.floor(G.carried)}g × ${fmt2(G.mult)}</p>${howHtml(true)}<div class="row" style="margin-top:16px"><button class="btn pri" data-a="resume">Resume</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="sfx">${AU.sfxOn?'Sounds: on':'Sounds: off'}</button><button class="btn" data-a="settings2">${L2('Settings','Ustawienia')}</button><button class="btn" data-a="codex3">${L2('Codex','Kodeks')}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="nes">${NESF?'Lighting: classic NES':'Lighting: modern'}</button><button class="btn" data-a="lang">Language: ${LANG==='pl'?'Polski':'English'}</button><button class="btn" data-a="journal">Journal</button><button class="btn" data-a="quit">Abandon run</button></div></div>`)}
+function showPause(){show(`<div class="pn nar"><h2>Paused</h2><p class="sub">Night ${G.wave} · vault ${Math.floor(G.bank)}g · sack ${Math.floor(G.carried)}g × ${fmt2(G.mult)}</p><div class="row" style="margin-top:16px"><button class="btn pri" data-a="resume">Resume</button><button class="btn" data-a="music">${AU.musicOn?'Music: on':'Music: off'}</button><button class="btn" data-a="sfx">${AU.sfxOn?'Sounds: on':'Sounds: off'}</button><button class="btn" data-a="settings2">${L2('Settings','Ustawienia')}</button><button class="btn" data-a="codex3">${L2('Codex','Kodeks')}</button><button class="btn" data-a="full">Fullscreen</button><button class="btn" data-a="nes">${NESF?'Lighting: classic NES':'Lighting: modern'}</button><button class="btn" data-a="lang">Language: ${LANG==='pl'?'Polski':'English'}</button><button class="btn" data-a="journal">Journal</button><button class="btn" data-a="quit">Abandon run</button></div></div>`)}
 function endNight(){
  const w=G.wave;
  if(w===12){gameOver(false,'Dawn broke before you escaped with the Heart.');return}
@@ -3825,18 +3911,14 @@ function showShop(){
  const cons=CONST.map(c=>`<div class="sr"><span>${c.what}</span><b>${lvC(c.id)?'lv. '+lvC(c.id):'—'}</b></div>`).join('');
  const rc=G.freeRoll?0:G.reroll;
  show(`<div class="pn wide"><div class="topbar"><div><p class="kick">Before night ${nw} of 12 · ${nth}${nw===12?' · the Inquisitor finale':''}</p><h2>The Back-Alley Fence</h2>${nc?`<p class="curse">Forecast: the "${CU[nc].n}" curse — ${CU[nc].d} Survive it and you get a chest.</p>`:''}</div><div style="text-align:right"><div class="tg">Vault</div><div class="bank">${Math.floor(G.bank)}g</div></div></div>${hideAnimHtml()}
- <div class="shop"><div>${shopTabs()}<div ${tabH(0)}><div class="offers">${G.offers.map(offerHtml).join('')}</div>
- <div class="row" style="margin-top:12px"><button class="btn" data-a="reroll" ${G.bank>=rc?'':'disabled'}>New stock (${rc?rc+'g':'free'})</button><button class="btn" data-a="journal2">Journal</button>${G.tut||G.daily?'':'<button class="btn" data-a="savequit">Save &amp; quit</button>'}<button class="btn pri" data-a="go">${L2('Plan night','Zaplanuj noc')} ${nw}</button></div>
+ <div class="shop1"><div>${shopTabs()}<div ${tabH(0)}><div class="offers">${G.offers.map(offerHtml).join('')}</div>
  <div class="box" style="margin-top:12px"><h4>The Fortune Teller's Table</h4><div class="cards">${G.cards.map(cardHtml).join('')}</div></div>
- <div class="box" style="margin-top:12px"><h4>Gadgets (${G.gadgets.length}/6) — two of the same tier merge into a higher one</h4><div class="slots">${slots.join('')}</div><div class="chips" style="margin-top:10px">${sets}</div></div></div><div ${tabH(1)}>${underworldHtml()}</div><div ${tabH(2)}>${heistShopHtml()}</div><div ${tabH(3)}>${cityShopHtml()}</div></div>
- <div class="side"><div class="box"><h4>Charms (${G.tal.length}/5)</h4><div class="minis">${tals}</div></div>
- <div class="box"><h4>${G.ch.n} · level ${G.lvl}</h4>${Object.keys(SN).map(k=>{const v=k==='maxHp'?maxHp():st(k);return `<div class="sr" title="${SD[k]}"><span>${SN[k]}</span><b class="${k==='maxHp'?'':v>0?'pos':v<0?'neg':''}">${k==='maxHp'?v:fmt(v)+(PCT[k]?'%':'')}</b></div>`}).join('')}</div>
- <div class="box"><h4>Star Book</h4>${cons}</div><div class="box"><h4>Items</h4><div class="chips">${items}</div></div></div></div></div>`);
+</div><div class="gear" ${tabH(4)}><div class="box full"><h4>Gadgets (${G.gadgets.length}/6) — two of the same tier merge into a higher one</h4><div class="slots">${slots.join('')}</div><div class="chips" style="margin-top:10px">${sets}</div></div><div class="box"><h4>Charms (${G.tal.length}/5)</h4><div class="minis">${tals}</div></div> <div class="box"><h4>${G.ch.n} · level ${G.lvl}</h4>${Object.keys(SN).map(k=>{const v=k==='maxHp'?maxHp():st(k);return `<div class="sr" title="${SD[k]}"><span>${SN[k]}</span><b class="${k==='maxHp'?'':v>0?'pos':v<0?'neg':''}">${k==='maxHp'?v:fmt(v)+(PCT[k]?'%':'')}</b></div>`}).join('')}</div> <div class="box"><h4>Star Book</h4>${cons}</div><div class="box"><h4>Items</h4><div class="chips">${items}</div></div></div><div ${tabH(1)}>${underworldHtml()}</div><div ${tabH(2)}>${heistShopHtml()}</div><div ${tabH(3)}>${cityShopHtml()}</div><div class="row" style="margin-top:12px" id="shopnav"><button class="btn" data-a="reroll" ${G.bank>=rc?'':'disabled'}>New stock (${rc?rc+'g':'free'})</button><button class="btn" data-a="journal2">Journal</button>${G.tut||G.daily?'':'<button class="btn" data-a="savequit">Save &amp; quit</button>'}<button class="btn pri" data-a="go">${L2('Plan night','Zaplanuj noc')} ${nw}</button></div></div></div></div>`);
 }
 function ensureMusic(){auInit();if(!AU.songName){if(mode==='menu')musPlay('title');else if(mode==='between')musPlay('shop')}}
 ov.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('.card[data-a]')){e.preventDefault();e.target.click()}});
 ov.addEventListener('click',e=>{
- const b=e.target.closest('[data-a]');ensureMusic();if(!b||b.disabled){if(b)SFX.deny();return}const a=b.dataset.a,v=+b.dataset.v;SFX.menu();if(heistAct(a,b)||extrasAct(a,b)||cityAct(a,b))return;
+ const b=e.target.closest('[data-a]');ensureMusic();if(!b||b.disabled){if(b)SFX.deny();return}const a=b.dataset.a,v=+b.dataset.v;SFX.menu();if(guideAct(a,b)||heistAct(a,b)||extrasAct(a,b)||cityAct(a,b))return;
  if(a==='chars')showChars();
  else if(a==='how')showHow();
  else if(a==='menu'){setupDemo();musPlay('title');showTitle()}
@@ -3884,7 +3966,7 @@ ov.addEventListener('click',e=>{
  else if(a==='shopback')showShop();
 });
 addEventListener('pointerdown',()=>{ensureMusic()},{once:false});
-window.__cw={x:{mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
+window.__cw={x:{gem:(x,y)=>spawnGemAt(x,y),act:(a)=>{const b=document.createElement('button');b.dataset.a=a;ov.appendChild(b);b.click()},pause:()=>togglePause(),mus:n=>{auInit();musPlay(n);return AU.songName},sfx:n=>SFX[n](),au:()=>[AU.ctx&&AU.ctx.state,AU.step,AU.songName],scr:(x,y)=>[(x-cam.x)/2*Z/DPR,(y-cam.y)/2*Z/DPR],spr:k=>SPR[k],hero:()=>heroSprites(G.ci,G.ch.c),over:(w,y)=>gameOver(w,y),endN:()=>endNight(),blk:(x,y)=>ptBlocked(x,y,10)||!!inBuilding(x,y),fireArrow:()=>fireArrow(),cycleArrow:()=>cycleArrow(),codex:()=>showCodex('menu'),settings:()=>showSettings('menu'),hide:()=>showHideout(),plan:()=>showPlan(),META:()=>META,PREF:()=>PREF,stepSound:(s)=>stepSound(P.x,P.y,s)},trOn:()=>{TRON=true},trRec:()=>[...TRREC],render:()=>render(),PROF,nextStep:()=>nextStep(),story:{spawnRival:()=>spawnRival(),setupEnvoy:()=>setupEnvoy()},skipLore:()=>{SKIPLORE=true},art:()=>({houndSet,xunit:(t,ti,k)=>{const v=UNITX[ti][t].find(o=>o.k===k),key='x_'+t+'_'+ti+'_'+k;if(!SPR[key])buildCharSprites(key,v.f(ti),false,0,true,v.gob?paintGoblinS:null);return key},unit:(t,ti,v)=>{const key=`u_${t}_${ti}_${v}`;if(!SPR[key])buildCharSprites(key,unitSpec(t,ti,v),false,t==='boss'?1.4:0,true);return key},SPR,heroSprites,CHARS,FIRE,COIN,GEM,CHEST,CRIT,PURSE,NC,mkC,quantC}),AU,SFX,musPlay,hit:()=>tryHit(),icon:()=>{const set=heroSprites(0,CHARS[0].c),sp=set.d[0],c=mkC(256,256),x=c.getContext('2d');x.imageSmoothingEnabled=false;
   const sky=['#06062a','#0c0c3a','#16124c','#221a5c','#34226a'];sky.forEach((col,i)=>{x.fillStyle=col;x.fillRect(0,i*36,256,256-i*36)});
   let sd=7;const rn=()=>((sd=(sd*1664525+1013904223)>>>0)/4294967296);for(let i=0;i<40;i++){x.fillStyle=rn()<0.3?'#f8e8c0':'#fcfcfc';const s2=rn()<0.2?4:2;x.fillRect(rn()*256|0,rn()*150|0,s2,s2)}
   x.fillStyle='#e8e4c8';x.beginPath();x.arc(200,52,26,0,7);x.fill();x.fillStyle='#0c0c3a';x.beginPath();x.arc(212,44,23,0,7);x.fill();

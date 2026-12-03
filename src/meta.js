@@ -31,18 +31,7 @@ function dailyChar(){return hashStr(dayKey())%6}
 function dailyBoard(){return LS.get('hf-daily',{})[dayKey()]||[]}
 function dailyRecord(score,ci,wave){const all=LS.get('hf-daily',{});const k=dayKey();const L=all[k]||[];L.push({score:Math.round(score),ci,wave,at:Date.now()});L.sort((a,b)=>b.score-a.score);all[k]=L.slice(0,10);for(const d in all)if(d<k&&Object.keys(all).length>14)delete all[d];LS.set('hf-daily',all);return all[k]}
 // ---------- tutorial: night zero
-const TUT=[
- {t:'Move with WASD or the arrow keys. Walk to the glowing marker.',ok:()=>D(P.x,P.y,N.tutMark.x,N.tutMark.y)<30,target:()=>N.tutMark},
- {t:'Hold Shift to sneak. Sneaking is slow but quiet. Sneak for a moment.',ok:()=>(N.tutSneak=(N.tutSneak||0)+(P.sneak&&P.moving?1/60:0))>1.2},
- {t:'Hide in a bush: guards can barely see you there.',ok:()=>P.inBush,target:()=>{let b=null,bd=1e9;for(const x of N.bushes){const d=D(x.x,x.y,P.x,P.y);if(d<bd){bd=d;b=x}}return b}},
- {t:'Sneak up behind the guard and stay close to pick their pocket.',ok:()=>N.st.picks>0,target:()=>N.guards.find(g=>g.type==='guard')},
- {t:'Stand by the chest to pick its lock.',ok:()=>N.st.chests>0,target:()=>N.chests.find(c=>!c.open)},
- {t:'Bring your loot to the hideout: in there your sack turns into gold.',ok:()=>N.st.banked>0,target:()=>({x:N.hide.x+55,y:N.hide.y+55})}];
-function tutSetup(){N.dur=999;N.curse=null;N.obj=null;N.weather='clear';const g=N.guards.find(g=>g.type==='guard');N.guards=g?[g]:[];if(g){g.purse=Math.max(g.purse,20);g.sp*=0.8}N.rival=null;N.envoy=null;N.prisoner=null;
- const p=randomFreePoint({x:N.hide.x+55,y:N.hide.y+55},260)||{x:N.hide.x+200,y:N.hide.y+80};N.tutMark=p;G.tutStep=0;N.tip=null}
-function tutUpdate(){if(!G.tut||mode!=='play')return;const st=TUT[G.tutStep];if(!st)return;if(st.ok()){G.tutStep++;SFX.lvl();if(G.tutStep>=TUT.length){achv('tutorial');banner('Tutorial complete!','#7ff5d2',3);setTimeout(()=>{if(G&&G.tut){mode='between';showTutDone()}},2200)}}}
-function tutDraw(){if(!G||!G.tut)return;const st=TUT[G.tutStep];if(!st)return;const lines=wrapT(st.t,VWW-30),h=lines.length*12+20,y=VHH-(touchMode?70:40)-h;panel(10,y,VWW-20,h,true);T(`${G.tutStep+1}/${TUT.length}`,16,y+12,'#7ff5d2');lines.forEach((l,i)=>T(l,VWW/2,y+14+i*12,'#fce0a8',{al:'center'}));
- const tg=st.target&&st.target();if(tg){const ax=BX(tg.x),ay=BY(tg.y)-24-Math.round(Math.abs(Math.sin(N.time*4))*4);s.fillStyle='#000';s.beginPath();s.moveTo(ax-6,ay-8);s.lineTo(ax+6,ay-8);s.lineTo(ax,ay);s.fill();s.fillStyle='#7ff5d2';s.beginPath();s.moveTo(ax-4,ay-7);s.lineTo(ax+4,ay-7);s.lineTo(ax,ay-2);s.fill()}}
+
 // ---------- portraits: busts in the same 4-tone style, for dialogs and the journal
 const PORT={};
 function portraitImg(kind,sz){return `<img class="pix portrait" src="${portrait(kind)}" width="${sz||64}" height="${sz||64}" alt="">`}

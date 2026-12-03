@@ -175,3 +175,14 @@ kbd{font:calc(var(--u)*8) Pyl,monospace;background:#2c2a36;padding:1px 6px;color
 [hidden]{display:none!important}
 .ttl .kick{white-space:normal;overflow:visible;text-overflow:clip}
 .row.sub .btn{min-height:36px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:4px}
+.dot{width:10px;height:10px;background:#3c3c48;box-shadow:0 0 0 2px #08060c}.dot.on{background:#f8d878}
+.intro .lead{font-size:calc(var(--u)*8)}
+@media (max-height:900px){#hidecv{display:none!important}}
+.shop1{margin-top:10px}
+.gear{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;align-items:start}
+.gear .box.full{grid-column:1/-1;margin-top:0!important}
+.amap{max-width:540px;margin:0 auto}
+.shop.plan{grid-template-columns:minmax(0,540px) minmax(0,1fr)}
+.plan .side{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;align-content:start}
+@media (max-width:760px){.shop.plan{grid-template-columns:minmax(0,1fr)}}
