@@ -111,11 +111,11 @@ function showPlan(){const nw=G.wave+1;if(!G.plan||G.plan.w!==nw){const ds=distOf
  show(`<div class="pn wide"><div class="topbar"><div><p class="kick">${L2('Before night','Przed nocą')} ${nw} ${L2('of 12','z 12')} · ${LL(SEASONS[seasonOf(nw)].n)}</p><h2>${L2('Plan the heist','Zaplanuj skok')}</h2></div><div style="text-align:right"><div class="tg">${L2('Vault','Skarbiec')}</div><div class="bank">${Math.floor(G.bank)}g</div></div></div>
  <div class="shop plan"><div><div class="amap"><img class="pix" src="${paintAshvale()}" alt="">${pins}</div><div class="box" style="margin-top:10px"><h4>${LL(dd.n)}</h4><p>${LL(dd.d)}</p></div></div>
  <div class="side">${pl.ev?`<div class="box"><h4>${L2('City news','Wieści z miasta')}: ${LL(CITYEV[pl.ev].n)}</h4><p>${LL(CITYEV[pl.ev].d)}</p></div>`:''}<div class="box"><h4>${L2('Contracts','Zlecenia')}</h4>${nw===12?`<p class="tg">${L2('No one hires you for the last night.','Na ostatnią noc nikt cię nie wynajmuje.')}</p>`:cons}</div><div class="box"><h4>${L2('Scouting','Zwiad')}</h4>${sc}</div></div></div>
- <div class="row" style="margin-top:12px"><button class="btn" data-a="shopback">${L2('Back to the Fence','Wróć do Pasera')}</button><button class="btn" data-a="codex2">${L2('Codex','Kodeks')}</button><button class="btn pri" data-a="plango">${L2('Start night','Zacznij noc')} ${nw}</button></div></div>`)}
+ ${aceHtml()}<div class="row" style="margin-top:12px"><button class="btn" data-a="shopback">${L2('Back to the Fence','Wróć do Pasera')}</button><button class="btn" data-a="codex2">${L2('Codex','Kodeks')}</button><button class="btn pri" data-a="plango">${L2('Start night','Zacznij noc')} ${nw}</button></div></div>`)}
 // ---------- what the plan does to the night
 const planD=()=>G&&G.plan&&G.plan.w===G.wave?G.plan.d:null;
 const pmod=k=>{const d=planD();return d&&DISTRICTS[d].mod[k]};
-function heistGuards(L){let add=gfx('bribe')+(G.wave===4?-1:0)+gfx('guards')+chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
+function heistGuards(L){let add=(G.wave>=11?2:G.wave>=9?1:0)+gfx('bribe')+(G.wave===4?-1:0)+gfx('guards')+chm('guards')+(pmod('guards')||0)+(stk(4)?1:0)-(G.plan&&G.plan.w===G.wave&&G.plan.scout.bribe?1:0);
  if(pmod('day')){L=L.filter(t=>t!=='dog'&&t!=='eye'&&t!=='boss');L.splice(0,Math.min(3,L.length-2))}
  while(add>0){L.push('guard');add--}while(add<0&&L.filter(t=>t==='guard').length>1){L.splice(L.indexOf('guard'),1);add++}
  if(pmod('dogs')&&!G.noDogs)L.push('dog');for(let i=0;i<chm('dogs');i++)L.push('dog');if(stk(5)&&!L.includes('dog'))L.push('dog');
@@ -179,8 +179,8 @@ function tryCrowd(){if(!N||!N.day||!N.crowd)return false;for(const c of N.crowd)
   if(wit)makeNoise(P.x,P.y,420,'shout');else say(P,L2('Thank you kindly.','Uprzejmie dziękuję.'),1.2);return true}return false}
 function drawCrowd(L){for(const c of N.crowd||[])L.push({y:c.y,f:()=>{const set=citSet(c.sk);drawNpc(c,set,false);if(c.shout>0&&Math.floor(N.time*6)%2)FR('#f83800',c.x-1,c.y-74,2,8);if(!c.picked&&D(c.x,c.y,P.x,P.y)<120&&((N.time+c.x)%1.6)<0.2)DI(SPARK[2],c.x+6,c.y-16)}})}
 // ---------- bosses' looks
-UNITV.hunter=[{k:'hunter',helm:'hood',hoodC:'#2c2418',armor:0,cape:1,weapon:'crossbow',belt:1,pouch:1,leather:'#4a3018',cloth:'#3c3024',eyes:'#f8d878',beard:'#5a3818'}];
-UNITV.seer=[{k:'seer',helm:'hood',hoodC:'#3c1c5c',robe:1,armor:0,weapon:'staff',eyes:'#c38bff',cloth:'#2c1840',trim:'#c0a060',belt:0}];
+UNITV.hunter=[{k:'hunter',tall:1,hat:'brim',hatC:'#3a2c1c',feather:'#c81e1e',coat:1,coatC:'#4a3424',mask:'#2c2018',helm:'hood',hoodC:'#2c2418',armor:0,cape:1,weapon:'crossbow',belt:1,pouch:1,leather:'#4a3018',cloth:'#3c3024',eyes:'#f8d878',beard:'#5a3818'}];
+UNITV.seer=[{k:'seer',tall:1,hat:'witch',cape:1,emblem:'#c38bff',helm:'hood',hoodC:'#3c1c5c',robe:1,armor:0,weapon:'staff',eyes:'#c38bff',cloth:'#2c1840',trim:'#c0a060',belt:0}];
 GT.hunter={n:'Thief-taker',r:16,fov:1.3,range:290,sp:64,sc:152,purse:4,shout:480,hp:5};
 GT.seer={n:'Witch-seer',r:16,fov:1.2,range:260,sp:44,sc:120,purse:4,shout:460,hp:6};
 ACH.push({id:'hunter',n:'Hunt the Hunter',d:'Knock out the Thief-taker.'},{id:'seer',n:'Blind the Seer',d:'Silence the Witch-seer.'},{id:'stake1',n:'Raising the Stakes',d:'Win on any stake.'},{id:'market',n:'Busy Hands',d:'Pick 8 pockets on a market day.'},{id:'rep3',n:'Friends in Low Places',d:'Reach rank 3 with a faction.'},{id:'hide',n:'Home Sweet Hideout',d:'Upgrade the hideout.'});

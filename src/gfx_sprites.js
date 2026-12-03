@@ -171,6 +171,7 @@ function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
  if(o.tomb)return paintTomb(o);if(o.fur)return paintFur(o);if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
  if(ti===2&&N&&!N.city&&!N.under&&!o.bwall&&!o.rock&&!o.tree&&(o.k==='p'||o.k==='w'||o.k==='c')){o.art=1;return paintHillOb(o)}
+ if(ti===0&&N&&!N.city&&!N.under&&o.k==='w'&&!o.tree&&!o.rock&&!o.bwall){o.art=1;return paintHedge(o)}
  SEED=Math.floor(o.x*7+o.y*13)+5;
  const ow=o.w>>1,oh=o.h>>1,k=o.k;
  if(o.tree){if(o.tk===undefined)o.tk=treeKind(o);if(o.tk!=='oak'){o.apple=false;o.autumn=false;return paintTree2(o)}}
@@ -238,7 +239,7 @@ function decor(x,X,Y,ti){X>>=1;Y>>=1;const r=srnd();
  else{if(r<0.35){px(x,NC.wh,X,Y,2,2);px(x,NC.blk,X,Y,1,1)}else if(r<0.6){px(x,NC.g3,X,Y,3,1)}else px(x,NC.dk,X,Y,2,1)}
 }
 function initGfx(){buildFire();buildLoot();buildMisc();buildCritters();FIRE.forEach(quantC);COIN.forEach(quantC);for(const k in GEM)quantC(GEM[k]);CHEST.forEach(quantC);quantC(PURSE);buildCritters2();
- buildCharSprites('guard',unitSpec('guard',0,0),false,0,true);buildCharSprites('lamp',unitSpec('lamp',0,0),false,0,true);buildCharSprites('captain',unitSpec('captain',0,0),false,0,true);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',unitSpec('boss',0,0),false,1.4,true);
+ buildCharSprites('guard',unitSpec('guard',0,0),false,0,true);buildCharSprites('lamp',unitSpec('lamp',0,0),false,0,true);buildCharSprites('captain',unitSpec('captain',0,0),false,0,true);buildCharSprites('dog',SPEC.dog,true);buildCharSprites('boss',unitSpec('boss',0,0),false,0,true);
  SPR.eyeBase=paintEyeS();
 }
 function heroSprites(ci,col){const k='hero'+ci;if(!SPR[k])buildCharSprites(k,heroSpec2(ci,col),false,0,true);return SPR[k]}

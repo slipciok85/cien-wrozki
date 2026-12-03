@@ -3,8 +3,8 @@
 // low graphics), tension music, positional sound and footstep surfaces
 // ---------- preferences
 PREF.keys=PREF.keys||{};
-const KB0={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sneak:'ShiftLeft',sneakT:'KeyC',dash:'Space',hit:'KeyE',arrow:'KeyQ',cycle:'KeyR',pause:'KeyP'};
-const KBN={up:['Move up','Ruch w górę'],down:['Move down','Ruch w dół'],left:['Move left','Ruch w lewo'],right:['Move right','Ruch w prawo'],sneak:['Sneak (hold)','Skradanie (przytrzymaj)'],sneakT:['Sneak (toggle)','Skradanie (przełącz)'],dash:['Dodge','Unik'],hit:['Hit / interact','Cios / akcja'],arrow:['Fire arrow','Strzał z łuku'],cycle:['Switch arrow','Zmiana strzały'],pause:['Pause','Pauza']};
+const KB0={up:'KeyW',down:'KeyS',left:'KeyA',right:'KeyD',sneak:'ShiftLeft',sneakT:'KeyC',dash:'Space',hit:'KeyE',arrow:'KeyQ',cycle:'KeyR',ace:'KeyG',pause:'KeyP'};
+const KBN={up:['Move up','Ruch w górę'],down:['Move down','Ruch w dół'],left:['Move left','Ruch w lewo'],right:['Move right','Ruch w prawo'],sneak:['Sneak (hold)','Skradanie (przytrzymaj)'],sneakT:['Sneak (toggle)','Skradanie (przełącz)'],dash:['Dodge','Unik'],hit:['Hit / interact','Cios / akcja'],arrow:['Fire arrow','Strzał z łuku'],cycle:['Switch arrow','Zmiana strzały'],ace:["Use the night's ace",'Użyj asa w rękawie'],pause:['Pause','Pauza']};
 const keyOf=a=>(PREF.keys&&PREF.keys[a])||KB0[a];
 const kd=a=>!!keys[keyOf(a)];
 function keyName(a){const c=keyOf(a)||'';return c.replace(/^Key|^Digit/,'').replace(/Left$|Right$/,'').replace('Arrow','↑').replace('Space',L2('Space','Spacja'))}
@@ -91,7 +91,7 @@ const CODEX={
  goods:{c:4,n:['Hot goods','Gorący towar'],d:['Candlesticks, rings and relics. Worth a lot at the Fence, but the longer you keep them the more the city wants your head.','Świeczniki, pierścienie i relikwie. Paser dużo za nie da, ale im dłużej je trzymasz, tym bardziej miasto chce twojej głowy.']}
 };
 const CODC=[['Guards','Straż'],['Hounds','Psy'],['Folk','Ludzie'],['Factions','Frakcje'],['Ashvale','Ashvale']];
-function unitImg(t){const key=`u_${t}_0_0`;if(!SPR[key])buildCharSprites(key,unitSpec(t,0,0),false,t==='boss'?1.4:(t==='hunter'||t==='seer')?1.22:0,true);return SPR[key].d[0]}
+function unitImg(t){const key=`u_${t}_0_0`;if(!SPR[key])buildCharSprites(key,unitSpec(t,0,0),false,0,true);return SPR[key].d[0]}
 function houndImg(b){const s2=houndSet(b);return s2.r.idle[0]}
 function npcImg(k){return npcSet(k).d[0]}
 function seeCodex(k){META.codex=META.codex||{};if(META.codex[k]||!CODEX[k])return;META.codex[k]=1;LS.set('hf-meta',META);if(N&&mode==='play'&&P)(N.cdxQ=N.cdxQ||[]).push(k)}

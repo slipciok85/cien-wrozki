@@ -109,7 +109,7 @@ function updRival(dt){const r=N.rival,w=G.wave;
 function hitRival(){const r=N.rival;if(!r||r.state==='ko'||r.state==='gone'||D(r.x,r.y,P.x,P.y)>32)return false;
  const behind=Math.abs(angD(r.face,Math.atan2(P.y-r.y,P.x-r.x)))>1.8,dmg=behind?2:1;r.hp-=dmg;r.flash=0.15;txt(r.x,r.y-24,'−'+dmg,'#f83800');parts(r.x,r.y-14,6,'#fcfcfc',60,0.3);
  if(r.hp<=0){r.state='ko';r.koT=4;rivalDrop(r,1.4);addMult(0.6,r.x,r.y);banner(`${r.name} knocked out! Grab their loot!`,'#7ff5d2',3);say(r,'The Knives… will remember this…',2.4);N.ev.rivalOut='ko';G.tot.rivals=(G.tot.rivals||0)+1}
- else{say(r,pick(['Ow! Cheap shot!','Hey! Rude!']),1.4);r.state='flee';r.fleeT=4;const p=randomFreePoint(r,500);r.path=p?findPath(r.x,r.y,p.x,p.y):null;if(R()<0.5){N.smokes.push({x:r.x,y:r.y,r:60,t:0,T:3,seed:R()*6});say(r,'*poof*',1)}}
+ else{say(r,pick(['Ow! Cheap shot!','Hey! Rude!']),1.4);r.state='flee';r.fleeT=4;const p=randomFreePoint(r,500);r.path=p?findPath(r.x,r.y,p.x,p.y):null;if(R()<0.5){N.smokes.push({x:r.x,y:r.y,r:60,t:3,T:3,seed:R()*6});say(r,'*poof*',1)}}
  return true}
 function updEnvoy(dt){const e=N.envoy,g=e.g,w=G.wave;
  if(e.gone){e.leaveT-=dt;if(e.leaveT<=0){parts(e.x,e.y-12,10,'#5a5a62',50,0.6);N.envoy=null;g.hold=false}return}

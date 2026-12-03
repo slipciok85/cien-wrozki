@@ -23,7 +23,7 @@ const DEBS={
 const debSpr=k=>fxSpr('deb_'+k,DEBS[k][0],DEBS[k][1],DEBS[k][2]);
 function debAdd(o){if(!N)return null;N.deb=N.deb||[];if(N.deb.length>260){const i=N.deb.findIndex(d=>!d.own&&!d.kick);if(i>=0)N.deb.splice(i,1);else return null}const d=Object.assign({z:0,vz:0,vx:0,vy:0,rot:0,vr:0,t:0,T:6,bn:0.45,fr:4},o);N.deb.push(d);return d}
 function debBurst(x,y,kinds,o){o=o||{};const a0=o.a,sp=o.sp||110;for(const k of kinds){const a=a0==null?R()*TAU:a0+rnd(-1,1),v=rnd(sp*0.35,sp);debAdd(Object.assign({k,x:x+rnd(-4,4),y:y+rnd(-3,3),z:o.z==null?rnd(10,26):o.z,vx:Math.cos(a)*v,vy:Math.sin(a)*v*0.8,vz:rnd(90,(o.up||200)),vr:rnd(-14,14),rot:R()*6},o.set||{}))}}
-function boneBurst(m){const a=Math.atan2(m.y-P.y,m.x-P.x);debBurst(m.x,m.y,['skull','ribs','pelvis','bone','bone','bone','bone','bit','bit','bit','blade'],{a,sp:150,up:240,set:{own:m,T:1e9,bn:0.5}});N.shake=Math.max(N.shake||0,2)}
+function boneBurst(m){const a=Math.atan2(m.y-P.y,m.x-P.x);debBurst(m.x,m.y,['skull','ribs','pelvis','bone','bone','bone','bone','bit','bit','bit','blade'],{a,sp:150,up:240,set:{own:m,T:1e9,bn:0.5}});N.shake=Math.max(N.shake||0,2);N.hs=0.05}
 function debUpdate(dt){if(!N||!N.deb)return;const Dd=N.deb;const pvx=P?(P.x-(N.dlx??P.x))/Math.max(dt,1e-3):0,pvy=P?(P.y-(N.dly??P.y))/Math.max(dt,1e-3):0;if(P){N.dlx=P.x;N.dly=P.y}
  for(let i=Dd.length-1;i>=0;i--){const d=Dd[i];d.t+=dt;
   if(d.own){const m=d.own;if(m.st!=='broken'){Dd.splice(i,1);continue}if(m.T<0.9){const k=Math.min(1,dt*7);d.x+=(m.x-d.x)*k;d.y+=(m.y-d.y)*k;d.z+=((d.k==='skull'?30:d.k==='ribs'?18:8)*(1-m.T/0.9)-d.z)*k;d.rot+=dt*10;d.vx=d.vy=d.vz=0;continue}
