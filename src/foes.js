@@ -69,7 +69,7 @@ function humUpdate(dt){if(!N||!N.hum||mode!=='play')return;if(N.reveal>0)N.revea
   else if(k==='thug'){m.anim+=dt*2;m.dir=Math.atan2(m.by-m.y,m.bx-m.x);if((m.sayT=(m.sayT||2)-dt)<=0){m.sayT=4;say(m,pick([L2('Your alms or your teeth, grandad.','Jałmużna albo zęby, dziadku.'),L2('Nobody is coming.','Nikt nie przyjdzie.')]))}}}
  for(let i=N.bolts.length-1;i>=0;i--){const b=N.bolts[i];b.t+=dt;const want=Math.atan2(P.y-12-b.y,P.x-b.x);b.a+=clamp(angD(b.a,want),-1.6*dt,1.6*dt);b.x+=Math.cos(b.a)*135*dt;b.y+=Math.sin(b.a)*135*dt;
   if(b.t>2.8||ptBlocked(b.x,b.y+10,2)){parts(b.x,b.y,5,'#d858f8',50,0.3);N.bolts.splice(i,1);continue}
-  if(D(b.x,b.y,P.x,P.y-12)<13&&!hidden){N.bolts.splice(i,1);if(gfx('hexImmune')){txt(P.x,P.y-30,L2('The hex slides off','Klątwa się ześlizguje'),'#7ff5d2')}else{P.hex=8;txt(P.x,P.y-30,L2('Hexed!','Klątwa!'),'#d858f8',true);SFX.sting&&SFX.sting()}parts(P.x,P.y-14,12,'#d858f8',90,0.5)}}
+  if(D(b.x,b.y,P.x,P.y-12)<13&&!hidden){N.bolts.splice(i,1);if(gfx('hexImmune')){txt(P.x,P.y-30,L2('The hex slides off','Klątwa się ześlizguje'),'#7ff5d2')}else{P.hex=8;fxAnim('hex',P.x,P.y-20);txt(P.x,P.y-30,L2('Hexed!','Klątwa!'),'#d858f8',true);SFX.sting&&SFX.sting()}parts(P.x,P.y-14,12,'#d858f8',90,0.5)}}
  // special mission: take the thing, get out
  const rl=N.relic;if(rl){if(!rl.taken&&D(P.x,P.y,rl.x,rl.y)<22){rl.taken=1;N.hasRelic=1;SFX.fanfare&&SFX.fanfare();banner(L2('You have it. Now get out!','Masz to. Teraz uciekaj!'),'#f8d878',3);parts(rl.x,rl.y-10,22,'#f8d878',120,0.8);addMult(1,rl.x,rl.y)}
   else if(rl.taken&&P.inHide&&!rl.done){rl.done=1;misDone(true);endNightTrans()}}

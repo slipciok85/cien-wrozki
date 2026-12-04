@@ -14,7 +14,7 @@ function palIdx(r,g,b){const k=((r>>3)<<10)|((g>>3)<<5)|(b>>3);let v=PLUT[k];if(
 function palC(c){if(!c||!c.width||c._pal||PREF.rawCol)return c;const x=c.getContext('2d'),id=x.getImageData(0,0,c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){if(d[i+3]<8)continue;const p=PAL64[palIdx(d[i],d[i+1],d[i+2])];d[i]=p[0];d[i+1]=p[1];d[i+2]=p[2]}x.putImageData(id,0,0);c._pal=1;return c}
 function palNight(){if(!N)return;palC(N.floorCv);for(const o of N.obs)if(o.spr&&o.spr.c)palC(o.spr.c);for(const b of N.bushes||[])if(b.spr)palC(b.spr)}
 // hedges as living things: leaf clumps on top, a scalloped shadowed face
-function paintHedge(o){SEED=Math.floor(o.x*7+o.y*13)+5;const ow=o.w>>1,oh=o.h>>1,Hh=11,c=mkC(ow,oh+Hh),x=c.getContext('2d'),L=['#0c2a10','#1e5a1c','#2e7a2c','#4c9a3c','#78b848'],P=(col,X,Y,W=1,H=1)=>px(x,col,X,Y,W,H);
+function paintHedge(o){SEED=Math.floor(o.x*7+o.y*13)+5;const ow=o.w>>1,oh=o.h>>1,Hh=20,c=mkC(ow,oh+Hh),x=c.getContext('2d'),L=['#0c2a10','#1e5a1c','#2e7a2c','#4c9a3c','#78b848'],P=(col,X,Y,W=1,H=1)=>px(x,col,X,Y,W,H);
  P(L[1],0,0,ow,oh+Hh);P(L[2],0,0,ow,oh);
  const n=Math.round(ow*oh/26);for(let i=0;i<n;i++){const cx=srnd()*ow|0,cy=srnd()*(oh-1)|0,r=2+(srnd()*2|0);for(let yy=-r;yy<=r;yy++){const hw=Math.round(Math.sqrt(Math.max(0,r*r-yy*yy)));for(let xx=-hw;xx<=hw;xx++){const X=cx+xx,Y=cy+yy;if(X<0||Y<0||X>=ow||Y>=oh)continue;const l=(-xx-yy*1.2)/r,e=(xx*xx+yy*yy)/(r*r);P(L[e>0.8?1:l>0.6?4:l>0?3:2],X,Y)}}}
  P(L[4],0,0,ow,1);P(L[3],0,1,1,oh-1);for(let X=0;X<ow;X+=3)P(L[3],X,0,2,1);

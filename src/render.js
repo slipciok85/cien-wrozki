@@ -33,7 +33,7 @@ function scrSpace(f){s.save();s.setTransform(1,0,0,1,0,0);f();s.restore()}
 const dirKey=a=>{const c=Math.cos(a),sn=Math.sin(a);return Math.abs(c)>Math.abs(sn)*1.1?(c>0?'r':'l'):(sn>0?'d':'u')};
 const PATS={};
 function pat(key,col,dens,world){const k=key+(world?'w':'');if(PATS[k])return PATS[k];const c=mkC(4,4),x=c.getContext('2d');x.fillStyle=col;const pts=dens===-1?[[0,0]]:dens===2?[[0,0],[2,0],[1,1],[3,1],[0,2],[2,2],[1,3],[3,3]]:dens===1?[[0,0],[2,2],[1,3],[3,1]]:[[0,0],[2,2]];for(const [a,b] of pts)x.fillRect(a,b,1,1);const p=s.createPattern(c,'repeat');if(world&&p.setTransform)p.setTransform(new DOMMatrix([2,0,0,2,0,0]));return PATS[k]=p}
-function panel(x,y,w,h,gold){x|=0;y|=0;s.fillStyle='#000000';s.fillRect(x-1,y-1,w+2,h+2);s.fillStyle=gold?'#ac7c00':'#7c7c7c';s.fillRect(x,y,w,h);s.fillStyle='#000000';s.fillRect(x+1,y+1,w-2,h-2);s.fillStyle='#202048';s.fillRect(x+2,y+2,w-4,h-4);s.fillStyle=gold?'#f8d878':'#bcbcbc';s.fillRect(x,y,w,1);s.fillRect(x,y,1,h)}
+function panel(x,y,w,h,gold){x|=0;y|=0;s.fillStyle='#000000';s.fillRect(x-1,y-1,w+2,h+2);s.fillStyle=gold?'#ac7c00':'#7c7c7c';s.fillRect(x,y,w,h);s.fillStyle='#000000';s.fillRect(x+1,y+1,w-2,h-2);s.fillStyle='#1e1612';s.fillRect(x+2,y+2,w-4,h-4);s.fillStyle='#2c2018';s.fillRect(x+2,y+2,w-4,1);for(let i=x+5;i<x+w-5;i+=4){s.fillStyle='#3a2a1c';s.fillRect(i,y+h-4,2,1)}s.fillStyle=gold?'#f8d878':'#bcbcbc';s.fillRect(x,y,w,1);s.fillRect(x,y,1,h);if(w>20&&h>12){const cc=gold?'#f8d878':'#a0a0b4';for(const[cx,cy]of[[x+2,y+2],[x+w-4,y+2],[x+2,y+h-4],[x+w-4,y+h-4]]){s.fillStyle='#000000';s.fillRect(cx-1,cy-1,4,4);s.fillStyle=gold?'#8c5010':'#55556c';s.fillRect(cx,cy,2,2);s.fillStyle=cc;s.fillRect(cx,cy,1,1)}}}
 function bar(x,y,w,h,k,col,bg){x|=0;y|=0;s.fillStyle='#000000';s.fillRect(x-1,y-1,w+2,h+2);s.fillStyle=bg||'#381830';s.fillRect(x,y,w,h);s.fillStyle=col;s.fillRect(x,y,Math.round(w*clamp(k,0,1)),h);s.fillStyle='rgba(255,255,255,.5)';s.fillRect(x,y,Math.round(w*clamp(k,0,1)),1)}
 let SILVER=null,BUBR=[];
 // --- drawing in world space (0.5 transform)
@@ -150,7 +150,7 @@ function drawWorld(){
  const inB=P&&mode!=='menu'&&P.inBush?N.bushes.find(b=>D(P.x,P.y,b.x,b.y)<b.r):null;
  for(const b of N.bushes)L.push({y:b===inB?P.y+1:b.y+4,f:()=>{s.globalAlpha=b===inB?0.55:1;const sw=E2(Math.round(wind(b.x)*1.2+Math.sin(N.time*1.6+b.sway)*0.4)*2+Math.sin(N.time*28)*(b.shake||0)*3);DI(b.spr,b.x-b.spr.width+sw,b.y-b.spr.height-4);s.globalAlpha=1}});
  for(const c of N.chests)L.push({y:c.y+4,f:()=>{shadowAt(c.x,c.y+4,24);if(c.vault)DI(vaultSpr(c.open&&c.openT>0.1?1:0),c.x-16,c.y-22);else DI(CHEST[c.open&&c.openT>0.1?1:0],c.x-14,c.y-18+(c.open&&c.openT<0.12?-2:0));if(!c.open&&((N.time+c.x)%2)<0.12)DI(SPARK[2],c.x+4,c.y-20)}});
- for(const t of N.torches)L.push({y:t.y+(t.wall&&!t.lamp?-50:2),f:()=>drawTorch(t)});
+ for(const t of N.torches)L.push({y:t.y+(t.wall&&!t.lamp?-68:2),f:()=>drawTorch(t)});
  for(const g of N.guards)L.push({y:g.y+(g.ko>0||g.sleep>0?-4:0),f:()=>drawGuard(g)});
  worldSorted(L);
  if(G&&G.ally==='kid'&&N.kid){const k=N.kid;L.push({y:k.y,f:()=>{const set=npcSet('kid','#6a8a3a');const img=set[dirKey(k.face)][k.mv?[1,0,3,0][Math.floor(k.anim/8)%4]:0];shadowAt(k.x,k.y+3,12);s.drawImage(img,E2(k.x-img.width*0.75),E2(k.y+4-img.height*1.5),img.width*1.5,img.height*1.5);if(N.whistle){FR('#7ff5d2',k.x-2,k.y-34,4,4)}}})}
@@ -247,7 +247,7 @@ let VIG=null;const GLOWS=new Map();function glowSpr(r,c){const rr=Math.max(4,Mat
 function drawGlows(){
  s.globalCompositeOperation='lighter';
  const glow=(x,y,r,c,a)=>{if(a<=0.004)return;const im=glowSpr(r,c);s.globalAlpha=Math.min(1,a);s.drawImage(im,x-r,y-r,r*2,r*2);s.globalAlpha=1};
- for(const t of N.torches)if(t.out===0){glow(t.x,t.y-14,t.rad*torchMul()*0.5,'255,140,50',NESF?0.18:0.14);if(!NESF)glow(t.x,t.y-(t.lamp?48:22),26,'255,220,150',0.5)}
+ for(const t of N.torches)if(t.out===0){glow(t.x,t.y-14,t.rad*torchMul()*0.5,'255,140,50',NESF?0.18:0.14);if(!NESF)glow(t.x,t.y-(t.lamp?66:22),26,'255,220,150',0.5)}
  if(N.city)streetGlows(glow);fantasyGlows(glow);
  for(const g of N.guards)if(g.lantern&&g.ko<=0&&g.sleep<=0)glow(g.x,g.y-6,g.lantern*0.5,'255,210,120',0.14);
  for(const c of N.candles)glow(c.x,c.y-7,26,'255,180,80',0.22);

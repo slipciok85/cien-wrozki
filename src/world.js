@@ -131,7 +131,7 @@ function drawProp(p){if(p.broken){p.bt+=1/60;if(p.bt>1.5)return;s.globalAlpha=Ma
  if(p.k==='crate'){FR('#000000',p.x-11,p.y-20,22,22);FR('#8c6034',p.x-10,p.y-19,20,20);FR('#c89860',p.x-10,p.y-19,20,2);FR('#6c4420',p.x-10,p.y-11,20,2);FR('#a87848',p.x-9,p.y-17,2,16);FR('#a87848',p.x+7,p.y-17,2,16);for(let i=0;i<4;i++)FR('#c89860',p.x-7+i*4,p.y-15+i*3,3,2)}
  else if(p.k==='barrel'){FR('#000000',p.x-9,p.y-22,18,24);FR('#7c4c20',p.x-8,p.y-21,16,22);FR('#a06030',p.x-6,p.y-21,8,22);FR('#c8884c',p.x-5,p.y-21,2,22);for(const yy of [-18,-10,-3]){FR('#3c3c44',p.x-8,p.y+yy,16,2);FR('#8c8c98',p.x-7,p.y+yy,6,1)}FR('#5a3418',p.x-6,p.y-22,12,2)}
  else{FR('#000000',p.x-8,p.y-22,16,24);FR('#a85030',p.x-7,p.y-14,14,13);FR('#c87850',p.x-5,p.y-14,6,11);FR('#e8a878',p.x-4,p.y-13,2,6);FR('#a85030',p.x-4,p.y-20,8,6);FR('#7c3418',p.x-5,p.y-21,10,2);FR('#f8d878',p.x-7,p.y-8,14,1)}}
-function drawRoofs(){for(const B of N.buildings||[]){if(!B.roof)continue;s.globalAlpha=B.roofA;DI(B.roof,B.x-4,B.y-24);s.globalAlpha=1;
+function drawRoofs(){for(const B of N.buildings||[]){if(!B.roof)continue;s.globalAlpha=B.roofA;DI(B.roof,B.x-4,B.y-38);s.globalAlpha=1;
   if(B.chim&&B.roofA>0.5)for(let i=0;i<4;i++){const k=((N.time*0.4+i*0.25+B.id*0.3)%1);s.globalAlpha=0.4*(1-k)*B.roofA;FR('#9c9ca8',B.chim.x+k*14*(0.5+wind(B.chim.x)),B.chim.y-8-k*40,4+Math.round(k*4)*2,4+Math.round(k*3)*2)}s.globalAlpha=1}streetOver();laddersOver()}
 let FOGB=null;
 function drawWeather(){const Wn=N.weather,t=N.time;s.setTransform(1,0,0,1,0,0);

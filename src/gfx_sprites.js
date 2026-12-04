@@ -170,6 +170,7 @@ function stoneTop(x,X,Y,W,H,base){px(x,base,X,Y,W,H);for(let k=0;k<W*H/30;k++)px
 function paintObstacle(o,ti){
  if(o.fountain)return{c:paintFountain(o,ti),dx:o.x-4,dy:o.y-16};
  if(o.tomb)return paintTomb(o);if(o.fur)return paintFur(o);if(o.water)return paintWater(o);if(o.mass)return paintMass(o);if(o.house)return paintHouse(o);if(o.stall)return paintStall(o);if(o.cart)return paintCart(o);if(o.well)return paintWell(o);if(o.statue)return paintStatue(o);if(o.dummy)return paintDummy(o);if(N&&N.city&&o.k==='c'&&!o.bwall)return paintCrate(o);
+ if(o.scene)return paintScene(o);
  if(ti===2&&N&&!N.city&&!N.under&&!o.bwall&&!o.rock&&!o.tree&&(o.k==='p'||o.k==='w'||o.k==='c')){o.art=1;return paintHillOb(o)}
  if(ti===0&&N&&!N.city&&!N.under&&o.k==='w'&&!o.tree&&!o.rock&&!o.bwall){o.art=1;return paintHedge(o)}
  SEED=Math.floor(o.x*7+o.y*13)+5;

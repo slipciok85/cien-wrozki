@@ -19,7 +19,7 @@ function paintHillOb(o){SEED=Math.floor(o.x*7+o.y*13)+5;const ow=o.w>>1,oh=o.h>>
    if(broken){for(let i=0;i<4;i++){const rx=1+(srnd()*(ow-5)|0),ry=ty+2+(srnd()*(oh-4)|0);P(M[1],rx,ry,3,2);P(M[3],rx,ry,2,1)}moss(x0,top+3,cw,4)}
    else{P(M[1],x0-2,top-4,cw+4,4);P(M[2],x0-2,top-4,cw+3,3);P(M[4],x0-2,top-4,cw+4,1);P(M[0],x0-1,top,cw+2,1);P(M[3],x0-1,top-2,2,1);P(HG[2],x0-2,top-1,cw+4,1);P(HG[3],x0-2,top-1,2,1)}}
   return{c:outline(c),dx:o.x-2,dy:o.y-Hh*2-2}}
- if(o.k==='w'){Hh=14;ex=6;c=mkC(ow,oh+Hh+ex);x=c.getContext('2d');const y0=ex,fy=y0+oh,hor=o.w>o.h;
+ if(o.k==='w'){Hh=22;ex=6;c=mkC(ow,oh+Hh+ex);x=c.getContext('2d');const y0=ex,fy=y0+oh,hor=o.w>o.h;
   P(M[3],0,y0,ow,oh);P(M[4],0,y0,ow,1);P(M[2],0,y0+oh-1,ow,1);P(M[2],ow-1,y0,1,oh);
   if(hor)for(let i=9;i<ow;i+=9)P(M[1],i,y0+1,1,oh-2);else for(let i=9;i<oh;i+=9)P(M[1],1,y0+i,ow-2,1);
   P(M[2],0,fy,ow,Hh);for(let r=0;r*5<Hh;r++){P(M[0],0,fy+r*5+4,ow,1);for(let i=(r%2)*5;i<ow;i+=10){P(M[0],i,fy+r*5,1,4);const t=srnd();if(t<0.25)P(M[1],i+1,fy+r*5,Math.min(9,ow-i-1),4);else if(t>0.8)P(M[3],i+1,fy+r*5,Math.min(9,ow-i-1),1)}}
@@ -30,7 +30,7 @@ function paintHillOb(o){SEED=Math.floor(o.x*7+o.y*13)+5;const ow=o.w>>1,oh=o.h>>
   else{pier((ow-7)>>1,fy)}
   return{c:outline(c),dx:o.x-2,dy:o.y-(Hh+ex)*2-2}}
  // tomb chest: carved slab, a sleeping figure, arcaded sides
- Hh=10;c=mkC(ow,oh+Hh);x=c.getContext('2d');const fy=oh,long=ow>=oh;
+ Hh=12;c=mkC(ow,oh+Hh);x=c.getContext('2d');const fy=oh,long=ow>=oh;
  P(M[2],0,0,ow,oh);P(M[3],1,1,ow-2,oh-2);P(M[4],0,0,ow,1);P(M[4],0,0,1,oh);P(M[1],ow-1,0,1,oh);P(M[1],0,oh-1,ow,1);
  P(HG[1],2,2,ow-4,1);P(HG[1],2,oh-3,ow-4,1);P(HG[1],2,2,1,oh-4);P(HG[1],ow-3,2,1,oh-4);P(HG[3],2,2,2,1);
  {const cx=ow>>1,cy=oh>>1;if(Math.max(ow,oh)>26){if(long){const L=Math.min(ow-10,26),x0=cx-(L>>1);P(M[2],x0+5,cy-3,L-5,6);P(M[4],x0+5,cy-3,L-6,2);P(M[1],x0+5,cy+2,L-5,1);P(M[4],x0,cy-2,5,4);P(M[2],x0,cy+1,5,1);P(M[1],x0+9,cy-1,L-12,1);P(HG[2],x0+8,cy-2,1,3);P(M[1],x0+L-3,cy-3,3,6)}
