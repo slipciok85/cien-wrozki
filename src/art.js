@@ -64,7 +64,7 @@ const CITV=[{s:{team:'#a84a2a',cloth:'#5a2c18',helm:'cap',hair:'#503018',beard:'
  {s:{team:'#8c8c8c',cloth:'#5c5c5c',hair:'#e8e8e8',beard:'#e8e8e8',robe:1,weapon:'staff'},k:0.94},{s:{team:'#c8a030',cloth:'#7a5c18',hair:'#e8c860'},k:0.78},{s:{team:'#7a3aa8',cloth:'#4a2068',helm:'cap',cape:1,trim:'#f8d878',belt:1,pouch:1,beard:'#1c1010'}},
  {s:{team:'#a83c5a',hoodC:'#8c2c48',cloth:'#5c1c30',helm:'hood',robe:1}},{s:{team:'#8c6034',hoodC:'#6a4420',cloth:'#4a3018',helm:'hood',robe:1,belt:1}},{s:{team:'#506070',cloth:'#2c3844',helm:'cap',beard:'#1c1010',hair:'#1c1010',belt:1}},
  {s:{team:'#3a8a5a',cloth:'#205a38',hair:'#1c1010',robe:1,trim:'#f8d878'}},{s:{team:'#f878a8',hoodC:'#c85080',cloth:'#8c3058',helm:'hood'},k:0.8},{s:{team:'#e8e0d0',cloth:'#8c6034',hair:'#503018',beard:'#6a4a2a',belt:1},k:1.08}];
-function citSet(i){const k='cit'+i;if(!SPR[k]){const v=CITV[i%CITV.length];buildCharSprites(k,{armor:0,leather:'#5a3818',glove:null,eyes:'#fcfcfc',weapon:'none',...v.s},false,v.k||0,true)}return SPR[k]}
+function citSet(i){const k='cit'+i;if(!SPR[k]){const v=CITV[i%CITV.length];buildCharSprites(k,{armor:0,face:1,leather:'#5a3818',glove:null,eyes:'#fcfcfc',weapon:'none',...v.s},false,v.k||0,true)}return SPR[k]}
 // ---------- the rooftop chase
 let RCSKY=null,RCST=[];
 function rcStrip(i){if(RCST[i])return RCST[i];const w=480,h=130,c=mkC(w,h),x=c.getContext('2d'),F=mkF(x),r=lcg(77+i*991),col=i?'#1c1838':'#14102a';let X=0;

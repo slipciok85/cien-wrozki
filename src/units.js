@@ -107,14 +107,14 @@ const FACTION=[
 ];
 const UNITV={
  guard:[
-  {k:'footman',helm:'great',armor:1,tabard:1,pauldrons:1,pauldMetal:0,weapon:'sword',shield:'round'},
-  {k:'spearman',helm:'kettle',armor:1,tabard:1,pauldrons:1,pauldMetal:1,weapon:'spear',shield:'kite'},
-  {k:'crossbow',helm:'kettle',armor:0,tabard:1,pauldrons:1,pauldMetal:0,weapon:'crossbow'},
-  {k:'axeman',helm:'coif',armor:1,tabard:1,pauldrons:1,pauldMetal:1,weapon:'axe',shield:'round',beard:'#6a3a18'},
+  {k:'footman',plume:1,helm:'great',armor:1,tabard:1,pauldrons:1,pauldMetal:0,weapon:'sword',shield:'round'},
+  {k:'spearman',plume:1,helm:'kettle',armor:1,tabard:1,pauldrons:1,pauldMetal:1,weapon:'spear',shield:'kite'},
+  {k:'crossbow',quiver:1,helm:'kettle',armor:0,tabard:1,pauldrons:1,pauldMetal:0,weapon:'crossbow'},
+  {k:'axeman',strap:1,helm:'coif',armor:1,tabard:1,pauldrons:1,pauldMetal:1,weapon:'axe',shield:'round',beard:'#6a3a18'},
   {k:'halberd',helm:'great',crest:1,armor:1,tabard:1,pauldrons:1,pauldMetal:0,weapon:'halberd'},
-  {k:'mace',helm:'great',armor:1,tabard:1,pauldrons:1,pauldMetal:1,weapon:'mace',shield:'kite'}],
+  {k:'mace',plume:1,helm:'great',armor:1,tabard:1,pauldrons:1,pauldMetal:1,weapon:'mace',shield:'kite'}],
  lamp:[
-  {k:'lamp',helm:'cap',feather:'#f8d878',armor:0,weapon:'lantern',beard:'#a06030',pouch:1,cloth:'#8a5a28'},
+  {k:'lamp',strap:1,helm:'cap',feather:'#f8d878',armor:0,weapon:'lantern',beard:'#a06030',pouch:1,cloth:'#8a5a28'},
   {k:'lamp2',helm:'hood',eyes:'#f8d878',armor:0,weapon:'pole',pouch:1,cloth:'#6a4a28'}],
  captain:[{k:'captain',helm:'plumed',armor:1,tabard:1,pauldrons:1,pauldMetal:0,weapon:'sword',shield:'kite',cape:1,glove:'#e8c050'}],
  boss:[{k:'boss',tall:2,cope:1,helm:'mitre',robe:1,cape:1,pauldrons:1,pauldMetal:0,weapon:'staff',belt:0,beard:'#e8e8e8',team:'#f4efe2',emblem:'#d02020'}]
@@ -129,7 +129,7 @@ function guardSkin(type){if(!UNITV[type])return type;const ti=N?N.ti:0,ex=(UNITX
  const vi=Math.floor(R()*UNITV[type].length),key=`u_${type}_${ti}_${vi}`;
  if(!SPR[key])buildCharSprites(key,unitSpec(type,ti,vi),false,0,true);return key}
 // heroes: each thief has a look of their own
-function heroSpec2(ci,col){const base={team:col,hoodC:col,cloth:shadeHex(col,-0.6),leather:'#5a3818',armor:0,helm:'hood',weapon:'dagger',pouch:1,eyes:'#fcfcfc',glove:'#6a4020'};
+function heroSpec2(ci,col){const base={team:col,hoodC:col,cloth:shadeHex(col,-0.6),leather:'#5a3818',armor:0,helm:'hood',weapon:'dagger',pouch:1,cloak:1,strap:1,eyes:'#fcfcfc',glove:'#6a4020'};
  const add=[{wings:1,eyes:'#7ff5d2'},{helm:'cap',feather:'#f8b800',cloth:'#6a4a30',weapon:'dagger',pouch:1},{mask:'#202030',weapon:'twin',eyes:'#a4c8ff'},{goggles:1,weapon:'wrench',bag:0,cloth:'#5a3a20'},{bag:1,weapon:'sling',cloth:'#2a2a30'},{weapon:null,eyes:'#e8f8ff',cloth:'#a0a8b8',hoodC:'#e8eef5'},{helm:'cap',feather:'#f8d878',cloth:'#5a4a38',weapon:'dagger',bag:0},{mask:'#100808',weapon:'twin',hoodC:'#8a1830',cloth:'#2a1018',eyes:'#f8d878'}][ci]||{};
  return Object.assign(base,add)}
 // ---------- goblins: small, big ears and nose, long arms (Usurers' Guild lookouts)

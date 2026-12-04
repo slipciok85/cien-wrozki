@@ -179,7 +179,7 @@ function tryCrowd(){if(!N||!N.day||!N.crowd)return false;for(const c of N.crowd)
   if(wit)makeNoise(P.x,P.y,420,'shout');else say(P,L2('Thank you kindly.','Uprzejmie dziękuję.'),1.2);return true}return false}
 function drawCrowd(L){for(const c of N.crowd||[])L.push({y:c.y,f:()=>{const set=citSet(c.sk);drawNpc(c,set,false);if(c.shout>0&&Math.floor(N.time*6)%2)FR('#f83800',c.x-1,c.y-74,2,8);if(!c.picked&&D(c.x,c.y,P.x,P.y)<120&&((N.time+c.x)%1.6)<0.2)DI(SPARK[2],c.x+6,c.y-16)}})}
 // ---------- bosses' looks
-UNITV.hunter=[{k:'hunter',tall:1,hat:'brim',hatC:'#3a2c1c',feather:'#c81e1e',coat:1,coatC:'#4a3424',mask:'#2c2018',helm:'hood',hoodC:'#2c2418',armor:0,cape:1,weapon:'crossbow',belt:1,pouch:1,leather:'#4a3018',cloth:'#3c3024',eyes:'#f8d878',beard:'#5a3818'}];
+UNITV.hunter=[{k:'hunter',quiver:1,tall:1,hat:'brim',hatC:'#3a2c1c',feather:'#c81e1e',coat:1,coatC:'#4a3424',mask:'#2c2018',helm:'hood',hoodC:'#2c2418',armor:0,cape:1,weapon:'crossbow',belt:1,pouch:1,leather:'#4a3018',cloth:'#3c3024',eyes:'#f8d878',beard:'#5a3818'}];
 UNITV.seer=[{k:'seer',tall:1,hat:'witch',cape:1,emblem:'#c38bff',helm:'hood',hoodC:'#3c1c5c',robe:1,armor:0,weapon:'staff',eyes:'#c38bff',cloth:'#2c1840',trim:'#c0a060',belt:0}];
 GT.hunter={n:'Thief-taker',r:16,fov:1.3,range:290,sp:64,sc:152,purse:4,shout:480,hp:5};
 GT.seer={n:'Witch-seer',r:16,fov:1.2,range:260,sp:44,sc:120,purse:4,shout:460,hp:6};
