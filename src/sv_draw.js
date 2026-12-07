@@ -46,6 +46,11 @@ function draw(){const s=bx;s.imageSmoothingEnabled=false;
  // ground
  const gs=GROUND.width;for(let x=-((ox%gs)+gs)%gs;x<VW;x+=gs)for(let y=-((oy%gs)+gs)%gs;y<VH;y+=gs)s.drawImage(GROUND,x,y);
  const lights=drawDecor(s,ox,oy);
+ // the force field and the level-up shockwave
+ if(P.field>0||mode==='hand'){const k=mode==='hand'?1:Math.min(1,P.field/0.5),r=FIELD_R*(mode==='hand'?1:Math.min(1,P.field/0.4+0.35)),cx0=P.x-ox,cy0=P.y-8-oy;
+  s.globalAlpha=0.12*k;s.fillStyle='#3cbcfc';s.beginPath();s.arc(cx0,cy0,r,0,7);s.fill();s.globalAlpha=(0.55+0.25*Math.sin(TIME*12))*k;s.strokeStyle='#a8e4fc';s.beginPath();s.arc(cx0,cy0,r,0,7);s.stroke();
+  for(let i=0;i<14;i++){const a=TIME*2.2+i/14*Math.PI*2;s.fillStyle=i%2?'#fcfcfc':'#3cbcfc';s.fillRect(Math.round(cx0+Math.cos(a)*r),Math.round(cy0+Math.sin(a)*r),2,2)}s.globalAlpha=1}
+ for(const f of FX)if(f.k==='wave'){const q=1-f.life/f.t0,r=20+q*110;s.globalAlpha=1-q;s.strokeStyle='#a8e4fc';s.lineWidth=3;s.beginPath();s.arc(f.x-ox,f.y-oy,r,0,7);s.stroke();s.lineWidth=1;s.globalAlpha=1}
  // aura under everything
  if(G.w.aura){const q=wstat('aura',G.w.aura),cx0=P.x-ox,cy0=P.y-4-oy;s.globalAlpha=0.16;s.fillStyle='#f85020';s.beginPath();s.ellipse(cx0,cy0,q.r,q.r*0.8,0,0,7);s.fill();s.globalAlpha=1;
   for(let i=0;i<18;i++){const a=TIME*1.6+i/18*Math.PI*2;s.fillStyle=i%3?'#f87818':'#f8d878';s.fillRect(Math.round(cx0+Math.cos(a)*q.r),Math.round(cy0+Math.sin(a)*q.r*0.8),2,2)}}

@@ -6,7 +6,7 @@ const cam={x:0,y:0};
 function newRun(hi){const H=HEROES[hi];
  G={hi,ante:1,blind:0,gold:4+(H.gold||0),jokers:[],deck:newDeck(),hl:HANDS.map(()=>1),played:HANDS.map(()=>0),w:{[H.w]:1},xp:0,lvl:1,kills:0,best:-1,time:0,
   rule:null,anteRule:null,tags:[],freeJoker:false,shopOffers:null,rerolls:0,chips:0,mult:1,bk:0,T:0,Tmax:1,target:1,watch:false,draw:[],hand:[],disc:0,pending:0,cleared:false,endless:false};
- P={x:0,y:0,hp:10,inv:0,face:{x:1,y:0},dir:1,anim:0,moving:false,wt:{knife:0.3,coin:0.5,thorn:0.8,aura:0},rav:0,st:null,dashC:2,dashT:0,dash:0,dvx:0,dvy:0,smoke:1,streak:0,streakT:0,bestStreak:0,pick:null};
+ P={x:0,y:0,hp:10,inv:0,face:{x:1,y:0},dir:1,anim:0,moving:false,wt:{knife:0.3,coin:0.5,thorn:0.8,aura:0},rav:0,st:null,dashC:2,dashT:0,dash:0,dvx:0,dvy:0,smoke:1,streak:0,streakT:0,bestStreak:0,pick:null,field:0};
  if(H.joker)G.jokers.push({id:pickR(JOKERS.filter(j=>j.rar<2)).id});
  newAnte();recalc();P.hp=P.st.hp;SAVE.runs++;save()}
 function newAnte(){const pool=RULES.slice();G.anteRule=G.ante===8?FINAL_RULE:pickR(pool)}
@@ -107,7 +107,7 @@ function updBullets(dt){for(const b of B){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;i
 // ---------- update
 function update(dt){TIME+=dt;G.time+=dt;
  const v=inputVec(),sp=62*P.st.spd;P.moving=Math.hypot(v.x,v.y)>0.1;thiefTick(dt);if(P.dash>0){P.x+=P.dvx*dt;P.y+=P.dvy*dt}else if(P.moving){P.x+=v.x*sp*dt;P.y+=v.y*sp*dt;P.face={x:v.x,y:v.y};if(Math.abs(v.x)>0.1)P.dir=v.x>0?1:-1;P.anim+=dt*10}
- P.inv-=dt;if(P.st.regen)P.hp=Math.min(P.st.hp,P.hp+P.st.regen*dt);
+ P.inv-=dt;if(P.field>0)P.field-=dt;if(P.st.regen)P.hp=Math.min(P.st.hp,P.hp+P.st.regen*dt);
  G.T-=dt;
  if(!G.reached&&score()>=G.target){G.reached=true;banner(T('reached2'),'',1.6);sfx('cash',6);if(G.watch){for(const e of E)if(e.reaper)e.hp=0;G.T=Math.min(G.T,0)}}
  if(G.T<=0){if(G.reached){endBlind();return}if(!G.watch){G.watch=true;spawnFoe('reaper',undefined,undefined,{spd:52*P.st.spd*0.9});banner(T('watchName'),T('watch'),3.5);musPlay('chase');sfx('bell')}}
@@ -120,12 +120,13 @@ function update(dt){TIME+=dt;G.time+=dt;
    if(e.boss){const n=e.boss==='inq'?12:8;for(let i=0;i<n;i++){const b=a+(i+0.5)/n*Math.PI*2;EB.push({x:e.x,y:e.y-14,vx:Math.cos(b)*55,vy:Math.sin(b)*55,life:5,dmg:G.ante>=6?2:1})}}
    else EB.push({x:e.x,y:e.y-10,vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:1});sfx('hiss')}}
   e.x+=(mx+e.kx)*dt;e.y+=(my+e.ky)*dt;e.kx*=Math.pow(0.002,dt);e.ky*=Math.pow(0.002,dt);e.vx=mx;e.fl-=dt;
-  if(d<e.r+6&&P.inv<=0&&!(e.stun>0))hurt(e.dmg);
+  if(P.field>0&&!e.reaper){const fr=FIELD_R*Math.min(1,P.field/0.4+0.35);if(d<fr+e.r){const k=(fr+e.r-d);e.x-=dx/d*k*Math.min(1,dt*14);e.y-=dy/d*k*Math.min(1,dt*14);e.kx-=dx/d*60*dt;e.ky-=dy/d*60*dt}}
+  if(d<e.r+6&&P.inv<=0&&!(e.stun>0)&&!(P.field>0))hurt(e.dmg);
   if(d>Math.hypot(VW,VH)*0.9&&!e.boss&&!e.reaper){const a=Math.atan2(dy,dx)+rnd(-0.6,0.6),r=Math.hypot(VW,VH)/2+20;e.x=P.x+Math.cos(a)*r;e.y=P.y+Math.sin(a)*r}}
  // keep the horde from stacking into one pixel
  for(const[k,a]of GRID){if(a.length<2)continue;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length&&j<i+8;j++){const p=a[i],q=a[j],dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy),m=p.r+q.r;if(d<m&&d>0.01){const f=(m-d)/d*0.5;p.x-=dx*f;p.y-=dy*f;q.x+=dx*f;q.y+=dy*f}}}
  E=E.filter(e=>e.hp>0);
- for(const b of EB){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.hypot(b.x-P.x,b.y-P.y+8)<7&&P.inv<=0){hurt(b.dmg);b.life=0}}EB=EB.filter(b=>b.life>0);
+ for(const b of EB){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(P.field>0&&Math.hypot(b.x-P.x,b.y-P.y+8)<FIELD_R){b.life=0;continue}if(Math.hypot(b.x-P.x,b.y-P.y+8)<7&&P.inv<=0){hurt(b.dmg);b.life=0}}EB=EB.filter(b=>b.life>0);
  // pickups
  const lant=G.rule&&G.rule.id==='lantern',mag=34*P.st.magnet*(lant?0.5:1);
  for(const g of GEMS){g.age+=dt;const dx=P.x-g.x,dy=P.y-6-g.y,d=Math.hypot(dx,dy);
@@ -182,3 +183,10 @@ function thiefTick(dt){
  P.pick=null;let bd=24;for(const c of CHESTS){c.age+=dt;c.flash-=dt;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;P.pick=c}}
  if(P.pick){P.pick.prog+=dt/5;if(P.pick.prog>=1)openChest(P.pick)}
  CHESTS=CHESTS.filter(c=>!c.open)}
+
+// ================= FORCE FIELD: a shockwave when you level up, and a short shield when play resumes
+const FIELD_R=64;
+function shockwave(){if(!P)return;for(const e of E){if(e.reaper)continue;const dx=e.x-P.x,dy=e.y-P.y,d=Math.hypot(dx,dy)||1,R0=e.boss?80:120;
+  if(d<R0){const k=R0-d;e.x+=dx/d*k;e.y+=dy/d*k;e.kx+=dx/d*90;e.ky+=dy/d*90;if(!e.boss)e.stun=Math.max(e.stun||0,0.6)}}
+ EB=EB.filter(b=>Math.hypot(b.x-P.x,b.y-P.y)>140);FX.push({k:'wave',x:P.x,y:P.y-6,life:0.45,t0:0.45});sfx('blink')}
+function resumeField(){P.field=2;P.inv=Math.max(P.inv,0.5);shockwave()}

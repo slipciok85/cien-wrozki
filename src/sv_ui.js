@@ -47,7 +47,7 @@ function runInfo(){return `<details class="info"><summary class="fx">${T('handLv
 
 // ---------- the hand (level up)
 let SEL=new Set(),SORT='r',ANIM=null;
-function openHand(){if(mode!=='play'||G.pending<=0)return;mode='hand';SEL=new Set();renderHand()}
+function openHand(){if(mode!=='play'||G.pending<=0)return;mode='hand';shockwave();SEL=new Set();renderHand()}
 function handCards(){const cs=G.hand.map(cardById).filter(Boolean);return cs.sort(SORT==='r'?(a,b)=>b.r-a.r||a.s-b.s:(a,b)=>a.s-b.s||b.r-a.r)}
 function renderHand(){const cs=handCards(),sel=cs.filter(c=>SEL.has(c.id));let pv='';
  if(sel.length){const x=scoreHand(sel);pv=`<div class="pv"><b>${esc(L(HANDS[x.h].n))}</b> <i>${T('lv')} ${G.hl[x.h]}</i><div class="cm"><b class="c">${x.chips}</b>×<b class="m">${x.mult}</b></div>
@@ -71,7 +71,7 @@ function playHand(){if(!SEL.size||ANIM)return;const cs=G.hand.map(cardById).filt
  let i=0;const step=()=>{if(ANIM!==tok)return;const s=x.steps[i++];if(!s){$('#pc').textContent=x.chips;$('#pm').textContent=x.mult;sfx('mult',8);setTimeout(()=>ANIM===tok&&finish(),650);return}
   const el=ov.querySelector(`[data-cid="${s.id}"] .pop`);if(el){el.textContent=s.t;el.style.color=s.col;el.parentElement.classList.add('hit')}sfx('mult',i);setTimeout(step,170)};setTimeout(step,250);
  function finish(){if(ANIM!==tok)return;ANIM=null;
-  applyHand(x);G.opening=false;if(G.pending>0)renderHand();else{mode='play';hideOv()}}}
+  applyHand(x);G.opening=false;if(G.pending>0)renderHand();else{mode='play';hideOv();resumeField()}}}
 function applyHand(x){G.opening=false;G.chips+=x.chips;G.mult+=x.mult;if(x.gold)G.gold+=x.gold;if(x.heal)P.hp=Math.min(P.st.hp,P.hp+x.heal);
  for(const w in x.lv){const was=G.w[w]||0;G.w[w]=was+x.lv[w];if(w==='aura')P.hp=Math.min(P.st.hp,P.hp+x.lv[w]*0.5)}
  if(x.broke.length){G.deck=G.deck.filter(c=>!x.broke.includes(c.id))}
