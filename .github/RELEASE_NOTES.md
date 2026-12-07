@@ -1,5 +1,9 @@
 <p align="center"><img src="https://raw.githubusercontent.com/slipciok85/cien-wrozki/main/.github/assets/banner.png" width="100%"></p>
 
+## 4.2 — Eight ways to walk
+
+The thief and every foe now walk in eight directions: front, back, side and the four diagonals, so you can see who is coming at you and from where. Hounds turn to face you too.
+
 ## 4.1 — Breathing room
 
 Levelling up now sets off a shockwave that throws the horde back and wipes nearby bolts while you pick your cards. When play resumes, a force field keeps foes off you for two seconds, so going back to the fight is never a cheap hit.

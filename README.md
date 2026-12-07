@@ -36,6 +36,7 @@ The Order of Dawn has stolen the sun, and every night the dead, the goblins and 
 ### Survive
 - **Auto-attacking weapons** that keep levelling past their peak: every level beyond 8 adds damage, so a late run is a storm of blades, coins, embers and thorns.
 - **A horde that grows**: skeletons, goblins, wolf packs, cultists who shoot, Order guards, orcs and elites, with encircling swarms every few seconds.
+- **Eight-way walking**: the thief and every foe walk front, back, sideways and on the diagonals, so you read the horde at a glance.
 - **Bosses**: the Thief-taker, the Witch-seer with her rings of bolts, and on the last night the Inquisitor himself.
 - **A breather when you level up**: a shockwave throws the horde back and wipes nearby bolts while you choose your cards, and a force field keeps them off you for two seconds after you play.
 - **The Dawn Watch**: miss the target before time runs out and an unkillable hunter comes for you until your Score gets there.

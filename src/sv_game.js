@@ -106,7 +106,7 @@ function updBullets(dt){for(const b of B){b.life-=dt;b.x+=b.vx*dt;b.y+=b.vy*dt;i
 
 // ---------- update
 function update(dt){TIME+=dt;G.time+=dt;
- const v=inputVec(),sp=62*P.st.spd;P.moving=Math.hypot(v.x,v.y)>0.1;thiefTick(dt);if(P.dash>0){P.x+=P.dvx*dt;P.y+=P.dvy*dt}else if(P.moving){P.x+=v.x*sp*dt;P.y+=v.y*sp*dt;P.face={x:v.x,y:v.y};if(Math.abs(v.x)>0.1)P.dir=v.x>0?1:-1;P.anim+=dt*10}
+ const v=inputVec(),sp=62*P.st.spd;P.moving=Math.hypot(v.x,v.y)>0.1;thiefTick(dt);if(P.dash>0){P.x+=P.dvx*dt;P.y+=P.dvy*dt}else if(P.moving){P.x+=v.x*sp*dt;P.y+=v.y*sp*dt;P.face={x:v.x,y:v.y};P.dk=dir8(v.x,v.y)||P.dk;if(Math.abs(v.x)>0.1)P.dir=v.x>0?1:-1;P.anim+=dt*10}
  P.inv-=dt;if(P.field>0)P.field-=dt;if(P.st.regen)P.hp=Math.min(P.st.hp,P.hp+P.st.regen*dt);
  G.T-=dt;
  if(!G.reached&&score()>=G.target){G.reached=true;banner(T('reached2'),'',1.6);sfx('cash',6);if(G.watch){for(const e of E)if(e.reaper)e.hp=0;G.T=Math.min(G.T,0)}}
@@ -119,7 +119,7 @@ function update(dt){TIME+=dt;G.time+=dt;
   if(e.shoot&&d<190){mx*=0.35;my*=0.35;e.cd-=dt;if(e.cd<=0){e.cd=e.boss?4:3.6;const a=Math.atan2(dy+2,dx);
    if(e.boss){const n=e.boss==='inq'?12:8;for(let i=0;i<n;i++){const b=a+(i+0.5)/n*Math.PI*2;EB.push({x:e.x,y:e.y-14,vx:Math.cos(b)*55,vy:Math.sin(b)*55,life:5,dmg:G.ante>=6?2:1})}}
    else EB.push({x:e.x,y:e.y-10,vx:Math.cos(a)*70,vy:Math.sin(a)*70,life:4,dmg:1});sfx('hiss')}}
-  e.x+=(mx+e.kx)*dt;e.y+=(my+e.ky)*dt;e.kx*=Math.pow(0.002,dt);e.ky*=Math.pow(0.002,dt);e.vx=mx;e.fl-=dt;
+  e.x+=(mx+e.kx)*dt;e.y+=(my+e.ky)*dt;e.kx*=Math.pow(0.002,dt);e.ky*=Math.pow(0.002,dt);e.vx=mx;e.vy=my;e.fl-=dt;
   if(P.field>0&&!e.reaper){const fr=FIELD_R*Math.min(1,P.field/0.4+0.35);if(d<fr+e.r){const k=(fr+e.r-d);e.x-=dx/d*k*Math.min(1,dt*14);e.y-=dy/d*k*Math.min(1,dt*14);e.kx-=dx/d*60*dt;e.ky-=dy/d*60*dt}}
   if(d<e.r+6&&P.inv<=0&&!(e.stun>0)&&!(P.field>0))hurt(e.dmg);
   if(d>Math.hypot(VW,VH)*0.9&&!e.boss&&!e.reaper){const a=Math.atan2(dy,dx)+rnd(-0.6,0.6),r=Math.hypot(VW,VH)/2+20;e.x=P.x+Math.cos(a)*r;e.y=P.y+Math.sin(a)*r}}
@@ -149,7 +149,7 @@ const sfx=(k,a)=>{try{SFX[k]&&SFX[k](a)}catch(e){}};
 const streakK=()=>1+Math.min(P.streak,100)/25;
 function bumpStreak(){P.streak++;P.streakT=2.6;if(P.streak>P.bestStreak)P.bestStreak=P.streak;if(P.streak%10===0){floatTxt(P.x,P.y-38,T('streak')+' ×'+streakK().toFixed(1),'#f8d878');sfx('mult',P.streak/5)}}
 function tryDash(){if(mode!=='play'||P.dash>0||P.dashC<1)return;const v=inputVec();let x=v.x,y=v.y;if(Math.hypot(x,y)<0.1){x=P.face.x;y=P.face.y}const l=Math.hypot(x,y)||1;
- P.dashC--;P.dash=0.17;P.dvx=x/l*310;P.dvy=y/l*310;P.inv=Math.max(P.inv,0.3);P.robbed=new Set();sfx('dash')}
+ P.dashC--;P.dash=0.17;P.dvx=x/l*310;P.dvy=y/l*310;P.dk=dir8(x,y)||P.dk;P.inv=Math.max(P.inv,0.3);P.robbed=new Set();sfx('dash')}
 function pickpocket(e){P.robbed.add(e);if(e.robbedOnce&&!(e.stun>0))return;e.robbedOnce=1;bumpStreak();
  const k=(e.stun>0?2:1)*(e.boss?4:e.elite?3:1),c=Math.round(e.ch*2*k*streakK());G.chips+=c;floatTxt(e.x,e.y-22,'+'+c,'#7aa8ff');
  const tithe=G.rule&&G.rule.id==='tithe';if(!tithe&&Math.random()<0.06*k+(hasJ('purse')?0.06:0))gainGold(1,e.x,e.y-30);
@@ -176,7 +176,7 @@ function openChest(c){c.open=1;const dbl=c.miss===0&&c.perf>=2?2:1,t=c.tier;
   else{const c2=mkCard(rint(2,14),rint(0,3),pickR(Object.keys(ENH)));G.deck.push(c2);G.draw.push(c2.id);lines.push(RANKS[c2.r]+SUITS[c2.s].s+' '+L(ENH[c2.e].n))}}
  banner((dbl>1?T('cleanJob')+' ':'')+T('chestOpen'),lines.join(' · '),2.2);sfx('chest');SHAKE=Math.max(SHAKE,2)}
 function thiefTick(dt){
- if(P.dash>0){P.dash-=dt;near(P.x,P.y,20,e=>{if(!e.reaper&&!P.robbed.has(e)&&Math.hypot(e.x-P.x,e.y-P.y)<e.r+10)pickpocket(e)});if(Math.random()<0.6)FX.push({k:'ghost',x:P.x,y:P.y,life:0.22,dir:P.dir})}
+ if(P.dash>0){P.dash-=dt;near(P.x,P.y,20,e=>{if(!e.reaper&&!P.robbed.has(e)&&Math.hypot(e.x-P.x,e.y-P.y)<e.r+10)pickpocket(e)});if(Math.random()<0.6)FX.push({k:'ghost',x:P.x,y:P.y,life:0.22,dk:P.dk})}
  if(P.dashC<P.st.dashes){P.dashT+=dt;if(P.dashT>=2.2){P.dashT=0;P.dashC++}}else P.dashT=0;
  if(P.streak>0){P.streakT-=dt;if(P.streakT<=0)P.streak=Math.max(0,Math.floor(P.streak*0.5)-1),P.streakT=1.2}
  G.chestT-=dt;if(G.chestT<=0){G.chestT=rnd(18,26);if(CHESTS.filter(c=>c.tier===1).length<3)placeChest(1,rnd(150,230))}

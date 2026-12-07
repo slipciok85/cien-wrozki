@@ -35,7 +35,15 @@ function drawDecor(s,ox,oy){const C=80,i0=Math.floor(ox/C)-1,i1=Math.floor((ox+V
   else if(k===5){s.fillStyle='#10161a';s.fillRect(x-7,y-2,14,4);s.fillStyle='#1c3a4a';s.fillRect(x-6,y-1,12,2)}}
  return L2}
 
-function spr(set,e,moving,fast){const d=e.dir!==undefined?e.dir:(e.vx||0)>=0?1:-1,arr=d<0?set.l:set.r,ph=TIME*(fast?11:8)+(e.ph||0);return arr[moving?(fast?RUN:WALK)[Math.floor(ph)%6]:0]}
+// eight facings: the rig paints front, back and side; diagonals put the front or back torso on the striding side legs
+const DIRS=['r','dr','d','dl','l','ul','u','ur'];
+function dir8(vx,vy){if(Math.abs(vx)+Math.abs(vy)<0.01)return null;const a=Math.atan2(vy,vx);return DIRS[((Math.round(a/(Math.PI/4))%8)+8)%8]}
+function dirArr(set,k){if(set[k])return set[k];const top=k[0]==='d'?set.d:set.u,leg=k[1]==='r'?set.r:set.l,dx=k[1]==='r'?1:-1;
+ set[k]=top.map((c,i)=>{const L0=leg[i]||leg[0],h=c.height,sc=Math.max(1,Math.round(h/36)),cut=h-9*sc,o=mkC(c.width,h),x=o.getContext('2d');
+  x.drawImage(L0,0,cut,L0.width,h-cut,0,cut,L0.width,h-cut);x.drawImage(c,0,0,c.width,cut,dx*sc,0,c.width,cut);return o});return set[k]}
+function spr(set,key,ph,moving,fast){const arr=dirArr(set,key||'d'),f=moving?(fast?RUN:WALK)[Math.floor(ph)%6]:0;return arr[f]||arr[0]}
+function houndImg(key,ph){const v=key[0]==='u'||key[0]==='d'?(key.length===1?key:null):null;
+ if(v){const a=HOUND[v];return a[Math.floor(ph/2)%a.length]}const side=key.includes('l')?HOUND.l.run:HOUND.r.run;return side[Math.floor(ph)%side.length]}
 function txt(s,t,x,y,c,al,big){s.font=(big?16:8)+'px Pyl';s.textAlign=al||'left';s.textBaseline='top';s.fillStyle='#000';for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1],[1,1]])s.fillText(t,x+a,y+b);s.fillStyle=c||'#efe6cc';s.fillText(t,x,y)}
 function bar(s,x,y,w,h,k,c,bg){s.fillStyle='#000';s.fillRect(x-1,y-1,w+2,h+2);s.fillStyle=bg||'#2a2630';s.fillRect(x,y,w,h);s.fillStyle=c;s.fillRect(x,y,Math.round(w*Math.max(0,Math.min(1,k))),h)}
 
@@ -77,7 +85,7 @@ function draw(){const s=bx;s.imageSmoothingEnabled=false;
  const A=[];for(const e of E){const x=e.x-ox,y=e.y-oy;if(x>-40&&x<VW+40&&y>-60&&y<VH+40)A.push(e)}A.push(P);A.sort((a,b)=>a.y-b.y);
  for(const e of A){if(e===P){drawHero(s,ox,oy);continue}
   const x=Math.round(e.x-ox),y=Math.round(e.y-oy);s.fillStyle='rgba(0,0,0,0.35)';s.beginPath();s.ellipse(x,y,e.r+2,3,0,0,7);s.fill();
-  let im;if(e.spr==='hound'){const a=(e.vx||0)<0?HOUND.l.run:HOUND.r.run;im=a[Math.floor(TIME*12+e.ph)%a.length]}else{const set=FSPR[e.spr];im=spr(set,{dir:(e.vx||0)>=0?1:-1,ph:e.ph},!(e.stun>0),e.k==='gob')}
+  const key=e.stun>0?(e.dk||'d'):(e.dk=dir8(e.vx||0,e.vy||0)||e.dk||'d');let im;if(e.spr==='hound')im=houndImg(key,TIME*12+e.ph);else{const fast=e.k==='gob';im=spr(FSPR[e.spr],key,TIME*(fast?11:8)+e.ph,!(e.stun>0),fast)}
   if(e.elite){s.globalAlpha=0.5+0.3*Math.sin(TIME*6);s.drawImage(goldS(im),x-im.width/2-1,y-im.height+3);s.drawImage(goldS(im),x-im.width/2+1,y-im.height+3);s.globalAlpha=1}
   if(e.reaper){s.globalAlpha=0.85}
   s.drawImage(im,x-im.width/2,y-im.height+3);if(e.fl>0){s.globalAlpha=e.boss||e.elite?0.45:0.85;s.drawImage(white(im),x-im.width/2,y-im.height+3)}s.globalAlpha=1;
@@ -100,9 +108,9 @@ function draw(){const s=bx;s.imageSmoothingEnabled=false;
   s.save();s.translate(px,py);s.rotate(a);s.fillStyle='#000';s.beginPath();s.moveTo(7,0);s.lineTo(-4,-5);s.lineTo(-4,5);s.fill();s.fillStyle=c;s.beginPath();s.moveTo(5,0);s.lineTo(-3,-3);s.lineTo(-3,3);s.fill();s.restore()}
  hud(s);blit()}
 function drawHero(s,ox,oy){const set=heroSet(),x=Math.round(P.x-ox),y=Math.round(P.y-oy);
- for(const f of FX)if(f.k==='ghost'){s.globalAlpha=f.life*2;const im=(f.dir<0?set.l:set.r)[14];s.drawImage(mintS(im),Math.round(f.x-ox-im.width/2),Math.round(f.y-oy-im.height+3));s.globalAlpha=1}
+ for(const f of FX)if(f.k==='ghost'){s.globalAlpha=f.life*2;const im=dirArr(set,f.dk||'r')[14];s.drawImage(mintS(im),Math.round(f.x-ox-im.width/2),Math.round(f.y-oy-im.height+3));s.globalAlpha=1}
  s.fillStyle='rgba(0,0,0,0.4)';s.beginPath();s.ellipse(x,y,7,3,0,0,7);s.fill();
- const arr=P.dir<0?set.l:set.r,im=P.dash>0?arr[16]:P.moving?arr[RUN[Math.floor(P.anim)%6]]:arr[0];
+ const arr=dirArr(set,P.dk||'d'),im=P.dash>0?arr[16]:P.moving?arr[RUN[Math.floor(P.anim)%6]]:arr[0];
  if(P.inv>0&&P.dash<=0&&Math.floor(TIME*20)%2)s.globalAlpha=0.4;s.drawImage(im,x-im.width/2,y-im.height+3);s.globalAlpha=1}
 function fogMask(s,x,y){const g=s.createRadialGradient(x,y,30,x,y,120);g.addColorStop(0,'rgba(4,3,8,0)');g.addColorStop(1,'rgba(4,3,8,0.94)');s.fillStyle=g;s.fillRect(0,0,VW,VH)}
 function vignette(s){if(!vigC||vigC.width!==VW||vigC.height!==VH){vigC=mkC(VW,VH);const x=vigC.getContext('2d'),g=x.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.35,VW/2,VH/2,Math.max(VW,VH)*0.72);g.addColorStop(0,'rgba(8,4,20,0)');g.addColorStop(1,'rgba(8,4,20,0.6)');x.fillStyle=g;x.fillRect(0,0,VW,VH)}s.drawImage(vigC,0,0)}
@@ -138,6 +146,6 @@ function drawMenuBg(s){MENU_T+=1/60;const gs=GROUND.width,o=Math.floor(MENU_T*12
  const savedT=TIME;TIME=MENU_T;drawDecor(s,o,0);
  s.fillStyle='#e8e0c8';s.beginPath();s.arc(VW*0.78,VH*0.22,22,0,7);s.fill();s.fillStyle='#c8c0a8';s.fillRect(Math.round(VW*0.78)-8,Math.round(VH*0.22)-6,5,4);
  const keys=['skel','gob','skel','cult','orc','skel','guard','gob','orc2','skel'];
- keys.forEach((k,i)=>{const set=FSPR[k],x=((i*58-MENU_T*30)%(VW+120)+VW+120)%(VW+120)-60,y=VH*0.72+(i%3)*12;const im=spr(set,{dir:-1,ph:i},true,k==='gob');s.drawImage(im,Math.round(x),Math.round(y-im.height))});
+ keys.forEach((k,i)=>{const set=FSPR[k],x=((i*58-MENU_T*30)%(VW+120)+VW+120)%(VW+120)-60,y=VH*0.72+(i%3)*12;const im=spr(set,'l',MENU_T*(k==='gob'?11:8)+i,true,k==='gob');s.drawImage(im,Math.round(x),Math.round(y-im.height))});
  const h=heroSet(),im=h.r[RUN[Math.floor(MENU_T*11)%6]];s.drawImage(im,Math.round(VW*0.22),Math.round(VH*0.72-im.height+6));
  TIME=savedT;vignette(s);s.fillStyle='rgba(4,3,8,0.35)';s.fillRect(0,0,VW,VH)}
