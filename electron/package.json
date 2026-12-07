@@ -1,8 +1,8 @@
 {
   "name": "heist-fever",
   "productName": "Heist Fever",
-  "version": "3.29.0",
-  "description": "A stealth roguelite in 90s RTS pixel art",
+  "version": "4.0.0",
+  "description": "A survivors-style roguelite with a gambler's deck, in pixel art",
   "author": {
     "name": "slipciok85",
     "email": "slipciok85@users.noreply.github.com"
@@ -39,12 +39,12 @@
       "icon": "icon.png",
       "category": "Game",
       "executableName": "heist-fever",
-      "synopsis": "Stealth roguelite: steal, sneak, stash it all before dawn",
+      "synopsis": "Survivors roguelite with poker hands, Jokers and a thief's tricks",
       "desktop": {
         "entry": {
           "Name": "Heist Fever",
-          "Comment": "Steal. Sneak. Stash it all before dawn.",
-          "Keywords": "stealth;roguelite;pixel;heist;"
+          "Comment": "Survive the night. Play your cards. Beat the blind.",
+          "Keywords": "survivors;roguelite;cards;poker;pixel;"
         }
       },
       "artifactName": "Heist-Fever-${version}-${arch}.${ext}"

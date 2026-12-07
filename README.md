@@ -1,10 +1,10 @@
 <p align="center">
-  <img src=".github/assets/banner.png" alt="Heist Fever — Steal. Sneak. Stash it all before dawn." width="100%">
+  <img src=".github/assets/banner.png" alt="Heist Fever: Last Light. Survive the night. Play your cards. Beat the blind." width="100%">
 </p>
 
 <p align="center">
-  <b>A dark-age stealth roguelite in pixel art, with a chiptune heart.</b><br>
-  The sun is stolen. The night is hanged. You are the Hollow Hand.
+  <b>A survivors-style roguelite with a gambler's deck, in pixel art, with a chiptune heart.</b><br>
+  The horde comes every night. Your weapons fire on their own. Your cards decide how they grow.
 </p>
 
 <p align="center">
@@ -16,82 +16,51 @@
   <img alt="Gamepad" src="https://img.shields.io/badge/gamepad-supported-0058f8?style=flat-square">
 </p>
 
-<p align="center">
-  <img src=".github/assets/gameplay.gif" alt="Gameplay: sneaking behind a guard, a knockout, stashing loot" width="640">
-</p>
-
-## The story
-
-> *Thirty winters ago the sun went grey over **Ashvale**.*
-
-The harvests failed, the rivers froze, and the **Order of Dawn** rode into the city of **Varrowgate** promising light. From the old fae shrines of the Wildwood they tore the last ember of the sun, the **Heart of Dawn**, and locked it in their cathedral. Then came the **Lantern Law**: whoever walks the night without an Order lantern hangs at sunrise.
-
-In twelve nights comes the **Feast of Last Light**, when the Inquisitor will bind the Heart to the cathedral spire and the sun will rise for the Order alone.
-
-None of that is your problem. You are a thief of the **Hollow Hand**, the last guild in the Sumpways beneath the city, and all you want is to steal enough to survive the winter. It is never that easy.
-
-<p align="center"><img src=".github/assets/story.png" alt="Chapter card: The Fae Gardens" width="720"></p>
-
-| Chapter I · nights 1–4 | Chapter II · nights 5–8 | Chapter III · nights 9–12 |
-|---|---|---|
-| ![The Wildwood by night](.github/assets/garden.png) | ![Gilded Row](.github/assets/vault.png) | ![Cathedral Hill](.github/assets/cathedral.png) |
-| **The Fae Gardens** — the Lord-Regent keeps the last pixies of the Wildwood caged in lanterns, and his purses pay the Order's blades. | **The Usurers' Vault** — every tithe of a starving realm ends up here, along with the keys and plans you need for the cathedral. | **The Cathedral of Dawn** — candles that never go out, Watcher Eyes that see in the dark, and on the last night the Inquisitor himself. |
-
-*You only want to steal and survive the winter. Ashvale has other plans.* The story stays in the background: whispers after every night, secret meetings to eavesdrop on, sealed letters, a rival guild, two choices that change how it ends, and a Journal that keeps it all.
-
-Slip through the dark, pick the guards' pockets, douse the torches, build your **loot chain** and make it back to the hideout before dawn. Between nights, build up your thief with gadgets, items, charms and constellations.
+<p align="center"><img src=".github/assets/play.png" alt="A boss blind: the thief in a ring of embers, knives flying, a hound pack and the Witch-seer closing in" width="720"></p>
 
 ## What the game is
 
-<p align="center"><img src=".github/assets/units.png" alt="Thieves, guards of three factions, cultists, goblins, orcs and skeletons" width="100%"></p>
+The Order of Dawn has stolen the sun, and every night the dead, the goblins and the Order's own guards pour out of the dark. You are a thief of the **Hollow Hand**, and you have one night at a time to survive it.
 
-A top-down stealth roguelite. Each run is twelve nights. Every night you pick a district, slip in, steal as much as you dare and get back to the hideout before dawn. Between nights you spend the takings on your build. Die and the run is over; what you learned, and a handful of Hollow Hand marks, carry on.
+**Heist Fever: Last Light** plays like a survivors game: you only move, and your weapons attack on their own while the horde closes in. It scores like a deck-building poker roguelite: every kill adds **Chips**, every level-up makes you play a **poker hand** that adds Chips and **Mult**, and your **Score = Chips × Mult** has to beat the blind's target before time runs out.
 
 | | |
 |---|---|
-| ![Planning a heist](.github/assets/plan.png) | ![The fence's shop](.github/assets/shop.png) |
-| **Plan the night** — choose a district, take a contract, buy scouting, pick one ace up your sleeve, and raise the stakes if you dare. | **Build the thief** — gadgets that merge into higher tiers, items, five charm slots, constellations, and a curse every third night. |
-| ![A duel of thieves](.github/assets/duel.png) | ![Cathedral Hill](.github/assets/cathedral.png) |
-| **Duels of thieves** — a rival slides a letter under your door: same district, same night, biggest haul takes the pot. | **Twelve nights, three chapters** — from the Wildwood to the Usurers' streets to Cathedral Hill and the Heart of Dawn. |
+| ![Playing a hand on level-up](.github/assets/hand.png) | ![A Flush being scored](.github/assets/scoring.png) |
+| **Level up = play a hand.** Pick up to 5 of your 8 cards. Better hands give more Chips, more Mult and more weapon levels. | **Suits are weapons.** ♠ Knives, ♥ Ember Ward, ♦ Coin Shot, ♣ Bramble: every scoring card levels up the weapon of its suit. |
+| ![Ante, blinds and the boss rule](.github/assets/blinds.png) | ![The fence's shop](.github/assets/shop.png) |
+| **Eight antes, three blinds each.** Small, Big and a Boss Blind with a rule that bends the night. Beat ante 8 to win, then keep going in endless mode. | **The shop.** Jokers that change the rules, Constellations that level up hands, Sigils that reshape your deck, card packs, potions, rerolls, interest. |
 
 ## Features
 
-### Stealth
-- **Light and shadow you can read** — a visibility gem, torchlight with real cast shadows, vision cones, awareness meters, and a silhouette when you step behind a wall.
-- **Sound matters** — gravel is loud, moss is silent; guards hear, hounds follow your scent, caged birds squawk, floorboards creak.
-- **A thief's hands** — lift purses from behind, pick locks (hold still, or tap in rhythm with the music for a bonus), crack vaults with a stolen key, smash a window when subtlety fails.
-- **The quiver** — water, moss, noisemaker and rope arrows: douse a torch, muffle a corridor, lure a patrol, climb a wall.
-- **Ways in and out** — sewers, rooftops with rooftop chases, cellars and upper floors, houses whose roofs lift away as you enter.
+### Survive
+- **Auto-attacking weapons** that keep levelling past their peak: every level beyond 8 adds damage, so a late run is a storm of blades, coins, embers and thorns.
+- **A horde that grows**: skeletons, goblins, wolf packs, cultists who shoot, Order guards, orcs and elites, with encircling swarms every few seconds.
+- **Bosses**: the Thief-taker, the Witch-seer with her rings of bolts, and on the last night the Inquisitor himself.
+- **The Dawn Watch**: miss the target before time runs out and an unkillable hunter comes for you until your Score gets there.
 
-### The roguelite
-- **Loot chain** — your sack is chips, every clean theft raises the multiplier, the hideout pays chips × mult. Get spotted and the chain breaks.
-- **One ace per night** — a smoke keg, a false alarm, sandman's dust, a bribed kennel-master and more; you choose one, it works once.
-- **Raise the stakes** — optionally take one hardship (double patrols, a bright moon, an early dawn, a nervous watch) for 25–35% richer loot.
-- **Rivals who remember** — beat a rival and they come back sharper; beat them three times and they offer to work beside you for a night and split the haul.
-- **Night bosses** — the Thief-taker tracks stolen coin on night 4; the Witch-seer's pulse finds anyone outside the shadows on night 8; the Inquisitor waits on night 12.
-- **An endgame with teeth** — veteran guards, more patrols and harder hits from night 9 on.
-- **Five endings, endless nights, eight stacking stakes, a daily heist** with the same maps for everyone, and permanent hideout upgrades.
+### A thief's hands
+- **Dash-steal** (Space): dash through foes to pick their pockets for Chips and gold.
+- **Streak**: every kill and theft builds a streak that multiplies your Chips up to ×5. Take a hit and it breaks.
+- **Smoke bombs** (Q): stun everything around you. Stunned foes can be robbed again, for double.
+- **Locked chests on the map**: stand next to one and it slowly opens. Press E on the beat of the music to crack it fast. No misses = a clean job and double loot: gold, Chips, smoke bombs, enhanced cards, even Jokers.
 
-### A living city
-- **Nine districts** — the Rotwater Slums, Gilded Row, the Saltmarsh Docks, Ashen Close, the Garrison Quarter, the Sumpways, Wildwood Edge, Cathedral Hill and a daylight Lantern Market where the only cover is the crowd.
-- **Landmarks** — gallows, pillories, shrines, notice boards, fishing nets and market carts give every street a place you remember.
-- **Three factions of guards, mercenary orcs and goblin lookouts, cultists, necromancers, gargoyles, wisps** — and skeletons that fall apart into bones when you drop them.
-- **Animals** — four breeds of hound, cats, rats, pigeons, crows, frogs, bats, moths; a raven or an alley cat can join your crew.
-- **Weather and seasons** — rain douses torches and washes away scent, fog shortens sight, wind carries scent, snow keeps footprints; puddles reflect the lamps.
-- **City events** — curfews, the Festival of Lanterns, plague nights, public hangings.
+### Play your cards
+- **Ten poker hands** from High Card to Five of a Kind, each with its own level.
+- **A real deck** of 52 that you reshape: Bonus, Mult, Gilded, Steel, Glass and Wild cards, extra Aces, suit Sigils, the Shears.
+- **32 Jokers**: flat Mult, ×Mult, suit bonuses, hand bonuses, a raven familiar, an alley cat that saves your life once, the Loot Chain, the Usurer's Crown and more. Five slots.
+- **Opening hand** at the start of every blind, **discards** to dig for better hands, **tags** for skipping a blind.
+- **Boss rules**: the Hound, the Tithe, the Fog, the Bramble, the Gallows, the Witch, the Lantern, and Last Light.
 
-### Look and sound
-- **Hand-placed pixel art, all procedural** — a 64-colour palette, characters on a jointed rig with run, crouch, wind-up and recoil frames, layered trees that sway and shed leaves, coloured lighting with soft shadows.
-- **Voices** — every character speaks in their own blip-voice, old-console style, with typed dialogue and a portrait that blinks and talks.
-- **A world you can hear** — wind in the trees, water by the canals, a murmur behind tavern doors, drips underground, a creaking gallows rope, owls and a far bell.
-- **Original NES-style chiptune soundtrack** with themes for market day, the festival, bosses and the blood moon, and tension that rises with the alarm.
+### Eight thieves
+Pip, Whiskers, Mist, Cog, Magpie, Whisper, Rook and Vesper of the Hollow Hand, each with a starting weapon and a perk.
+
+<p align="center"><img src=".github/assets/heroes.png" alt="Choosing a thief" width="720"></p>
 
 ### Comfort
-- **A nine-step practice night** you can finish in a minute, an illustrated introduction and a Codex of everything you have met.
-- **English and Polish**, switchable at any time.
-- **Keyboard or gamepad**, full key remapping, Steam Deck ready, colour-blind vision cones, screen-shake toggle, low-graphics mode, three difficulties and a no-hounds option.
-
-<p align="center"><img src=".github/assets/title.png" alt="Title screen" width="720"></p>
+- **English and Polish**, switchable any time.
+- **Keyboard, gamepad or touch**, Steam Deck ready, screen-shake toggle, fullscreen.
+- **Original NES-style chiptune** soundtrack and sound effects.
 
 ## Download & play
 
@@ -127,15 +96,12 @@ Add `--fullscreen` to the launch options to force fullscreen outside Game Mode.
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Move | WASD / arrows | left stick, D-pad |
-| Sneak | Shift (hold) or C | B / trigger |
-| Dodge | Space | A |
-| Hit | E | X / Y |
-| Fire arrow · switch arrow | Q · R | RB · LB |
-| Play your ace | G | — |
-| Pause | P / Esc | Start |
-| Fullscreen · mute · classic NES lighting | F · M · N | — |
-
-Every key can be remapped in Settings. On Steam Deck pick the Gamepad layout in Steam Input.
+| Dash-steal | Space | A |
+| Pick a lock (on the beat) | E | X |
+| Smoke bomb | Q | Y |
+| Cards: select · play · discard · sort | click or 1–9 · Enter · D · S | D-pad + A · X · Y · LB |
+| Pause | Esc / P | Start |
+| Fullscreen · mute music | F · M | — |
 
 ## Building (for the author)
 
@@ -161,28 +127,14 @@ npm run dist:linux   # AppImage, .deb and .rpm in electron/release/ (build on Li
 
 | Path | Contents |
 |---|---|
-| `src/data.js` | balance and content: thieves, gadgets, items, charms, constellations, curses |
-| `src/gfx_*.js` | procedural pixel art: critters, trees, rocks, tiles, loot, icons |
-| `src/units.js` | the unit painter: factions, guard variants, thieves |
-| `src/parallax.js` | the skylines of Ashvale beyond the walls, chapter-card art |
-| `src/i18n.js`, `src/i18n_pl.js` | languages: English and Polish |
-| `src/story.js` | intrigue: whispers, the Journal, choices, rival thieves, secret meetings, letters |
+| `src/sv_data.js` | content and balance: suits, poker hands, weapons, foes, bosses, boss rules, blinds, Jokers, Constellations, Sigils, thieves |
+| `src/sv_core.js` | screen scaling, English and Polish text, keyboard, gamepad and touch input, saves |
+| `src/sv_cards.js` | the deck, poker hand evaluation, scoring, card and Joker faces |
+| `src/sv_game.js` | the run and the blind, spawning, weapons, damage, pickups, and the thief kit: dash-steal, streak, smoke, rhythm lockpicking |
+| `src/sv_draw.js` | the renderer: ground, decor, the horde, effects, HUD |
+| `src/sv_ui.js` | menus, the hand, cash out, the shop, pause, game over, the main loop |
+| `src/data.js`, `src/gfx_*.js`, `src/units.js`, `src/rig.js`, `src/pal.js` | procedural pixel art: the jointed character rig, factions, hounds, loot, icons, the 64-colour palette |
 | `src/audio.js` | NES-style chiptune: sequencer, songs, sound effects |
-| `src/render.js` | console-resolution renderer, NES palette, colored lighting, HUD |
-| `src/game.js` | game logic: level generation, guard AI, gadgets, wind, critters, falling apples |
-| `src/heist.js` | heist planning, districts, contracts, scouting, hot goods, bosses, stakes, hideout, arrows, market day |
-| `src/extras.js` | seasons, reflections, cutscenes, codex, settings, tension music, positional sound |
-| `src/city.js` | rhythm locks, vaults, cellars and upper floors, manhunts and rooftop chases, city events, companions, endings, endless nights, records |
-| `src/fx.js` | detail sprites and effects: flying coins, light beams, smoke, moths, cloud shadows |
-| `src/art.js` | painted interiors, rooftop scenery, hideout, map of Ashvale, townsfolk, festival lanterns, cloak |
-| `src/polish.js` | portraits, title and ending illustrations, shop icons, companions, event props, stealth read-outs |
-| `src/guide.js` | illustrated introduction, practice night, fit-to-screen panels, gem effects |
-| `src/rig.js`, `src/scale.js` | the jointed character rig and the common scale of people, doors and walls |
-| `src/foliage.js`, `src/hill.js`, `src/craft.js`, `src/look.js` | trees and bushes, Cathedral Hill, street landmarks and effects, the palette |
-| `src/physics.js` | bones, debris and litter |
-| `src/duel.js`, `src/ace.js`, `src/more.js` | duels and rematches, aces, raised stakes, ambience |
-| `src/voice.js` | character voices, typed dialogue, talking portraits |
-| `src/ui.js` | menus, shop and game flow |
 | `tools/mkfont.py` | generator for the embedded pixel font (fontTools) |
 | `electron/` | desktop wrapper for Windows and Linux |
 | `install.sh` | per-user Linux installer (works on Bazzite/SteamOS) |

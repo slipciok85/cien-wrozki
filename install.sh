@@ -95,12 +95,12 @@ cat > "$DESKTOP" <<DESK
 [Desktop Entry]
 Type=Application
 Name=$NAME
-Comment=Steal. Sneak. Stash it all before dawn.
+Comment=Survive the night. Play your cards. Beat the blind.
 Exec=$DEST/run.sh %U
 Icon=$APP
 Terminal=false
 Categories=Game;ActionGame;
-Keywords=stealth;roguelite;pixel;heist;
+Keywords=survivors;roguelite;cards;poker;pixel;
 StartupWMClass=Heist Fever
 DESK
 chmod 644 "$DESKTOP"
